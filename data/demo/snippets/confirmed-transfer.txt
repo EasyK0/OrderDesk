@@ -1,0 +1,7 @@
+kind: text
+summary: Customer confirmed, waiting for the transfer
+standalone: true
+---
+Hello,
+
+Thank you for the confirmation. We will start your order once the payment is booked. For questions about the status of your order, contact our order desk at orders@northwind-radiators.example or call 555 010 200.

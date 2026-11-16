@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrderDesk</title>
+<style>
+:root{--bg:#eef0f3;--fg:#1d2430;--muted:#5b6575;--card:#fff;--line:#d5dae2;--accent:#1f5fbf;--warn-bg:#fff4e0;--warn:#8a5300;--note:#1d7a46}
+@media (prefers-color-scheme: dark){:root{--bg:#161a21;--fg:#e4e8ee;--muted:#9aa4b3;--card:#1f242d;--line:#2c333e;--accent:#7fb0ff;--warn-bg:#3a2c12;--warn:#ffcf7a;--note:#5fd396}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 16px}
+.wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}}
+h1{font-size:19px;margin:0 0 2px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+label{display:block;font-weight:600;font-size:13px;margin:0 0 4px}
+input,textarea{width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+textarea{min-height:54px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 15px;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+#status{font-size:13px;color:var(--note)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted)}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+#warnings{list-style:none;padding:0;margin:12px 0 0}
+#warnings li{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:7px 10px;margin:0 0 6px;font-size:13px}
+#warnings li.note{background:transparent;color:var(--note);padding:2px 0}
+#mail{background:#fff;color:#000;border:1px solid var(--line);border-radius:6px;padding:22px;margin-top:12px;min-height:160px;overflow-wrap:anywhere;outline:none}
+.cmds{max-height:70vh;overflow:auto}
+.cmd{padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.cmd:last-child{border:0}
+.cmd code{font-weight:700}
+.cmd small{display:block;color:var(--muted)}
+code{font-family:ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <h1>OrderDesk</h1>
+    <p class="sub" id="shopname">Type snippet commands, a colour and a lead time. The email is built from snippets word for word.</p>
+    <div class="card">
+      <label for="line">Commands</label>
+      <input id="line" autocomplete="off" spellcheck="false" placeholder="transfer duo black matt 3-5 weeks">
+      <div style="height:10px"></div>
+      <label for="custom">Your own sentence (optional, goes after the greeting)</label>
+      <textarea id="custom"></textarea>
+      <div class="row">
+        <button id="copy" type="button">Copy with formatting</button>
+        <button id="copytext" type="button" class="ghost">Copy as text</button>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div class="chips" id="parsed"></div>
+      <ul id="warnings"></ul>
+      <div id="mail" contenteditable="true" spellcheck="true"></div>
+    </div>
+  </main>
+  <aside class="card cmds">
+    <label>Commands</label>
+    <div id="list"></div>
+  </aside>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let timer, lastText = "";
+
+async function run() {
+  const res = await fetch("/api/compose", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({line: $("line").value, custom: $("custom").value}),
+  });
+  const data = await res.json();
+  $("mail").innerHTML = data.html;
+  lastText = data.text;
+  const p = data.parsed, chips = [];
+  if (p.commands.length) chips.push("commands: " + p.commands.join(" "));
+  if (p.colour) chips.push("colour: " + p.colour);
+  if (p.lead_time) chips.push("lead time: " + p.lead_time);
+  if (p.amount) chips.push("amount: " + p.amount + " PLN");
+  $("parsed").innerHTML = chips.map((c) => `<span>${c}</span>`).join("");
+  $("warnings").innerHTML =
+    data.warnings.map((w) => `<li>${w.replace(/`([^`]+)`/g, "<code>$1</code>")}</li>`).join("") +
+    data.notes.map((n) => `<li class="note">${n.replace(/`([^`]+)`/g, "<code>$1</code>")}</li>`).join("");
+}
+
+function schedule() { clearTimeout(timer); timer = setTimeout(run, 150); }
+$("line").addEventListener("input", schedule);
+$("custom").addEventListener("input", schedule);
+
+async function copy(rich) {
+  const html = $("mail").innerHTML, text = $("mail").innerText || lastText;
+  try {
+    if (rich && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({
+        "text/html": new Blob([html], {type: "text/html"}),
+        "text/plain": new Blob([text], {type: "text/plain"}),
+      })]);
+    } else {
+      await navigator.clipboard.writeText(text);
+    }
+    $("status").textContent = "Copied";
+  } catch (e) {
+    $("status").textContent = "Copy failed, select the text and press Ctrl+C";
+  }
+  setTimeout(() => ($("status").textContent = ""), 2000);
+}
+$("copy").addEventListener("click", () => copy(true));
+$("copytext").addEventListener("click", () => copy(false));
+
+fetch("/api/snippets").then((r) => r.json()).then((data) => {
+  if (data.shop.name) $("shopname").textContent = data.shop.name + ": " + $("shopname").textContent;
+  $("list").innerHTML = data.snippets.map((s) =>
+    `<div class="cmd" data-name="${s.name}"><code>${s.name}</code> <small>${s.summary}${s.colours.length ? " · " + s.colours.join(", ") : ""}</small></div>`
+  ).join("");
+  document.querySelectorAll(".cmd").forEach((el) => el.addEventListener("click", () => {
+    $("line").value = ($("line").value.trim() + " " + el.dataset.name).trim();
+    $("line").focus(); run();
+  }));
+});
+$("line").value = "transfer duo black matt 3-5 weeks";
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+kind: footer
+summary: Order desk contact line
+---
+For questions about the status of your order, contact our order desk at orders@northwind-radiators.example or call 555 010 200.

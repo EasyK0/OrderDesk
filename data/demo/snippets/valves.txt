@@ -1,0 +1,4 @@
+kind: intro
+summary: Introduction before a valve set (added automatically)
+---
+**A radiator is not everything - to connect it to your installation you also need valves. I can offer a complete, decorative valve set:**

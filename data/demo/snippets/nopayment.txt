@@ -1,0 +1,7 @@
+kind: text
+summary: Payment reminder
+standalone: true
+---
+Hello,
+
+We have not booked a payment for your radiator order yet. Have you already made the transfer? Should we cancel the order?

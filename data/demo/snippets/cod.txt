@@ -1,0 +1,8 @@
+kind: opening
+summary: Order sent, cash on delivery
+default_lead_time: 5-7 weeks
+footer: contact
+---
+Dear Customer,
+
+Thank you for shopping with us. Your order is attached. Please check your details and the ordered items carefully. If everything is correct, reply to this message to confirm the order so that we can start it. The amount will be collected when the goods arrive. !!Lead time is about {lead_time}.!!

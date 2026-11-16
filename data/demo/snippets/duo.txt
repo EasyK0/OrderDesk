@@ -1,0 +1,20 @@
+kind: valves
+summary: Aqua Duo thermostatic set, 50 mm centre connection
+name: Aqua Duo All-in-One valve set
+intro: valves
+---
+@price White, Chrome = 470
+@price Black Matt, Black Gloss = 499
+The Aqua Duo set includes a thermostatic head, a thermostatic valve, a cover set and fittings for your installation, all in one colour. Photos:
+
+https://northwind-radiators.example/valves/aqua-duo
+
+To order the valves, please let me know:
+
+- the fitting type:
+a) PEX 16x2 mm;
+b) copper 15 mm;
+- which pipe is the supply, looking at the wall:
+a) left, the return and the head go on the right;
+b) right, the return and the head go on the left;
+@ifnocolour - the valve colour.

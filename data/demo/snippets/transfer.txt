@@ -1,0 +1,8 @@
+kind: opening
+summary: Order sent, paid by bank transfer
+default_lead_time: 5-7 weeks
+footer: contact
+---
+Dear Customer,
+
+Thank you for shopping with us. Your order is attached. Please check your details and the ordered items carefully. If everything is correct, reply to this message to confirm the order so that we can start it. We begin processing once the payment is booked. Bank transfer details are in the top left corner of the order. Please put your full name and the order number in the transfer title. !!Lead time is about {lead_time}.!!

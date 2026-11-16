@@ -1,0 +1,4 @@
+kind: text
+summary: Send proof of transfer to start sooner
+---
+If you send me the proof of transfer, I will pass the order on straight away.

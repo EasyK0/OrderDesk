@@ -1,0 +1,7 @@
+kind: text
+summary: Heating element recommendation
+---
+For this radiator I recommend a heating element:
+
+Dry 600 W heating element, white - 336 PLN (please choose the cable: straight with plug, coiled with plug, or straight without plug)
+https://northwind-radiators.example/heaters/dry

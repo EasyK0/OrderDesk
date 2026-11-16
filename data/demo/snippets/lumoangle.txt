@@ -1,0 +1,10 @@
+kind: valves
+summary: Lumo Angle budget set, 50 mm centre connection
+name: LUMO ANGLE
+intro: valves-budget
+budget: true
+---
+@price White, Black Matt, Chrome = 229
+https://northwind-radiators.example/valves/lumo-angle
+
++ COVER SET

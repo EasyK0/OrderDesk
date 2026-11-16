@@ -1,0 +1,10 @@
+kind: valves
+summary: Lumo Axial budget set, bottom connection
+name: LUMO AXIAL
+intro: valves-budget
+budget: true
+---
+@price White, Black Matt, Chrome = 199
+https://northwind-radiators.example/valves/lumo-axial
+
++ COVER SET
