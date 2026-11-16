@@ -18,8 +18,9 @@ default_time_unit = "weeks"
 
 # Canonical colour -> words the operator may type.
 [colours]
-"White" = ["white"]
-"White Matt" = ["white matt", "white mat", "matt white"]
-"Black Matt" = ["black matt", "black mat", "matt black"]
-"Black Gloss" = ["black gloss", "gloss black"]
-"Chrome" = ["chrome"]
+# Polish words are accepted too, because the workflow this models was run in Polish.
+"White" = ["white", "biały", "bialy"]
+"White Matt" = ["white matt", "white mat", "matt white", "biały mat", "bialy mat"]
+"Black Matt" = ["black matt", "black mat", "matt black", "czarny mat"]
+"Black Gloss" = ["black gloss", "gloss black", "czarny połysk", "czarny polysk"]
+"Chrome" = ["chrome", "chrom"]

@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 DEFAULT_DATA = Path(__file__).resolve().parent.parent / "data" / "demo"
+KINDS = {"opening", "intro", "valves", "text", "footer"}
 PRICE_RE = re.compile(r"^@price\s+(?P<colours>[^=]+?)\s*=\s*(?P<price>\d+(?:[.,]\d+)?)\s*$")
 
 
@@ -82,12 +83,44 @@ def parse_snippet(name: str, text: str) -> Snippet:
     )
 
 
+def validate(shop: Shop) -> list[str]:
+    """Return problems in the shop data, so a broken snippet fails loudly, not in an email."""
+    problems: list[str] = []
+    for key in ("font", "size", "text", "highlight", "link"):
+        if key not in shop.settings.get("style", {}):
+            problems.append(f"shop.toml: [style] is missing `{key}`")
+    canonical = set(shop.settings.get("colours", {}))
+    for name in shop.colour_aliases:
+        if name in shop.snippets:
+            problems.append(f"colour alias `{name}` is also a command name")
+    for snippet in shop.snippets.values():
+        where = f"snippets/{snippet.name}.txt"
+        if snippet.kind not in KINDS:
+            problems.append(f"{where}: unknown kind `{snippet.kind}`")
+        if not snippet.body and not snippet.prices:
+            problems.append(f"{where}: empty body")
+        for key in ("intro", "footer"):
+            target = snippet.meta.get(key)
+            if target and target not in shop.snippets:
+                problems.append(f"{where}: {key} `{target}` does not exist")
+        if snippet.kind == "opening" and "{lead_time}" not in snippet.body:
+            problems.append(f"{where}: opening has no {{lead_time}} placeholder")
+        if snippet.kind == "valves" and not snippet.prices:
+            problems.append(f"{where}: valve set has no @price line")
+        for colour in snippet.colours:
+            if colour not in canonical:
+                problems.append(f"{where}: colour `{colour}` is not defined in shop.toml")
+    return problems
+
+
 def data_dir() -> Path:
     return Path(os.environ.get("ORDERDESK_DATA", DEFAULT_DATA))
 
 
 def load_shop(path: Path | None = None) -> Shop:
     root = Path(path) if path else data_dir()
+    if not (root / "shop.toml").is_file():
+        raise FileNotFoundError(f"No shop.toml in {root}. Point ORDERDESK_DATA at a shop data folder.")
     settings = tomllib.loads((root / "shop.toml").read_text(encoding="utf-8"))
     snippets = {}
     for file in sorted((root / "snippets").glob("*.txt")):

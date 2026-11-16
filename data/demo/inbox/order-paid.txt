@@ -1,0 +1,6 @@
+expect: order
+commands: paid
+---
+New order #10507 - payment received (paid online)
+Items ordered: Orion towel rail 1200x500 black matt, Aqua Trio valve set black matt
+Shipping address: Jan Sample, 5 Test Road

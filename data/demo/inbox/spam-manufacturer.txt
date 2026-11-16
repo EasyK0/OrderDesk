@@ -1,0 +1,3 @@
+expect: spam
+---
+Hello, we are a manufacturer of LED displays from Shenzhen. Free trial samples, guaranteed quality. Click here for the catalogue.

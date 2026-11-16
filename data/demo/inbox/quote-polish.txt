@@ -1,0 +1,3 @@
+expect: quote
+---
+Dzień dobry, proszę o wycenę grzejnika 1200x500 w kolorze czarnym z grzałką. Ile kosztuje dostawa?

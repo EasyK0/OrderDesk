@@ -1,0 +1,37 @@
+# expected | message. Written after the first rule set, to check how the rules generalise.
+quote | Good afternoon, I'm renovating a bathroom and need a price for a towel rail around 1200 mm high in anthracite. What do you offer?
+quote | Could you tell me the cost of two Vega radiators with thermostatic valves delivered to Gdansk?
+question | Does the Orion come with brackets or do I need to buy them separately?
+question | Is the heating element compatible with a radiator that already has water valves?
+question | Hello, I am not sure what connection I have. The pipes are 50 mm apart in the middle at the bottom. What do I need?
+change | Hi, I gave the wrong delivery address in my order, can you correct it to 7 Demo Lane?
+change | I want to return the valve set, it does not match.
+confirmation | Yes, all good, go ahead with the order.
+payment | Payment sent today, see attached PDF from my bank.
+order | Order #10600 placed. Payment method: card payment. Items ordered: Vega 600x1000.
+spam | Boost your sales with our chatbot! Book a free demo today.
+spam | Invoice INV-99812 overdue. Open the attached file immediately to avoid legal action.
+spam | Cheap flights and hotels, best deals of the summer, unsubscribe at any time http://a.example
+unclear | ok
+unclear | Please call me back.
+question | Dzień dobry, czy grzejnik Vega jest dostępny od ręki w kolorze białym?
+quote | Witam, jaka cena za 4 grzejniki 600x800 z zaworami?
+change | Dzień dobry, chciałbym zmienić kolor zaworów na chrom w zamówieniu 10482.
+spam | We are a factory of steel pipes and radiator valves in China, guaranteed lowest price, contact us on WhatsApp.
+complaint | The radiator arrived damaged, the corner is bent. What should I do?
+# second batch, never used for tuning
+question | What is the difference between the Aqua Trio and the Aqua Duo valve set?
+quote | Please send an offer for 10 radiators for a small hotel, we need an invoice for the company.
+complaint | One of the valves is leaking after installation.
+spam | Congratulations! You are today's winner of a free iPhone, claim it here http://prize.example
+spam | Hello, I am a prince and need help moving an inheritance of USD 4,000,000.
+unclear | Sent from my phone
+confirmation | Potwierdzam, proszę realizować.
+change | Proszę anulować moje zamówienie, znalazłem taniej.
+question | Do you ship to Germany?
+payment | I paid by transfer yesterday, has it arrived?
+question | Hi, will a 600 W heater be enough for a radiator of 1200x500?
+unclear | Can you recommend a good plumber in Krakow?
+spam | Your mailbox is full. Verify your account to avoid losing emails: http://mail-fix.example
+order | Nowe zamówienie 10644. Sposób płatności: przelew bankowy. Adres dostawy: ul. Testowa 1.
+quote | How much is shipping to Norway for a radiator?

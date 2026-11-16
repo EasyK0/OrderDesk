@@ -1,0 +1,3 @@
+expect: spam
+---
+Dear friend, you have won 2.5 bitcoin in our lottery! Verify your account now to claim it. Act now, click here.

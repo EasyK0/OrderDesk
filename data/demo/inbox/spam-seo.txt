@@ -1,0 +1,3 @@
+expect: spam
+---
+Dear Sir/Madam, we offer SEO and backlinks to put your site on the first page of Google. Guaranteed results, limited time offer. Click here: http://seo-best.example http://rank.example http://cheap.example

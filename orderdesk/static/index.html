@@ -27,6 +27,10 @@ button.ghost{background:transparent;color:var(--accent);border:1px solid var(--l
 #warnings li{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:7px 10px;margin:0 0 6px;font-size:13px}
 #warnings li.note{background:transparent;color:var(--note);padding:2px 0}
 #mail{background:#fff;color:#000;border:1px solid var(--line);border-radius:6px;padding:22px;margin-top:12px;min-height:160px;overflow-wrap:anywhere;outline:none}
+.triage{margin-top:10px;border-radius:8px;padding:10px 12px;font-size:13px;border:1px solid var(--line)}
+.triage b{font-size:14px}
+.triage.stop{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.triage .use{margin-top:8px;padding:5px 11px;font-size:13px}
 .cmds{max-height:70vh;overflow:auto}
 .cmd{padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .cmd:last-child{border:0}
@@ -40,9 +44,14 @@ code{font-family:ui-monospace,Consolas,monospace}
   <main>
     <h1>OrderDesk</h1>
     <p class="sub" id="shopname">Type snippet commands, a colour and a lead time. The email is built from snippets word for word.</p>
+    <div class="card" style="margin-bottom:14px">
+      <label for="incoming">Incoming message (optional): paste it to see what it is before replying</label>
+      <textarea id="incoming" placeholder="Paste a customer email here"></textarea>
+      <div id="triage" class="triage" hidden></div>
+    </div>
     <div class="card">
       <label for="line">Commands</label>
-      <input id="line" autocomplete="off" spellcheck="false" placeholder="transfer duo black matt 3-5 weeks">
+      <input id="line" maxlength="2000" autocomplete="off" spellcheck="false" placeholder="transfer duo black matt 3-5 weeks">
       <div style="height:10px"></div>
       <label for="custom">Your own sentence (optional, goes after the greeting)</label>
       <textarea id="custom"></textarea>
@@ -63,6 +72,8 @@ code{font-family:ui-monospace,Consolas,monospace}
 </div>
 <script>
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const msg = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 let timer, lastText = "";
 
 async function run() {
@@ -79,10 +90,10 @@ async function run() {
   if (p.colour) chips.push("colour: " + p.colour);
   if (p.lead_time) chips.push("lead time: " + p.lead_time);
   if (p.amount) chips.push("amount: " + p.amount + " PLN");
-  $("parsed").innerHTML = chips.map((c) => `<span>${c}</span>`).join("");
+  $("parsed").innerHTML = chips.map((c) => `<span>${esc(c)}</span>`).join("");
   $("warnings").innerHTML =
-    data.warnings.map((w) => `<li>${w.replace(/`([^`]+)`/g, "<code>$1</code>")}</li>`).join("") +
-    data.notes.map((n) => `<li class="note">${n.replace(/`([^`]+)`/g, "<code>$1</code>")}</li>`).join("");
+    data.warnings.map((w) => `<li>${msg(w)}</li>`).join("") +
+    data.notes.map((n) => `<li class="note">${msg(n)}</li>`).join("");
 }
 
 function schedule() { clearTimeout(timer); timer = setTimeout(run, 150); }
@@ -106,13 +117,32 @@ async function copy(rich) {
   }
   setTimeout(() => ($("status").textContent = ""), 2000);
 }
+async function triage() {
+  const box = $("triage"), message = $("incoming").value;
+  if (!message.trim()) { box.hidden = true; return; }
+  const res = await fetch("/api/triage", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({message}),
+  });
+  const t = await res.json();
+  box.hidden = false;
+  box.className = "triage" + (t.reply_allowed && t.confidence === "high" ? "" : " stop");
+  const use = t.commands.length ? `<br><button type="button" class="use" id="use">Use: ${esc(t.commands.join(" "))}</button>` : "";
+  box.innerHTML = `<b>${esc(t.label)}</b> · confidence ${esc(t.confidence)}<br>${esc(t.action)}` +
+    (t.reasons.length ? `<br><span style="opacity:.8">Why: ${esc(t.reasons.join(", "))}</span>` : "") + use;
+  if (t.commands.length) $("use").addEventListener("click", () => { $("line").value = t.commands.join(" "); run(); $("line").focus(); });
+}
+let triageTimer;
+$("incoming").addEventListener("input", () => { clearTimeout(triageTimer); triageTimer = setTimeout(triage, 200); });
+
 $("copy").addEventListener("click", () => copy(true));
 $("copytext").addEventListener("click", () => copy(false));
 
 fetch("/api/snippets").then((r) => r.json()).then((data) => {
   if (data.shop.name) $("shopname").textContent = data.shop.name + ": " + $("shopname").textContent;
   $("list").innerHTML = data.snippets.map((s) =>
-    `<div class="cmd" data-name="${s.name}"><code>${s.name}</code> <small>${s.summary}${s.colours.length ? " · " + s.colours.join(", ") : ""}</small></div>`
+    `<div class="cmd" data-name="${esc(s.name)}"><code>${esc(s.name)}</code> <small>${esc(s.summary)}${s.colours.length ? " · " + esc(s.colours.join(", ")) : ""}</small></div>`
   ).join("");
   document.querySelectorAll(".cmd").forEach((el) => el.addEventListener("click", () => {
     $("line").value = ($("line").value.trim() + " " + el.dataset.name).trim();

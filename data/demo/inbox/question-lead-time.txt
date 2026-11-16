@@ -1,0 +1,3 @@
+expect: question
+---
+Hi, what is the lead time for the Vega radiator in black matt? When will it be delivered if I order today?

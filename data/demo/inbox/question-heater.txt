@@ -1,0 +1,3 @@
+expect: question
+---
+Can I add a heating element to the Orion towel rail later? Is it available in chrome?

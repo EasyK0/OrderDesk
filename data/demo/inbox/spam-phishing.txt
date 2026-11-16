@@ -1,0 +1,3 @@
+expect: spam
+---
+URGENT: your account has been suspended. Verify your account and confirm your password within 24 hours: http://secure-login.example

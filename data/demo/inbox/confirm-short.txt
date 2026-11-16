@@ -1,0 +1,4 @@
+expect: confirmation
+commands: confirmed
+---
+Hello, I confirm the order. Everything is correct.

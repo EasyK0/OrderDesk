@@ -1,0 +1,3 @@
+expect: spam
+---
+Witam, oferujemy pozycjonowanie i darmowa wycena strony. Kliknij tutaj i sprawdź ofertę! Wygrałeś rabat 50%.

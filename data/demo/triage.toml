@@ -1,0 +1,101 @@
+# Rules for sorting incoming messages. Phrases are matched as whole words,
+# case-insensitive. Each hit adds its weight to the category score.
+# English and Polish phrases, because the modelled workflow was run in Polish.
+
+[settings]
+min_score = 2.0      # below this the message is "unclear" and goes to a human
+min_margin = 1.0     # the winner must beat the runner-up by this much
+
+# Words that show a message is about the shop at all. Used to tell a real
+# question from an unrelated one, and as a counterweight to spam signals.
+vocabulary = [
+  "radiator", "radiators", "valve", "valves", "heater", "heating element", "thermostat",
+  "connection", "towel rail", "lead time", "delivery", "order", "invoice", "bracket", "brackets",
+  "grzejnik", "grzejniki", "zawór", "zawory", "grzałka", "podłączenie", "zamówienie", "dostawa",
+]
+
+[categories.order]
+label = "New order"
+action = "Check the order, then send the order email."
+phrases = [
+  ["new order", 3], ["order number", 2], ["order no", 2], ["order #", 2], ["your shop received", 2],
+  ["payment method", 2], ["items ordered", 2], ["shipping address", 1], ["subtotal", 1],
+  ["nowe zamówienie", 3], ["numer zamówienia", 2], ["sposób płatności", 2], ["adres dostawy", 1],
+]
+
+[categories.confirmation]
+label = "Order confirmation"
+action = "Pass the order on and send the confirmation."
+commands = ["confirmed"]
+phrases = [
+  ["i confirm", 3], ["confirm the order", 3], ["everything is correct", 2], ["all correct", 2],
+  ["order is correct", 2], ["please proceed", 2], ["go ahead", 2], ["all good", 1], ["potwierdzam", 3], ["wszystko się zgadza", 2],
+]
+
+[categories.payment]
+label = "Proof of payment"
+action = "Check the payment and confirm it."
+commands = ["confirmed"]
+phrases = [
+  ["proof of transfer", 3], ["proof of payment", 3], ["transfer confirmation", 3], ["i have paid", 2],
+  ["payment has been made", 2], ["i made the transfer", 2], ["payment sent", 2], ["i paid", 2], ["potwierdzenie przelewu", 3],
+  ["zapłaciłem", 2], ["zapłaciłam", 2], ["wykonałem przelew", 2],
+]
+
+[categories.quote]
+label = "Quote request"
+action = "Prepare a quote from the price list. No snippet covers this, write the reply."
+phrases = [
+  ["quote", 3], ["quotation", 3], ["price for", 2], ["how much", 2], ["how much would", 1], ["offer for", 2],
+  ["what is the price", 3], ["cost of", 2], ["pricing", 2], ["wycena", 3], ["wycenę", 3],
+  ["ile kosztuje", 3], ["jaka cena", 2], ["oferta na", 2], ["proszę o ofertę", 3],
+]
+
+[categories.question]
+label = "Product question"
+action = "Answer the question. No snippet covers this, write the reply."
+phrases = [
+  ["which valve", 3], ["which valves", 3], ["fit", 2], ["compatible", 2], ["pasuje", 2], ["is it possible", 1],
+  ["can i", 1], ["do you have", 1], ["what is the lead time", 3], ["how long", 2], ["when will", 2],
+  ["is it available", 2], ["do you ship", 3], ["do you deliver", 3], ["what colour", 2], ["what power", 2], ["technical drawing", 2],
+  ["jakie zawory", 3], ["jaki czas", 2], ["kiedy będzie", 2], ["czy jest dostępny", 2],
+]
+
+[categories.change]
+label = "Change or cancellation"
+action = "Do not send the order email. Check what the customer wants changed."
+phrases = [
+  ["cancel", 3], ["cancellation", 3], ["i would like to change", 3], ["please change", 3],
+  ["change the colour", 3], ["change the order", 3], ["wrong", 1], ["by mistake", 2], ["refund", 2],
+  ["return", 2], ["wrong delivery address", 3], ["wrong address", 3], ["anuluj", 3], ["anulować", 3], ["rezygnuję", 3], ["zmienić", 2], ["pomyłka", 2], ["zwrot", 2],
+]
+
+[categories.complaint]
+label = "Complaint or damage"
+action = "Do not use a snippet. Apologise, ask for photos and pass it to the order desk."
+phrases = [
+  ["damaged", 3], ["broken", 3], ["bent", 2], ["scratched", 2], ["missing", 2], ["complaint", 3],
+  ["does not work", 3], ["leaking", 3], ["leaks", 3], ["faulty", 3],
+  ["uszkodzony", 3], ["uszkodzona", 3], ["reklamacja", 3], ["reklamację", 3], ["cieknie", 3], ["brakuje", 2],
+]
+
+[categories.spam]
+label = "Spam"
+action = "Ignore. Never reply and never open links or attachments."
+no_reply = true
+phrases = [
+  ["seo", 3], ["backlinks", 3], ["first page of google", 3], ["increase your traffic", 3],
+  ["guaranteed", 1], ["click here", 2], ["unsubscribe", 2], ["limited time", 2], ["act now", 2],
+  ["winner", 2], ["you have won", 3], ["lottery", 3], ["crypto", 3], ["bitcoin", 3], ["casino", 3],
+  ["loan", 2], ["investment opportunity", 3], ["dear sir/madam", 1], ["dear friend", 2],
+  ["verify your account", 3], ["your account has been suspended", 3], ["password", 1],
+  ["urgent", 1], ["wire transfer of usd", 3], ["inheritance", 3], ["free trial", 2],
+  ["web design services", 3], ["we are a manufacturer", 2], ["we are a factory", 2], ["whatsapp", 2], ["lowest price", 2], ["boost your sales", 3], ["free demo", 2], ["legal action", 2], ["overdue", 1], ["best deals", 2], ["darmowa wycena strony", 3],
+  ["pozycjonowanie", 3], ["wygrałeś", 3], ["kliknij tutaj", 2], ["pożyczka", 2],
+]
+
+# Words in an order notification that pick the payment snippet.
+[payment_words]
+transfer = ["bank transfer", "wire transfer", "przelew tradycyjny", "przelew bankowy"]
+cod = ["cash on delivery", "pay on delivery", "za pobraniem", "pobranie"]
+paid = ["paid online", "card payment", "online payment", "payment received", "przelewy24", "płatność online"]

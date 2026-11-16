@@ -1,0 +1,10 @@
+expect: order
+commands: transfer
+---
+Subject: New order no. 10482
+
+Your shop received a new order.
+Order number: 10482
+Items ordered: Vega radiator 1140x500, white, bottom connection - 1 pc
+Payment method: bank transfer
+Shipping address: Anna Example, 1 Sample Street, 00-001 Demo City

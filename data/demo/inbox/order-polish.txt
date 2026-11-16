@@ -1,0 +1,8 @@
+expect: order
+commands: cod
+---
+Temat: Nowe zamówienie nr 10513
+
+Numer zamówienia: 10513
+Sposób płatności: za pobraniem
+Adres dostawy: ul. Przykładowa 3, 00-002 Miasto

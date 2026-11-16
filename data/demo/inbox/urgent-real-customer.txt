@@ -1,0 +1,3 @@
+expect: question
+---
+Urgent question: will the Aqua Duo valve set fit my radiator with a side connection? I need it this week.

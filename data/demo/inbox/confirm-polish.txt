@@ -1,0 +1,4 @@
+expect: confirmation
+commands: confirmed
+---
+Dzień dobry, potwierdzam zamówienie, wszystko się zgadza. Pozdrawiam

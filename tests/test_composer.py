@@ -114,3 +114,116 @@ def test_parse_snippet_prices_and_meta():
     assert snippet.price_for("B") == "10"
     assert snippet.price_for("C") == "12,5"
     assert snippet.body == "Body."
+
+
+@pytest.mark.parametrize(
+    ("line", "lead_time"),
+    [
+        ("paid 3 – 5 weeks", "3-5 weeks"),
+        ("paid 3 - 5 tyg", "3-5 weeks"),
+        ("paid 2-4dni", "2-4 days"),
+        ("paid 3w", "3 weeks"),
+        ("paid 1 day", "1 day"),
+        ("paid 3-5", "3-5 weeks"),
+    ],
+)
+def test_lead_time_spellings(line, lead_time, shop):
+    assert parse_request(line, shop).lead_time == lead_time
+
+
+@pytest.mark.parametrize(
+    ("line", "amount"),
+    [("paid 1 200 pln", 1200.0), ("paid 2 300,50 zł", 2300.5), ("paid 999PLN", 999.0), ("paid 1450", None)],
+)
+def test_amount_spellings(line, amount, shop):
+    assert parse_request(line, shop).amount == amount
+
+
+def test_amount_is_not_read_as_lead_time(shop):
+    req = parse_request("paid lumoaxial 1 200 pln 2 days", shop)
+    assert (req.amount, req.lead_time, req.unknown) == (1200.0, "2 days", [])
+
+
+def test_bare_range_gets_a_note(shop):
+    email = compose("transfer 3-5", shop)
+    assert any("no unit" in n for n in email.notes)
+
+
+@pytest.mark.parametrize("line", ["paid 5-3 weeks", "paid 0 days", "paid 2 weeks 3 days"])
+def test_suspicious_lead_times_warn(line, shop):
+    assert compose(line, shop).warnings
+
+
+def test_polish_colour_words(shop):
+    assert parse_request("paid duo czarny mat 3-5 tyg", shop).colour == "Black Matt"
+
+
+def test_two_colours_warn(shop):
+    email = compose("paid trio white chrome 2 days", shop)
+    assert any("More than one colour" in w for w in email.warnings)
+
+
+def test_duplicate_command_used_once(shop):
+    email = compose("paid trio trio white 2 days", shop)
+    assert to_text(email).count("Aqua Trio All-in-One valve set White") == 1
+    assert any("given twice" in w for w in email.warnings)
+
+
+def test_opening_moves_to_the_start(shop):
+    email = compose("trio paid white 2 weeks", shop)
+    assert email.paragraphs[0] == "Dear Customer,"
+    assert to_text(email).index("Thank you for shopping") < to_text(email).index("Aqua Trio")
+
+
+def test_punctuation_and_case_are_ignored(shop):
+    req = parse_request("PAID, Duo; white. 2 weeks!", shop)
+    assert (req.commands, req.colour, req.unknown) == (["paid", "duo"], "White", [])
+
+
+def test_number_without_unit_is_explained(shop):
+    assert any("has no unit" in w for w in compose("paid 2 weeks 1450", shop).warnings)
+
+
+def test_html_escapes_operator_text(shop):
+    email = compose("paid 2 days", shop, custom="<script>alert(1)</script> & more")
+    html = to_html(email, shop.settings["style"])
+    assert "<script>" not in html and "&lt;script&gt;" in html and "&amp; more" in html
+
+
+def test_every_valve_set_in_every_colour_renders_cleanly(shop):
+    for snippet in shop.snippets.values():
+        if snippet.kind != "valves":
+            continue
+        for colour in snippet.colours:
+            email = compose(f"paid {snippet.name} {colour.lower()} 2 weeks", shop)
+            html = to_html(email, shop.settings["style"])
+            assert email.warnings == [], (snippet.name, colour)
+            assert f"{snippet.price_for(colour)} PLN" in html
+            assert not any(
+                mark in html for mark in ("**", "!!", "[[", "{lead_time}", "@price", "@ifnocolour")
+            )
+
+
+def test_random_input_never_crashes(shop):
+    import random
+
+    rng = random.Random(7)
+    words = [
+        *shop.snippets,
+        *shop.colour_aliases,
+        "3-5",
+        "weeks",
+        "dni",
+        "pln",
+        "1 200",
+        "-",
+        "–",
+        "?",
+        "x" * 40,
+    ]
+    words += ["2", "0", "99999999999", "zł", ",", ".", "<b>", "{lead_time}", "**", "!!", "[[x]]", "\t", "\n"]
+    for _ in range(3000):
+        line = " ".join(rng.choice(words) for _ in range(rng.randint(0, 9)))
+        email = compose(line, shop, custom=rng.choice(["", "note", "**x** [[y]]"]))
+        to_html(email, shop.settings["style"])
+        to_text(email)

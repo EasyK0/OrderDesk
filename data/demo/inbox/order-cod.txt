@@ -1,0 +1,9 @@
+expect: order
+commands: cod
+---
+Subject: New order no. 10491
+
+Order number: 10491
+Items ordered: Lumo Axial valve set, chrome - 2 pcs
+Payment method: cash on delivery
+Subtotal: 398.00 PLN

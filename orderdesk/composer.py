@@ -12,9 +12,14 @@ from dataclasses import dataclass, field
 
 from .snippets import Shop, Snippet
 
-TIME_RE = re.compile(r"\b(?P<span>\d+(?:\s*-\s*\d+)?)\s*(?P<unit>days?|dni|d|weeks?|wks?|tyg\w*|tyd\w*|w)\b")
-AMOUNT_RE = re.compile(r"\b(?P<value>\d+(?:[.,]\d+)?)\s*(?:pln|zł|zl)\b")
+UNITS = r"days?|dni|d|weeks?|wks?|tyg\w*|tyd\w*|w"
+TIME_RE = re.compile(rf"(?<![\w.,-])(?P<span>\d+(?:-\d+)?)\s*(?P<unit>{UNITS})\b")
+BARE_RANGE_RE = re.compile(r"(?<![\w.,-])(?P<span>\d+-\d+)(?![\w-])")
+AMOUNT_RE = re.compile(
+    r"(?<![\w.,-])(?P<value>\d{1,3}(?: \d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(?:pln|zł|zl)\b"
+)
 UNIT_DAYS = {"day", "days", "dni", "d"}
+MAX_LINE = 2000
 
 
 @dataclass
@@ -24,6 +29,8 @@ class Request:
     lead_time: str | None = None
     amount: float | None = None
     unknown: list[str] = field(default_factory=list)
+    problems: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -35,36 +42,74 @@ class Email:
 
 
 def _normalise_time(span: str, unit: str) -> str:
-    span = re.sub(r"\s*-\s*", "-", span)
     word = "day" if unit in UNIT_DAYS else "week"
     return f"{span} {word}" if span == "1" else f"{span} {word}s"
 
 
+def _cut(text: str, match: re.Match) -> str:
+    return text[: match.start()] + " " + text[match.end() :]
+
+
 def parse_request(line: str, shop: Shop) -> Request:
-    text = " " + line.lower().strip() + " "
-    lead_time = amount = colour = None
+    """Split one operator line into commands and facts (lead time, amount, colour)."""
+    req = Request(commands=[])
+    text = " " + line[:MAX_LINE].lower().strip() + " "
+    text = re.sub(r"[‒-―−]", "-", text)  # en/em dashes typed or pasted
+    text = re.sub(r"(?<=\d)\s*-\s*(?=\d)", "-", text)
 
-    match = TIME_RE.search(text)
-    if match:
-        lead_time = _normalise_time(match["span"], match["unit"])
-        text = text[: match.start()] + " " + text[match.end() :]
+    # Amounts first, so "1 200 pln" is not read as a lead time or a stray number.
+    amounts = list(AMOUNT_RE.finditer(text))
+    if amounts:
+        req.amount = float(amounts[0]["value"].replace(" ", "").replace(",", "."))
+        if len(amounts) > 1:
+            req.problems.append("More than one amount given; used the first one.")
+        for match in reversed(amounts):
+            text = _cut(text, match)
 
-    match = AMOUNT_RE.search(text)
-    if match:
-        amount = float(match["value"].replace(",", "."))
-        text = text[: match.start()] + " " + text[match.end() :]
+    times = list(TIME_RE.finditer(text))
+    if times:
+        req.lead_time = _normalise_time(times[0]["span"], times[0]["unit"])
+        if len(times) > 1:
+            req.problems.append(f"More than one lead time given; used {req.lead_time}.")
+        for match in reversed(times):
+            text = _cut(text, match)
+    else:
+        match = BARE_RANGE_RE.search(text)
+        if match:
+            unit = shop.settings.get("rules", {}).get("default_time_unit", "weeks")
+            req.lead_time = _normalise_time(match["span"], unit)
+            req.notes.append(f"Lead time `{match['span']}` had no unit; read as {req.lead_time}.")
+            text = _cut(text, match)
 
+    if req.lead_time:
+        low, _, high = req.lead_time.split()[0].partition("-")
+        if int(low) == 0 or (high and int(high) <= int(low)):
+            req.problems.append(f"Lead time {req.lead_time} looks wrong, please check it.")
+
+    colours: list[str] = []
     for alias, canonical in shop.colour_aliases.items():
         pattern = re.compile(rf"(?<![\w-]){re.escape(alias)}(?![\w-])")
         if pattern.search(text):
-            colour = canonical
-            text = pattern.sub(" ", text, count=1)
-            break
+            text = pattern.sub(" ", text)
+            if canonical not in colours:
+                colours.append(canonical)
+    if colours:
+        req.colour = colours[0]
+        if len(colours) > 1:
+            req.problems.append(f"More than one colour given ({', '.join(colours)}); used {colours[0]}.")
 
-    commands, unknown = [], []
-    for token in text.replace(",", " ").split():
-        (commands if token in shop.snippets else unknown).append(token)
-    return Request(commands, colour, lead_time, amount, unknown)
+    for raw in re.split(r"[\s,;]+", text):
+        token = raw.strip(".!?:")
+        if not token:
+            continue
+        if token in shop.snippets:
+            if token in req.commands:
+                req.problems.append(f"Command `{token}` was given twice; used once.")
+            else:
+                req.commands.append(token)
+        else:
+            req.unknown.append(token)
+    return req
 
 
 def _paragraphs(body: str) -> list[str]:
@@ -112,18 +157,24 @@ def _valve_paragraphs(snippet: Snippet, colour: str | None, warnings: list[str])
 
 def compose(line: str, shop: Shop, custom: str = "") -> Email:
     request = parse_request(line, shop)
-    warnings: list[str] = []
-    notes: list[str] = []
+    warnings: list[str] = list(request.problems)
+    notes: list[str] = list(request.notes)
     limit = shop.settings.get("rules", {}).get("budget_limit")
 
     for token in request.unknown:
-        warnings.append(f"Unknown command `{token}`, skipped.")
+        if re.fullmatch(r"\d+(?:[.,]\d+)?", token):
+            warnings.append(f"Number `{token}` has no unit (use `pln`, `days` or `weeks`), skipped.")
+        else:
+            warnings.append(f"Unknown command `{token}`, skipped.")
     if not request.commands:
         warnings.append("No known commands, nothing to compose.")
         return Email([], warnings, notes, request)
 
     snippets = [shop.snippets[c] for c in request.commands]
     openings = [s for s in snippets if s.kind == "opening"]
+    if openings and snippets[0].kind != "opening":
+        snippets.sort(key=lambda s: s.kind != "opening")  # stable: openings first
+        notes.append("Moved the order opening to the start of the email.")
     standalone = [s for s in snippets if s.meta.get("standalone") == "true"]
     if len(openings) > 1:
         names = ", ".join(f"`{s.name}`" for s in openings)
