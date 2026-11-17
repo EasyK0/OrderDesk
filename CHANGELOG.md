@@ -11,6 +11,7 @@
 - Simulated sales system (`orderdesk.sales`, SQLite): a checked order card becomes a sales document (`SO 0001/2026`) with catalogue prices, the step that used to be retyped by hand. Only a clean card can be entered, the same order is never entered twice (order number or same message), and a total in the email that differs from the price list is flagged. "Enter the order" button in the inbox, `GET/POST /api/sales`; the database path is `ORDERDESK_DB` (default `.orderdesk/sales.sqlite`, git-ignored).
 - An order that is already in the sales system gets no second order email when the customer sends it again (same order number or same text); the desk says which document it is.
 - The day simulation now enters clean orders in a simulated sales system and has customers resend some orders; the report shows how many were entered and how many duplicates were stopped.
+- On a phone the inbox list is shorter and opening a message scrolls to it.
 - Fictional price list in both demo catalogues (`[pricing]`: base + per m², 15% for non-standard colours).
 - Generated order totals now follow the price list, so clean generated orders enter the sales system without a price warning.
 - A new held-out pipeline set (`tests/data/desk_round9.toml`, 22 messages) written before tuning: 19/22 right and 1 wrong draft before the fixes above, 22/22 and none after.

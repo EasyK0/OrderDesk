@@ -17,6 +17,7 @@ header a{color:var(--accent)}
 @media (max-width:860px){.wrap{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
 .list{padding:0;max-height:80vh;overflow:auto}
+@media (max-width:860px){.list{max-height:45vh}}
 .tools{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);flex-wrap:wrap}
 .msg{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
 .msg.sel{background:var(--sel)}
@@ -81,7 +82,10 @@ async function load() {
   $("messages").innerHTML = rows.map((r, i) =>
     `<div class="msg" data-i="${i}">${tag(r)}<b>${esc(r.label)}</b><small>${esc(r.preview)}</small></div>`
   ).join("");
-  document.querySelectorAll(".msg").forEach((el) => el.addEventListener("click", () => open(+el.dataset.i)));
+  document.querySelectorAll(".msg").forEach((el) => el.addEventListener("click", async () => {
+    await open(+el.dataset.i);
+    if (window.innerWidth < 860) $("detail").scrollIntoView({behavior: "smooth"});  // list and detail are stacked
+  }));
   open(0);
 }
 
