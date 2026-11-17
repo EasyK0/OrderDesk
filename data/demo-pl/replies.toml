@@ -20,7 +20,7 @@ chase = "odpowiedz-zwloka"
 [replies]
 connection = "Grzejnik {model} nie jest produkowany w wersji z podłączeniem: {connection}. Dostępne podłączenia: {available}. Które z nich Państwu odpowiada?"
 electric_valves = "Grzejnik {model} jest elektryczny, więc zawory nie są do niego potrzebne. Czy możemy usunąć je z zamówienia?"
-valve_fit = "Zestaw {valve} nie pasuje do grzejnika {model} (podłączenie: {connection}); pasuje do podłączenia: {fits}. Do tego grzejnika proponujemy zestaw {suggest}. Czy możemy go zamienić?"
+valve_fit = "Zestaw {valve} nie pasuje do grzejnika {model} (podłączenie: {connection}); pasuje do podłączenia: {fits}. Do tego grzejnika pasują zestawy: {suggest}. Czy możemy zamienić zawory na pasujący zestaw w tym samym kolorze?"
 valve_fit_none = "Zestaw {valve} nie pasuje do grzejnika {model} (podłączenie: {connection}); pasuje do podłączenia: {fits}. Do tego podłączenia nie mamy zestawu zaworów w ofercie. Czy możemy usunąć zestaw z zamówienia?"
 valve_colour = "Zestaw {valve} nie jest produkowany w kolorze {colour}. Dostępne kolory: {colours}. Który kolor wybrać?"
 colour_mismatch = "Zawory {valve} są w kolorze {vcolour}, a grzejnik {model} w kolorze {rcolour}. Czy tak ma zostać, czy zawory mają być w kolorze grzejnika?"

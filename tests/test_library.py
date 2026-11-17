@@ -35,7 +35,7 @@ def test_order_problem_gets_a_proposal_not_a_draft(pl):
     r = pl.process(VALVE_WRONG)
     assert not r.draft_text and r.proposal_line == "wyjasnienie"
     assert "Zestaw Aqua Trio nie pasuje do grzejnika Orion" in r.proposal_text
-    assert "proponujemy zestaw Aqua Duo, Lumo Angle" in r.proposal_text
+    assert "pasują zestawy: Aqua Duo, Lumo Angle" in r.proposal_text
     # The valves are still open, so the fittings question waits.
     assert "PEX-AL" not in r.proposal_text
 
