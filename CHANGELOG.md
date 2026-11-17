@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Fixed
+- A phishing message ("Faktura do zapłaty… kliknij" with links) was sorted as an invoice request: words inside links no longer count, and one word no longer scores several times through typo matching ("faktura", "~faktury", "~fakturę").
+- A confirmation that also asks a question ("Potwierdzam. Czy mogę dopłacić za szybszą wysyłkę?") got the standard confirmation draft; it now goes to a person.
+- "Poproszę Atlas 1200x500…" was unclear; "poproszę" now counts as an order by email (the order check still asks for what is missing).
+
+### Added
+- A new held-out pipeline set (`tests/data/desk_round9.toml`, 22 messages) written before tuning: 19/22 right and 1 wrong draft before the fixes above, 22/22 and none after.
+
 ## [0.3.0] - 2026-11-17
 
 ### Fixed

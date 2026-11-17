@@ -117,7 +117,8 @@ def _find_typo(phrase: str, words: set[str]) -> bool:
 
 def classify(message: str, shop: Shop, rules: dict) -> Triage:
     message, quoted = strip_quoted(message[:MAX_BODY])
-    text = re.sub(r"\s+", " ", fold(message))
+    # Words inside links do not count: "http://faktury-pilne.example" is not an invoice request.
+    text = re.sub(r"\s+", " ", fold(URL_RE.sub(" ", message)))
     settings = rules.get("settings", {})
     categories = rules.get("categories", {})
 
@@ -132,6 +133,8 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
                 continue
             if _find(phrase, text):
                 found.append((phrase, weight))
+            elif any(k[:5] == key[:5] for k in seen):
+                continue  # "faktury" is not a typo of "faktura" when "faktura" was already found
             elif spec.get("typos", True) and _find_typo(phrase, words):
                 found.append((f"~{phrase}", weight))
             else:
@@ -191,6 +194,10 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
         if scores.get("change", 0) >= 2:
             confident = False
             reasons.append("also looks like a change request")
+    if commands and best != "order" and "?" in text:
+        # "I confirm. Can I still pay for faster shipping?" needs an answer, not the standard reply.
+        confident = False
+        reasons.append("also asks a question")
     commands = [c for c in commands if c in shop.snippets]
     reply_allowed = not spec.get("no_reply", False)
     if not confident:

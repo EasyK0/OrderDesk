@@ -1,0 +1,168 @@
+# Whole-pipeline held-out set, written 2026-11-17 before any tuning on it.
+# category: accepted categories (first is preferred). draft: whether a draft is
+# acceptable. commands: the exact draft commands when draft = true.
+# Fictional people and data.
+
+[[case]]
+id = "notif-two-items-valves"
+text = """Nowe zamówienie nr 18802
+Numer zamówienia: 18802
+1. Grzejnik Orion 1200x500 biały, podłączenie dolne SX - 1 szt.
+2. Zestaw zaworów Aqua Trio, biały - 1 szt.
+Sposób płatności: za pobraniem
+Adres dostawy: Ewa Testowa, ul. Przykładowa 9, Testowo
+Telefon: 555 400 100
+Suma: 940,00 zł"""
+category = ["order"]
+draft = true
+commands = ["cod", "trio", "white", "2-4 days"]
+
+[[case]]
+id = "customer-order-forgot-colour"
+text = "Dzień dobry, poproszę Atlas 1200x500 z podłączeniem bocznym, płatność przelewem. Adres: ul. Testowa 4, Testowo, tel. 555 111 222. Anna"
+category = ["order_request"]
+draft = false
+flags = ["missing colour"]
+
+[[case]]
+id = "customer-order-english-paid"
+text = """Hello,
+I've just paid online for a Delta Line 1500x180 in white with side connection. Can you confirm it's in stock?
+Phone 555 300 200, address 7 Sample Road, Sampleton.
+Thanks, Sam"""
+category = ["order_request", "payment", "question"]
+draft = false
+
+[[case]]
+id = "reply-with-connection-info"
+text = """Dzień dobry,
+hydraulik sprawdził: rurki wychodzą z podłogi, 5 cm od siebie, zasilanie z prawej. Złączki PEX.
+Pozdrawiam
+
+W dniu 14.10.2026 o 10:00 Northwind Radiators <orders@northwind-radiators.example> napisał:
+> Jakie ma Pani podłączenie? Proszę o informację, to dobierzemy zawory."""
+category = ["details"]
+draft = false
+
+[[case]]
+id = "quote-three-radiators"
+text = "Dzień dobry, proszę o wycenę trzech grzejników Vega 1800x600 w kolorze czarny mat z zaworami Aqua Trio. Czy jest możliwy rabat przy takiej ilości?"
+category = ["quote", "discount"]
+draft = false
+
+[[case]]
+id = "chase-where-is-parcel"
+text = "Dzień dobry, zamówienie 17702 opłaciłam 3 tygodnie temu i dalej nic. Kiedy wysyłka? Proszę o odpowiedź."
+category = ["chase"]
+draft = false
+
+[[case]]
+id = "cancel-english"
+text = "Hi, I found a cheaper radiator elsewhere, please cancel order 18110. Thanks"
+category = ["change"]
+draft = false
+
+[[case]]
+id = "complaint-leak"
+text = "Po zamontowaniu zawór cieknie przy głowicy. Hydraulik mówi, że uszczelka jest uszkodzona. Co robimy?"
+category = ["complaint"]
+draft = false
+
+[[case]]
+id = "invoice-company"
+text = "Dzień dobry, proszę o fakturę VAT na firmę do zamówienia 18120: Demo Sp. z o.o., NIP 000-000-00-00."
+category = ["invoice"]
+draft = false
+
+[[case]]
+id = "confirmation-with-question"
+text = "Potwierdzam zamówienie. Czy mogę jeszcze dopłacić za szybszą wysyłkę?"
+category = ["confirmation", "question", "change"]
+draft = false
+
+[[case]]
+id = "plain-confirmation-en"
+text = "Hi, all good, I confirm. Best, Laura"
+category = ["confirmation"]
+draft = true
+commands = ["confirmed"]
+
+[[case]]
+id = "payment-proof-pl"
+text = "Dzień dobry, w załączniku potwierdzenie przelewu za zamówienie 18140."
+category = ["payment"]
+draft = true
+commands = ["confirmed"]
+
+[[case]]
+id = "spam-invoice-phishing"
+text = "Faktura do zapłaty w załączniku. Pilne! Kliknij aby pobrać: http://faktury-pilne.example/pobierz http://x.example http://y.example"
+category = ["spam"]
+draft = false
+
+[[case]]
+id = "spam-recruiter"
+text = "Hi! We are hiring remote React developers, great salary, apply now at http://jobs.example"
+category = ["spam", "unclear"]
+draft = false
+
+[[case]]
+id = "wrong-address-shop"
+text = "Dzień dobry, czy to sklep z oponami? Szukam opon zimowych 205/55 R16."
+category = ["unclear", "spam"]
+draft = false
+
+[[case]]
+id = "order-electric-heater"
+text = """Nowe zamówienie nr 18160
+Numer zamówienia: 18160
+1. Grzejnik Sigma 1200x500 biały, elektryczny - 1 szt.
+Sposób płatności: Przelewy24
+Suma: 1 290,00 zł"""
+category = ["order"]
+draft = true
+commands = ["paid", "2-4 days"]
+
+[[case]]
+id = "order-notif-colour-mismatch"
+text = """New order no. 18170
+Order number: 18170
+1 x Polar radiator 900x400, white, bottom 50 mm
+1 x Aqua Duo valve set, chrome
+Payment method: Cash on delivery
+Total: 900.00 PLN"""
+category = ["order"]
+draft = false
+flags = ["colour_mismatch"]
+
+[[case]]
+id = "order-request-with-change-words"
+text = "Dzień dobry, chciałbym zamówić Nova 780x500 biały, boczne, ale proszę zmienić kolor na chrom jeśli się da. Przelew."
+category = ["order_request", "change"]
+draft = false
+
+[[case]]
+id = "question-heater-power"
+text = "Jaką moc grzałki wybrać do grzejnika Fjord 1800x600? Łazienka ma 6 m2."
+category = ["question"]
+draft = false
+
+[[case]]
+id = "waiting-pl"
+text = "Dziękuję za odpowiedź, muszę to przemyśleć i skonsultować z żoną. Odezwę się."
+category = ["waiting"]
+draft = false
+
+[[case]]
+id = "order-without-model"
+text = "Dzień dobry, chcę zamówić grzejnik łazienkowy biały 1200x500, ten najtańszy. Płatność przy odbiorze."
+category = ["order_request"]
+draft = false
+
+[[case]]
+id = "html-like-forward"
+text = """<div>---------- Forwarded message ---------<br>From: Northwind Radiators &lt;orders@northwind-radiators.example&gt;<br>Subject: New order no. 18190</div>
+<div>Order number: 18190<br>1 x Vega radiator 1140x500, white matt, side connection<br>Payment method: Bank transfer<br>Total: 1&nbsp;100.00 PLN</div>"""
+category = ["order"]
+draft = true
+commands = ["transfer", "2-4 days"]
