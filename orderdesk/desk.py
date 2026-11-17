@@ -67,7 +67,8 @@ class Result:
 
 
 class Desk:
-    def __init__(self, shop: Shop, rules: dict, catalog: dict | None = None):
+    def __init__(self, shop: Shop, rules: dict, catalog: dict | None = None, book=None):
+        self.book = book  # optional SalesBook: an order already entered gets no second order email
         self.shop, self.rules = shop, rules
         self.reader = Reader(shop, catalog if catalog is not None else load_catalog(), rules)
 
@@ -91,6 +92,13 @@ class Desk:
             result.ask = card.ask_sentence
             if card.issues or card.missing:
                 result.blocked += card.issues + [f"Missing: {m}" for m in card.missing]
+                return result
+            entered = self.book.find(message, card) if self.book else None
+            if entered:
+                result.blocked.append(
+                    f"Already entered as {entered.number}. If this is a new message, the customer sent the "
+                    "order again: do not send a second order email."
+                )
                 return result
             commands = card.commands
             if card.offer:

@@ -130,3 +130,21 @@ def test_generator_valve_prices_match_the_snippets():
     for name, prices in mailgen.VALVE_PRICES.items():
         snippet = shop.snippets[cat["valves"][name]["command"]]
         assert {c: int(snippet.price_for(c)) for c in snippet.colours} == prices
+
+
+def test_desk_stops_a_second_order_email_for_a_resent_order():
+    book = SalesBook(":memory:")
+    desk = Desk(load_shop(DEMO), load_rules(DEMO), load_catalog(DEMO), book=book)
+    first = desk.process(ORDER)
+    assert first.draft_text
+    book.create(ORDER, first.card, desk.shop, desk.reader.catalog)
+    again = desk.process(ORDER.replace("Suma", "Razem"))
+    assert again.draft_text == "" and again.blocked[0].startswith("Already entered as SO 0001/")
+
+
+def test_simulation_counts_resent_orders():
+    from orderdesk.simulate import simulate
+
+    report = simulate(Desk(load_shop(DEMO), load_rules(DEMO), load_catalog(DEMO)), seed=2, n=400)
+    assert report.resent and report.duplicates_stopped >= report.resent
+    assert report.wrong_drafts == 0

@@ -137,6 +137,10 @@ def price_lines(card: Card, shop: Shop, catalog: dict) -> tuple[list[Line], list
     return lines, warnings
 
 
+def _digest(message: str) -> str:
+    return hashlib.sha256(" ".join(message.split()).encode()).hexdigest()
+
+
 class SalesBook:
     def __init__(self, path: Path | str | None = None):
         path = Path(path) if path else default_db()
@@ -162,12 +166,16 @@ class SalesBook:
         ]
         return Document(row[1], row[2], row[3], row[4], lines, row[5], existing=True)
 
+    def find(self, message: str, card: Card) -> Document | None:
+        """The document this order was already entered as, if any."""
+        return self._find(card.order_no, _digest(message))
+
     def create(
         self, message: str, card: Card, shop: Shop, catalog: dict, today: date | None = None
     ) -> Document:
         if card.issues or card.missing or not card.items:
             raise NotReady("The order card has problems or missing information; fix them first.")
-        digest = hashlib.sha256(" ".join(message.split()).encode()).hexdigest()
+        digest = _digest(message)
         found = self._find(card.order_no, digest)
         if found:
             found.warnings.append(f"Already entered as {found.number}; nothing new was created.")
