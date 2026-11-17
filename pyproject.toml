@@ -33,3 +33,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# Message templates read better as one line each.
+"orderdesk/mailgen.py" = ["E501"]

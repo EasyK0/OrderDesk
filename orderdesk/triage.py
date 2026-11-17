@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import tomllib
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -16,6 +17,21 @@ from .snippets import Shop, data_dir
 
 URL_RE = re.compile(r"https?://\S+|www\.\S+", re.I)
 MAX_BODY = 20000
+
+# Where an earlier message starts inside a reply. Everything from there down is
+# the shop's own text or older history and must not be scored.
+QUOTE_MARKERS = [
+    r"^\s*>",
+    r"^\s*(w dniu|dnia) .{0,80}(napisał|napisała|napisal|napisala|pisze)",
+    r"^\s*on .{0,120} wrote:?\s*$",
+    r"schrieb am",
+    r"^\s*-{2,}\s*(original message|oryginalna wiadomość|wiadomość oryginalna|forwarded message)",
+    r"^\s*(from|od|wysłano|sent|data|date):\s.*$\n^\s*(sent|to|do|wysłano|date|data|subject|temat):",
+    r"^\s*wiadomość napisana przez",
+    r"^\s*-- ?$",
+]
+QUOTE_RE = re.compile("|".join(f"(?:{m})" for m in QUOTE_MARKERS), re.I | re.M)
+FOLD = str.maketrans({"ł": "l", "Ł": "l"})
 
 
 @dataclass
@@ -35,24 +51,97 @@ def load_rules(path: Path | None = None) -> dict:
     return tomllib.loads((root / "triage.toml").read_text(encoding="utf-8"))
 
 
+def fold(text: str) -> str:
+    """Lower-case and drop diacritics, so "zamówienie" and "zamowienie" match alike."""
+    text = unicodedata.normalize("NFKD", text.translate(FOLD).lower())
+    return "".join(ch for ch in text if not unicodedata.combining(ch))
+
+
+def strip_quoted(message: str) -> tuple[str, bool]:
+    """Cut a reply at the first quoted earlier message. Returns (new part, was cut)."""
+    match = QUOTE_RE.search(message)
+    if match and message[: match.start()].strip():
+        return message[: match.start()], True
+    return message, False
+
+
+def _pattern(phrase: str) -> re.Pattern:
+    """A phrase matches whole words; a trailing * on a word matches any ending (Polish cases)."""
+    parts = []
+    for word in fold(phrase).split(" "):
+        stem = word.endswith("*") and len(word) > 1
+        parts.append(re.escape(word.rstrip("*")) + (r"\w*" if stem else ""))
+    return re.compile(r"(?<!\w)" + r"\s+".join(parts) + r"(?!\w)")
+
+
+_CACHE: dict[str, re.Pattern] = {}
+
+
 def _find(phrase: str, text: str) -> bool:
-    return re.search(rf"(?<!\w){re.escape(phrase.lower())}(?!\w)", text) is not None
+    if phrase not in _CACHE:
+        _CACHE[phrase] = _pattern(phrase)
+    return _CACHE[phrase].search(text) is not None
+
+
+def _one_typo(a: str, b: str) -> bool:
+    """True if b is a with one letter changed, added, dropped or two neighbours swapped."""
+    if a == b or abs(len(a) - len(b)) > 1:
+        return a == b
+    if len(a) == len(b):
+        diff = [i for i in range(len(a)) if a[i] != b[i]]
+        return len(diff) == 1 or (
+            len(diff) == 2
+            and diff[1] == diff[0] + 1
+            and a[diff[0]] == b[diff[1]]
+            and a[diff[1]] == b[diff[0]]
+        )
+    short, long_ = (a, b) if len(a) < len(b) else (b, a)
+    return any(long_[:i] + long_[i + 1 :] == short for i in range(len(long_)))
+
+
+def _find_typo(phrase: str, words: set[str]) -> bool:
+    """Typo-tolerant match for single long words, e.g. "ciekine" for "cieknie"."""
+    word = fold(phrase)
+    if " " in word or len(word.rstrip("*")) < 6:
+        return False
+    words = {w for w in words if w[:1] == word[:1]}  # typos rarely hit the first letter
+    if word.endswith("*"):
+        stem = word[:-1]
+        return any(
+            _one_typo(stem, w[: len(stem)]) or _one_typo(stem, w[: len(stem) + 1])
+            for w in words
+            if len(w) >= len(stem) - 1
+        )
+    return any(_one_typo(word, w) for w in words if abs(len(w) - len(word)) <= 1)
 
 
 def classify(message: str, shop: Shop, rules: dict) -> Triage:
-    text = re.sub(r"\s+", " ", message[:MAX_BODY].lower())
+    message, quoted = strip_quoted(message[:MAX_BODY])
+    text = re.sub(r"\s+", " ", fold(message))
     settings = rules.get("settings", {})
     categories = rules.get("categories", {})
 
     scores: dict[str, float] = {}
     hits: dict[str, list[str]] = {}
+    words = set(re.findall(r"\w+", text))
     for name, spec in categories.items():
-        found = [(p, w) for p, w in spec.get("phrases", []) if _find(p, text)]
+        found, seen = [], set()
+        for phrase, weight in spec.get("phrases", []):
+            key = fold(phrase)
+            if key in seen:
+                continue
+            if _find(phrase, text):
+                found.append((phrase, weight))
+            elif spec.get("typos", True) and _find_typo(phrase, words):
+                found.append((f"~{phrase}", weight))
+            else:
+                continue
+            seen.add(key)
         scores[name] = float(sum(w for _, w in found))
         hits[name] = [p for p, _ in found]
 
     vocabulary = [w for w in settings.get("vocabulary", []) if _find(w, text)]
-    links = URL_RE.findall(message[:MAX_BODY])
+    links = URL_RE.findall(message)
     extra: dict[str, list[str]] = {name: [] for name in categories}
 
     if "spam" in scores:
@@ -62,7 +151,7 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
         if scores["spam"] > 0 and not vocabulary:
             scores["spam"] += 1
             extra["spam"].append("nothing about the shop's products")
-        if vocabulary and scores["spam"] > 0:
+        if vocabulary and scores["spam"] > 0 and not links:
             # A real customer can write "urgent" or "guaranteed"; shop words pull it back.
             scores["spam"] = max(0.0, scores["spam"] - min(len(vocabulary), 2))
     if "question" in scores and "?" in message and vocabulary:
@@ -72,6 +161,8 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
     ranked = sorted(scores.items(), key=lambda item: -item[1])
     (best, best_score), (_, second_score) = ranked[0], (ranked[1] if len(ranked) > 1 else ("", 0.0))
     reasons = [f'"{p}"' for p in hits.get(best, [])] + extra.get(best, [])
+    if quoted:
+        reasons.append("quoted earlier messages ignored")
 
     if not text.strip():
         return Triage("empty", "Empty message", "Nothing to do.", "high", False, scores=scores)
