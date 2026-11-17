@@ -20,7 +20,7 @@ chase = "chase-sorry"
 [replies]
 connection = "The {model} is not made with a {connection} connection. Available connections: {available}. Which one suits you?"
 electric_valves = "The {model} is electric, so it does not need valves. May we remove them from the order?"
-valve_fit = "The {valve} set does not fit the {model} with a {connection} connection (it fits {fits}). For this radiator we suggest the {suggest} set. May we change it?"
+valve_fit = "The {valve} set does not fit the {model} with a {connection} connection (it fits {fits}). Sets that fit this radiator: {suggest}. May we change the valves to a fitting set in the same colour?"
 valve_fit_none = "The {valve} set does not fit the {model} with a {connection} connection (it fits {fits}), and we do not sell a valve set for this connection. May we remove the set from the order?"
 valve_colour = "The {valve} set is not made in {colour}. Available colours: {colours}. Which colour would you like?"
 colour_mismatch = "The {valve} valves are {vcolour} and the {model} is {rcolour}. Should it stay like this, or should the valves match the radiator?"
