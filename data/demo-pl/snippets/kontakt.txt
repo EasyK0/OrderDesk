@@ -1,0 +1,4 @@
+kind: footer
+summary: Kontakt do działu zamówień
+---
+W sprawie statusu zamówienia prosimy o kontakt z działem zamówień: zamowienia@grzejniki-zorza.example, tel. 555 020 300.

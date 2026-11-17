@@ -1,0 +1,3 @@
+expect: confirmation
+---
+Dzień dobry, potwierdzam zamówienie, wszystko się zgadza. Pozdrawiam

@@ -1,0 +1,8 @@
+kind: opening
+summary: Zamówienie wysłane, płatność za pobraniem
+default_lead_time: 5-7 tyg.
+footer: kontakt
+---
+Dzień dobry,
+
+dziękujemy za zakupy w naszym sklepie. W załączniku przesyłam zamówienie. Proszę sprawdzić dane i zamówione produkty. Jeśli wszystko się zgadza, proszę odpisać na tę wiadomość, że potwierdza Pan/Pani zamówienie, wtedy je uruchomimy. Kwotę pobierze kurier przy dostawie. !!Czas realizacji to około {lead_time}.!!

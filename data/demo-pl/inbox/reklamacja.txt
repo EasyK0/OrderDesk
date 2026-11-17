@@ -1,0 +1,3 @@
+expect: complaint
+---
+Dzień dobry, grzejnik przyszedł uszkodzony, rysa na boku i wgniecenie. Zdjęcia w załączniku.

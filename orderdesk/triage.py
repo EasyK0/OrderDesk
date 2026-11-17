@@ -165,13 +165,16 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
         reasons.append("quoted earlier messages ignored")
 
     if not text.strip():
-        return Triage("empty", "Empty message", "Nothing to do.", "high", False, scores=scores)
+        label = settings.get("empty_label", "Empty message")
+        return Triage(
+            "empty", label, settings.get("empty_action", "Nothing to do."), "high", False, scores=scores
+        )
     if best_score < settings.get("min_score", 2.0):
         why = "no clear signal" if best_score <= 0 else f"only a weak signal for {best}"
         return Triage(
             "unclear",
-            "Unclear",
-            "Read it yourself. No automatic reply.",
+            settings.get("unclear_label", "Unclear"),
+            settings.get("unclear_action", "Read it yourself. No automatic reply."),
             "low",
             False,
             reasons=[why] + (["mentions " + ", ".join(vocabulary[:3])] if vocabulary else []),
@@ -207,4 +210,4 @@ def _payment_command(text: str, rules: dict) -> str:
     for command, words in rules.get("payment_words", {}).items():
         if any(_find(w, text) for w in words):
             return command
-    return "order"
+    return rules.get("settings", {}).get("payment_unknown", "order")

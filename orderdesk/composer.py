@@ -12,13 +12,13 @@ from dataclasses import dataclass, field
 
 from .snippets import Shop, Snippet
 
-UNITS = r"days?|dni|d|weeks?|wks?|tyg\w*|tyd\w*|w"
+UNITS = r"days?|dni|dzie[nń]|d|weeks?|wks?|tyg\w*|tyd\w*|w"
 TIME_RE = re.compile(rf"(?<![\w.,-])(?P<span>\d+(?:-\d+)?)\s*(?P<unit>{UNITS})\b")
 BARE_RANGE_RE = re.compile(r"(?<![\w.,-])(?P<span>\d+-\d+)(?![\w-])")
 AMOUNT_RE = re.compile(
     r"(?<![\w.,-])(?P<value>\d{1,3}(?: \d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(?:pln|zł|zl)\b"
 )
-UNIT_DAYS = {"day", "days", "dni", "d"}
+UNIT_DAYS = {"day", "days", "dni", "d", "dzien", "dzień"}
 MAX_LINE = 2000
 
 
@@ -41,8 +41,20 @@ class Email:
     request: Request
 
 
-def _normalise_time(span: str, unit: str) -> str:
-    word = "day" if unit in UNIT_DAYS else "week"
+def _polish_plural(n: int, one: str, few: str, many: str) -> str:
+    if n == 1:
+        return one
+    return few if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else many
+
+
+def _normalise_time(span: str, unit: str, language: str = "en") -> str:
+    days = unit in UNIT_DAYS
+    if language == "pl":
+        last = int(span.split("-")[-1])
+        if days:
+            return f"{span} {'dzień' if span == '1' else 'dni'}"
+        return f"{span} {_polish_plural(last, 'tydzień', 'tygodnie', 'tygodni')}"
+    word = "day" if days else "week"
     return f"{span} {word}" if span == "1" else f"{span} {word}s"
 
 
@@ -53,6 +65,7 @@ def _cut(text: str, match: re.Match) -> str:
 def parse_request(line: str, shop: Shop) -> Request:
     """Split one operator line into commands and facts (lead time, amount, colour)."""
     req = Request(commands=[])
+    language = shop.settings.get("shop", {}).get("language", "en")
     text = " " + line[:MAX_LINE].lower().strip() + " "
     text = re.sub(r"[‒-―−]", "-", text)  # en/em dashes typed or pasted
     text = re.sub(r"(?<=\d)\s*-\s*(?=\d)", "-", text)
@@ -68,7 +81,7 @@ def parse_request(line: str, shop: Shop) -> Request:
 
     times = list(TIME_RE.finditer(text))
     if times:
-        req.lead_time = _normalise_time(times[0]["span"], times[0]["unit"])
+        req.lead_time = _normalise_time(times[0]["span"], times[0]["unit"], language)
         if len(times) > 1:
             req.problems.append(f"More than one lead time given; used {req.lead_time}.")
         for match in reversed(times):
@@ -77,7 +90,7 @@ def parse_request(line: str, shop: Shop) -> Request:
         match = BARE_RANGE_RE.search(text)
         if match:
             unit = shop.settings.get("rules", {}).get("default_time_unit", "weeks")
-            req.lead_time = _normalise_time(match["span"], unit)
+            req.lead_time = _normalise_time(match["span"], unit, language)
             req.notes.append(f"Lead time `{match['span']}` had no unit; read as {req.lead_time}.")
             text = _cut(text, match)
 
@@ -116,7 +129,19 @@ def _paragraphs(body: str) -> list[str]:
     return [p.strip("\n") for p in re.split(r"\n\s*\n", body) if p.strip()]
 
 
-def _valve_paragraphs(snippet: Snippet, colour: str | None, warnings: list[str]) -> list[str]:
+PRICE_WORDS = {
+    "en": {"price": "PRICE", "per_set": "per set", "or": "or", "choice": "your choice"},
+    "pl": {"price": "CENA", "per_set": "za komplet", "or": "lub", "choice": "do wyboru"},
+}
+
+
+def _valve_paragraphs(
+    snippet: Snippet, colour: str | None, warnings: list[str], shop: Shop | None = None
+) -> list[str]:
+    settings = shop.settings if shop else {}
+    words = PRICE_WORDS.get(settings.get("shop", {}).get("language", "en"), PRICE_WORDS["en"])
+    words = {**words, **settings.get("texts", {}).get("prices", {})}
+    cur = settings.get("shop", {}).get("currency", "PLN")
     name = snippet.meta.get("name", snippet.name)
     known = colour if colour and colour in snippet.colours else None
     if colour and not known:
@@ -129,7 +154,7 @@ def _valve_paragraphs(snippet: Snippet, colour: str | None, warnings: list[str])
     if known:
         groups = [(known, snippet.price_for(known))]
     else:
-        groups = [(" or ".join(g.colours), g.price) for g in snippet.prices]
+        groups = [(f" {words['or']} ".join(g.colours), g.price) for g in snippet.prices]
 
     body = []
     for line in snippet.body.splitlines():
@@ -145,13 +170,15 @@ def _valve_paragraphs(snippet: Snippet, colour: str | None, warnings: list[str])
         price = groups[0][1] if len({p for _, p in groups}) == 1 else None
         out = [f"**{name} {colours}**", *body_paragraphs]
         if price:
-            out.append(f"PRICE: [[{price} PLN]] per set")
+            out.append(f"{words['price']}: [[{price} {cur}]] {words['per_set']}")
         else:
-            out += [f"PRICE {label.upper()}: [[{p} PLN]] per set" for label, p in groups]
+            out += [
+                f"{words['price']} {label.upper()}: [[{p} {cur}]] {words['per_set']}" for label, p in groups
+            ]
         return out
 
-    choice = "" if known else " (your choice)"
-    lines = [f"**{name} {label}**{choice} - [[{price} PLN]] per set" for label, price in groups]
+    choice = "" if known else f" ({words['choice']})"
+    lines = [f"**{name} {label}**{choice} - [[{price} {cur}]] {words['per_set']}" for label, price in groups]
     return ["\n".join(lines), *body_paragraphs]
 
 
@@ -208,7 +235,7 @@ def compose(line: str, shop: Shop, custom: str = "") -> Email:
                 paragraphs += _paragraphs(shop.snippets[snippet.meta["intro"]].body)
                 used_intro = True
                 notes.append(f"Added the `{snippet.meta['intro']}` introduction before the valve set.")
-            paragraphs += _valve_paragraphs(snippet, request.colour, warnings)
+            paragraphs += _valve_paragraphs(snippet, request.colour, warnings, shop)
         elif snippet.kind == "footer":
             footer = snippet
         else:

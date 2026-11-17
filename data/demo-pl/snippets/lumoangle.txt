@@ -1,0 +1,10 @@
+kind: valves
+summary: Tańszy zestaw Lumo Angle, podłączenie dolne 50 mm
+name: LUMO ANGLE
+intro: zawory-tanie
+budget: true
+---
+@price Biały, Czarny mat, Chrom = 229
+https://grzejniki-zorza.example/zawory/lumo-angle
+
++ MASKOWNICE

@@ -1,0 +1,3 @@
+expect: spam
+---
+Dzień dobry, oferujemy pozycjonowanie i kampanie reklamowe dla sklepów. Darmowy audyt: http://seo.example http://audyt.example http://oferta.example

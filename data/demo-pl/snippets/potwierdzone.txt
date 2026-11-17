@@ -1,0 +1,7 @@
+kind: text
+summary: Klient potwierdził, zamówienie przekazane
+standalone: true
+---
+Dzień dobry,
+
+dziękuję za potwierdzenie. Zamówienie zostało przekazane do realizacji. W sprawie statusu zamówienia prosimy o kontakt z działem zamówień: zamowienia@grzejniki-zorza.example, tel. 555 020 300.

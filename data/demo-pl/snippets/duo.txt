@@ -1,0 +1,20 @@
+kind: valves
+summary: Zestaw termostatyczny Aqua Duo, podłączenie dolne 50 mm
+name: Zestaw zaworów Aqua Duo
+intro: zawory
+---
+@price Biały, Chrom = 470
+@price Czarny mat, Czarny połysk = 499
+W zestawie: głowica termostatyczna, zawór termostatyczny, maskownice i złączki do Państwa instalacji, wszystko w jednym kolorze. Zdjęcia:
+
+https://grzejniki-zorza.example/zawory/aqua-duo
+
+Do zamówienia zaworów potrzebuję informacji:
+
+- rodzaj złączek:
+a) PEX 16x2 mm;
+b) miedź 15 mm;
+- po której stronie jest zasilanie, patrząc na ścianę:
+a) z lewej, powrót i głowica po prawej;
+b) z prawej, powrót i głowica po lewej;
+@ifnocolour - kolor zaworów.

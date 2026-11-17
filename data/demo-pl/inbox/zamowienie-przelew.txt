@@ -1,0 +1,10 @@
+expect: order
+---
+Nowe zamówienie nr 20114
+
+Numer zamówienia: 20114
+1. Grzejnik Vega 1800x600 biały mat, podłączenie boczne - 1 szt.
+Sposób płatności: przelew tradycyjny
+Adres dostawy: Anna Przykładowa, ul. Testowa 3, Testowo
+Telefon: 555 210 330
+Suma: 1 489,00 zł

@@ -1,0 +1,48 @@
+# Fictional catalogue of the Polish demo shop. Same products as data/demo,
+# Polish colour names and lead times.
+
+[connections]
+side = ["boczne", "boczny", "podłączenie boczne", "side"]
+bottom50 = ["dolne środkowe 50 mm", "dolne 50 mm", "dolne środkowe", "środkowe 50", "50 mm", "bottom 50 mm"]
+sx = ["dolne sx", "sx", "dolne", "trójosiowe"]
+electric = ["elektryczny", "elektryczna", "elektryczne", "electric"]
+
+[radiators]
+"Vega" = { connections = ["side", "bottom50", "sx"], in_stock = ["Biały", "Biały mat"] }
+"Orion" = { connections = ["sx", "bottom50"], in_stock = ["Biały"] }
+"Lyra" = { connections = ["bottom50"], in_stock = [] }
+"Nova" = { connections = ["side"], in_stock = ["Biały"] }
+"Atlas" = { connections = ["side", "bottom50"], in_stock = [] }
+"Cirrus" = { connections = ["sx"], in_stock = ["Chrom"] }
+"Polar" = { connections = ["bottom50", "sx"], in_stock = [] }
+"Delta Line" = { connections = ["side"], in_stock = ["Biały"] }
+"Sigma" = { connections = ["electric"], in_stock = ["Biały"] }
+"Fjord" = { connections = ["sx", "bottom50", "electric"], in_stock = [] }
+
+[valves]
+"Aqua Trio" = { fits = ["sx"], command = "trio", fittings = true, colours = ["Biały", "Chrom", "Biały mat", "Czarny mat"] }
+"Aqua Duo" = { fits = ["bottom50"], command = "duo", colours = ["Biały", "Chrom", "Czarny mat", "Czarny połysk"] }
+"Lumo Axial" = { fits = ["sx"], command = "lumoaxial", fittings = true, colours = ["Biały", "Czarny mat", "Chrom"], budget = true }
+"Lumo Angle" = { fits = ["bottom50"], command = "lumoangle", colours = ["Biały", "Czarny mat", "Chrom"], budget = true }
+
+[colour_words]
+"Antracyt" = ["antracyt", "antracycie", "anthracite"]
+
+[connection_hints]
+bottom50 = ["rozstaw 50", "rozstaw 5 cm", "50 mm od siebie", "5 cm od siebie", "co 5 cm", "między nimi 5 cm",
+            "między nimi 50 mm", "obok siebie na środku"]
+side = ["z boku", "po bokach", "z obu stron", "po obu stronach", "na bokach"]
+
+[questions]
+size = "rozmiar"
+colour = "kolor"
+connection = "podłączenie (strona zasilania; rurki ze ściany czy z podłogi; odległość między rurkami)"
+fittings = "rodzaj rurek do złączek (PEX-AL czy miedź)"
+payment = "sposób płatności"
+phone = "numer telefonu dla kuriera"
+address = "adres dostawy"
+
+[lead_times]
+in_stock = "2-4 dni"
+made_to_order = "5-7 tyg."
+valves = "2-4 dni"

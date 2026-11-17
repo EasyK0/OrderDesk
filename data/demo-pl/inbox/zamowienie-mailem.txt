@@ -1,0 +1,8 @@
+expect: order_request
+---
+Dzień dobry,
+
+chciałbym zamówić 2 szt. grzejnika Polar 900x400 w kolorze czarnym matowym, rurki wychodzą z podłogi 5 cm od siebie. Zapłacę za pobraniem.
+
+Pozdrawiam
+Jan Fikcyjny
