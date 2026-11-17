@@ -85,3 +85,9 @@ def test_desk_offers_valves_and_adds_the_ask_line(desk):
     assert r.commands == ["transfer", "5-7 weeks"]
     assert r.offer_line == "transfer duo white 5-7 weeks"
     assert "phone number" in r.ask and r.ask in r.draft_text
+
+
+def test_change_request_is_summarised(desk):
+    r = desk.process("Proszę zmienić kolor w zamówieniu 16200 na biały mat.")
+    assert r.change == {"order_no": "16200", "summary": ["colour: White Matt"]}
+    assert r.draft_text == ""

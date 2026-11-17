@@ -12,6 +12,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from .answers import facts
+from .changes import read_change
 from .composer import compose
 from .extract import Card, Reader, load_catalog
 from .render import to_html, to_text
@@ -34,6 +35,7 @@ class Result:
     ask: str = ""
     offer_line: str = ""
     facts: list[str] = field(default_factory=list)
+    change: dict | None = None
 
     def to_dict(self) -> dict:
         card = None
@@ -59,6 +61,7 @@ class Result:
             "ask": self.ask,
             "offer_line": self.offer_line,
             "facts": self.facts,
+            "change": self.change,
         }
 
 
@@ -74,6 +77,9 @@ class Desk:
             result.blocked.append(f"{triage.label}: {triage.action}")
             return result
 
+        if triage.category == "change":
+            change = read_change(message, self.reader)
+            result.change = {"order_no": change.order_no, "summary": change.summary()}
         if triage.category in FACT_CATEGORIES:
             result.facts = facts(message, self.reader)
         commands = list(triage.commands)

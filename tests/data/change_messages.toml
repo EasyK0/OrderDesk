@@ -1,0 +1,71 @@
+# Change requests, written before the change reader was tuned. `wants` lists
+# what a careful person would note; `target` is the new value when stated.
+
+[[case]]
+text = "Dzien dobry, w zamowieniu 10567 wpisalam zly kolor, mial byc czarny mat a nie bialy. Czy da sie to jeszcze poprawic?"
+order_no = "10567"
+wants = ["colour"]
+target = "Black Matt"
+
+[[case]]
+text = "Please cancel my order 10491 and refund the payment."
+order_no = "10491"
+wants = ["cancel", "refund"]
+
+[[case]]
+text = "Witam, zamówiłem wczoraj grzejnik Atlas, ale chyba wybrałem złe podłączenie. Mam rurki z podłogi w rozstawie 50 mm. Czy mogę jeszcze zmienić zamówienie?"
+order_no = ""
+wants = ["connection"]
+target = "bottom50"
+
+[[case]]
+text = "Dzień dobry, proszę jeszcze dodać do zamówienia zestaw zaworów Aqua Duo biały. Dopłacę przelewem."
+order_no = ""
+wants = ["add"]
+target = "Aqua Duo"
+
+[[case]]
+text = "Hello, regarding order number 10482: please change the size to 1200x500, the 1800x600 will not fit."
+order_no = "10482"
+wants = ["size"]
+target = "1200x500"
+
+[[case]]
+text = "Podałem zły adres w zamówieniu 11873, proszę wysłać na ul. Testowa 5, Testowo."
+order_no = "11873"
+wants = ["address"]
+
+[[case]]
+text = "Rezygnuję z zamówienia nr 12001. Proszę o zwrot pieniędzy na konto."
+order_no = "12001"
+wants = ["cancel", "refund"]
+
+[[case]]
+text = "Hi, could you change the colour of order 13002 from white to chrome? Thanks"
+order_no = "13002"
+wants = ["colour"]
+target = "Chrome"
+
+[[case]]
+text = "Proszę usunąć z zamówienia 14100 zestaw zaworów, hydraulik ma własne."
+order_no = "14100"
+wants = ["remove"]
+target = "valves"
+
+[[case]]
+text = "Dzień dobry, czy mogę zmienić ilość z 2 na 3 sztuki w zamówieniu 15555?"
+order_no = "15555"
+wants = ["quantity"]
+target = "3"
+
+[[case]]
+text = "Dopisze mi Pan jeszcze do zamówienia komplet jak na załączonych zdjęciach?"
+order_no = ""
+wants = ["add"]
+target = ""
+
+[[case]]
+text = "Proszę zmienić w zamówieniu 16200 kolor na biały mat i podłączenie na boczne."
+order_no = "16200"
+wants = ["colour", "connection"]
+target = "White Matt"
