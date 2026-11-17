@@ -1,0 +1,6 @@
+kind: text
+summary: Reklamacja: przeprosiny i prośba o zdjęcia
+---
+Dzień dobry,
+
+bardzo przepraszamy za kłopot. Prosimy o przesłanie zdjęć uszkodzenia lub brakujących elementów oraz zdjęcia etykiety z paczki. Po ich otrzymaniu od razu zajmiemy się reklamacją i odezwiemy się z rozwiązaniem.

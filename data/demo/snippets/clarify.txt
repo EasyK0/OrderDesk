@@ -1,0 +1,6 @@
+kind: text
+summary: Questions before the order goes ahead
+---
+Hello,
+
+thank you for your order. Before we pass it on, please let us know:

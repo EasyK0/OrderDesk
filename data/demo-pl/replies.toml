@@ -1,0 +1,38 @@
+# Proposed replies for messages that need a person: the operator reads,
+# adjusts and sends them. Edit freely, or in the panel ("Formułki").
+#
+# [proposals]: which snippets build the reply in each situation (snippet names,
+# like a composer line). Situations: order (an order with a problem or a missing
+# detail), quote (a quote that needs more details), and any message category
+# (complaint, invoice, payment, change, chase, question, discount, details...).
+#
+# [replies]: one sentence per problem, with {placeholders} filled from the order.
+
+[proposals]
+order = "wyjasnienie"
+quote = "wycena-pytanie"
+complaint = "reklamacja"
+invoice = "faktura-nip"
+payment = "wplata-kwota"
+change = "zmiana-przyjeta"
+chase = "odpowiedz-zwloka"
+
+[replies]
+connection = "Grzejnik {model} nie jest produkowany w wersji z podłączeniem: {connection}. Dostępne podłączenia: {available}. Które z nich Państwu odpowiada?"
+electric_valves = "Grzejnik {model} jest elektryczny, więc zawory nie są do niego potrzebne. Czy możemy usunąć je z zamówienia?"
+valve_fit = "Zestaw {valve} nie pasuje do grzejnika {model} (podłączenie: {connection}); pasuje do podłączenia: {fits}. Do tego grzejnika proponujemy zestaw {suggest}. Czy możemy go zamienić?"
+valve_fit_none = "Zestaw {valve} nie pasuje do grzejnika {model} (podłączenie: {connection}); pasuje do podłączenia: {fits}. Do tego podłączenia nie mamy zestawu zaworów w ofercie. Czy możemy usunąć zestaw z zamówienia?"
+valve_colour = "Zestaw {valve} nie jest produkowany w kolorze {colour}. Dostępne kolory: {colours}. Który kolor wybrać?"
+colour_mismatch = "Zawory {valve} są w kolorze {vcolour}, a grzejnik {model} w kolorze {rcolour}. Czy tak ma zostać, czy zawory mają być w kolorze grzejnika?"
+budget = "Zestaw {valve} to zestaw ekonomiczny, a przy tak dużym zamówieniu polecamy pełny zestaw zaworów. Czy przygotować taką propozycję?"
+heater_strong = "Grzałka {power} W jest za mocna do grzejnika {model} {size} (jego moc to około {watts} W). Proponujemy grzałkę {fit} W. Czy możemy ją zamienić?"
+heater_weak = "Grzałka {power} W jest za słaba do grzejnika {model} {size} (jego moc to około {watts} W) i nie nagrzeje go w pełni. Proponujemy grzałkę {fit} W. Czy możemy ją zamienić?"
+heater_made = "Grzałka {power} W nie jest produkowana. Dostępne moce: {powers} W. Którą wybrać?"
+heater_radiator = "Grzejnik {model} nie jest przystosowany do grzałki elektrycznej. Czy zamówić go bez grzałki, czy wybrać model z wersją elektryczną?"
+phone = "Numer telefonu {phone} wygląda na niepełny. Prosimy o poprawny numer, kurier dzwoni przed dostawą."
+postcode = "Kod pocztowy {postcode} jest niepełny. Prosimy o poprawny adres dostawy z kodem pocztowym."
+colour_conflict = "W zamówieniu grzejnika {model} są dwa kolory ({colours}). Który kolor wybrać?"
+payment_conflict = "W wiadomości są dwie metody płatności. Którą wybierają Państwo: przelew czy płatność przy odbiorze?"
+quantity = "W zamówieniu jest {qty} szt. {name}. Prosimy o potwierdzenie, czy to prawidłowa ilość."
+nip = "Numer NIP {nip} jest niepoprawny (nie zgadza się cyfra kontrolna). Prosimy o sprawdzenie i podanie poprawnego numeru."
+amount = "Otrzymaliśmy wpłatę {paid} zł, a wartość zamówienia {order_no} to {total} zł. Prosimy o dopłatę {rest} zł albo informację, jeśli coś się nie zgadza."

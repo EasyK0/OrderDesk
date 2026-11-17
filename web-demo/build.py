@@ -19,6 +19,7 @@ for shop in ("demo", "demo-pl"):
                 encoding="utf-8"
             )
 files["demo.py"] = (here / "demo.py").read_text(encoding="utf-8")
+shutil.copy(repo / "orderdesk" / "static" / "library.js", here / "library.js")  # the shared snippet editor
 (here / "bundle.json").write_text(json.dumps(files, ensure_ascii=False), encoding="utf-8")
 
 pyo = Path(sys.argv[2])

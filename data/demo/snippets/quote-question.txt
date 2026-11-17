@@ -1,0 +1,6 @@
+kind: text
+summary: A quote needs more details
+---
+Hello,
+
+thank you for your enquiry. To prepare the quote I need a few more details.

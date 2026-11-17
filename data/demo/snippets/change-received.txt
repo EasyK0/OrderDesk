@@ -1,0 +1,6 @@
+kind: text
+summary: Change request received, to be checked
+---
+Hello,
+
+thank you for your message. We will check whether the order can still be changed and confirm the change in a separate email.

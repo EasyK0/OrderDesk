@@ -23,6 +23,8 @@ For each message in the inbox:
 5. **Enter it in the sales system** (simulated, SQLite): a clean order card becomes a sales document with catalogue prices, so nothing is retyped by hand. The same order is never entered twice, and a total in the email that differs from the price list is flagged.
 6. **Chase what is owed**: a bank-transfer order with no payment 24 hours after it was placed gets a "have you paid, or should we cancel?" draft. A proof of payment naming the order books it; a wrong amount or an unknown order goes to a person.
 
+When something does not match, there is no draft, but there is a **proposed reply** for the person to read and send: it names the problem in the customer's terms and asks the question ("The Aqua Trio set does not fit the Orion with a bottom 50 mm connection; for this radiator we suggest the Aqua Duo or Lumo Angle set. May we change it?"). The texts are the shop's own and can be changed in the panel (`/library`): snippet texts, new snippets, which snippets answer which situation, and the sentence for each problem.
+
 Other everyday cases: a quote request is priced from the price list (drafted only when model, size and colour are all known), a returned email shows the failed address with a likely fix, and an invoice request has its tax number (NIP) check digit verified.
 
 ![Unpaid orders: the reminder draft 24 hours after the order](docs/inbox-unpaid.png)
@@ -107,6 +109,7 @@ A shop is a folder:
 - `snippets/*.txt`: one command per file (kinds: `opening`, `intro`, `valves`, `text`, `footer`).
 - `catalog.toml`: models and their connections and stock colours, valve sets (what they fit, colours, budget), connection words and descriptions, questions to ask, lead times.
 - `triage.toml`: categories, weighted phrases, payment words.
+- `replies.toml`: proposed replies, which snippets answer which situation and one sentence per problem with `{placeholders}`.
 - `inbox/*.txt`: labelled demo messages.
 
 ```text
@@ -135,7 +138,7 @@ In a snippet body `**bold**` is bold and `!!text!!` is red bold.
 ruff check . && ruff format --check . && pytest -q
 ```
 
-About 480 tests run in about 20 seconds; CI runs them on Python 3.11 and 3.13.
+About 510 tests run in about 20 seconds; CI runs them on Python 3.11 and 3.13.
 
 ## License
 

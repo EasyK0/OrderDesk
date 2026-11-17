@@ -109,11 +109,14 @@ class Card:
     missing: list[str] = field(default_factory=list)
     commands: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    details: list[dict] = field(default_factory=list)
 
-    def flag(self, code: str, sentence: str) -> None:
+    def flag(self, code: str, sentence: str, key: str = "", **params) -> None:
+        """`sentence` is for the operator; `key` and `params` fill the customer reply template."""
         if sentence not in self.issues:
             self.issues.append(sentence)
             self.codes.append(code)
+            self.details.append({"key": key or code, **params})
 
     @property
     def ask_sentence(self) -> str:
@@ -426,11 +429,15 @@ class Reader:
                     "connection",
                     f"{rad.name} is not made with a {rad.connection} connection "
                     f"(available: {', '.join(spec.get('connections', []))}).",
+                    model=rad.name,
+                    connection=self.conn_label(rad.connection),
+                    available=", ".join(self.conn_label(c) for c in spec.get("connections", [])),
                 )
             if rad.connection == "electric" and valves:
                 card.flag(
                     "electric_valves",
                     f"{rad.name} is electric, but the order has valves. Check with the customer.",
+                    model=rad.name,
                 )
 
         for valve in valves:
@@ -438,25 +445,48 @@ class Reader:
             water = [r for r in radiators if r.connection and r.connection != "electric"]
             for rad in water:
                 if rad.connection not in spec.get("fits", []):
+                    suggest = ", ".join(
+                        n for n, v in cat_valves.items() if rad.connection in v.get("fits", [])
+                    )
                     card.flag(
                         "valve_fit",
                         f"{valve.name} does not fit the {rad.name} {rad.connection} connection "
                         f"(it fits {', '.join(spec.get('fits', []))}).",
+                        valve=valve.name,
+                        model=rad.name,
+                        connection=self.conn_label(rad.connection),
+                        fits=", ".join(self.conn_label(c) for c in spec.get("fits", [])),
+                        key="valve_fit" if suggest else "valve_fit_none",
+                        suggest=suggest,
                     )
             if not valve.colour:
                 card.missing.append(f"{valve.name}: colour")
             elif valve.colour not in spec.get("colours", []):
-                card.flag("valve_colour", f"{valve.name} is not made in {valve.colour}.")
+                card.flag(
+                    "valve_colour",
+                    f"{valve.name} is not made in {valve.colour}.",
+                    valve=valve.name,
+                    colour=valve.colour.lower(),
+                    colours=", ".join(c.lower() for c in spec.get("colours", [])),
+                )
             for rad in radiators:
                 if valve.colour and rad.colour and valve.colour != rad.colour:
                     card.flag(
                         "colour_mismatch",
                         f"{valve.name} is {valve.colour}, but the {rad.name} is {rad.colour}.",
+                        valve=valve.name,
+                        vcolour=valve.colour.lower(),
+                        model=rad.name,
+                        rcolour=rad.colour.lower(),
                     )
             if spec.get("budget") and limit and card.total is None:
                 card.missing.append("order total (needed to check the budget valve set)")
             if spec.get("budget") and limit and card.total and card.total > limit:
-                card.flag("budget", f"{valve.name} is a budget set, but the order is {card.total:.2f} PLN.")
+                card.flag(
+                    "budget",
+                    f"{valve.name} is a budget set, but the order is {card.total:.2f} PLN.",
+                    valve=valve.name,
+                )
 
         self._check_heaters(card)
         limit_qty = self.shop.settings.get("rules", {}).get("unusual_qty", 10)
@@ -465,9 +495,17 @@ class Reader:
                 card.flag(
                     "quantity",
                     f"{item.name}: quantity {item.qty} is unusual. Check it with the customer.",
+                    name=item.name,
+                    qty=item.qty,
                 )
         for conflict in card.colour_conflicts:
-            card.flag("colour_conflict", f"Two colours for one product ({conflict}). Ask which one is meant.")
+            model, _, colours = conflict.partition(": ")
+            card.flag(
+                "colour_conflict",
+                f"Two colours for one product ({conflict}). Ask which one is meant.",
+                model=model,
+                colours=colours.lower(),
+            )
         if len(set(card.payments)) > 1:
             card.flag(
                 "payment_conflict",
@@ -477,6 +515,7 @@ class Reader:
             card.flag(
                 "postcode",
                 f"Postcode {card.postcode_problem} is not in the right format. Check the delivery address.",
+                postcode=card.postcode_problem,
             )
         self._check_contact(card)
         if card.customer_note:
@@ -506,6 +545,11 @@ class Reader:
         self._ask_and_offer(card)
         return card
 
+    def conn_label(self, connection: str) -> str:
+        """How the shop writes a connection to a customer: the first word in the catalogue."""
+        words = self.catalog.get("connections", {}).get(connection, [])
+        return words[0] if words else connection
+
     def _check_heaters(self, card: Card) -> None:
         """A heater needs a radiator that can run on electricity, and a power that suits its size."""
         spec = self.catalog.get("heaters", {})
@@ -519,11 +563,16 @@ class Reader:
                 card.flag(
                     "heater_power",
                     f"A {heater.power} W heater is not made (powers: {', '.join(map(str, powers))} W).",
+                    key="heater_made",
+                    power=heater.power,
+                    powers=", ".join(map(str, powers)),
                 )
             for rad in card.radiators:
                 if "electric" not in cat_rads.get(rad.name, {}).get("connections", []):
                     card.flag(
-                        "heater_radiator", f"{rad.name} cannot take a heater (it is not made as electric)."
+                        "heater_radiator",
+                        f"{rad.name} cannot take a heater (it is not made as electric).",
+                        model=rad.name,
                     )
                     continue
                 if heater.power is None or not rad.size or rad.name not in output:
@@ -537,6 +586,12 @@ class Reader:
                         "heater_power",
                         f"A {heater.power} W heater is {strength} for {rad.name} {rad.size} "
                         f"(about {watts:.0f} W of output). Suggest {fit} W.",
+                        key="heater_strong" if heater.power > watts else "heater_weak",
+                        power=heater.power,
+                        model=rad.name,
+                        size=rad.size,
+                        watts=f"{watts:.0f}",
+                        fit=fit,
                     )
 
     def _check_contact(self, card: Card) -> None:
@@ -552,6 +607,7 @@ class Reader:
                     "phone",
                     f"Phone number {card.phone} has {len(number)} digits, not {digits}. "
                     "Ask the customer for the right number (the courier needs it).",
+                    phone=card.phone,
                 )
         for email in card.emails:
             domain = email.rsplit("@", 1)[1].lower()

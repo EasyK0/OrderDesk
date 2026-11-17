@@ -6,15 +6,18 @@ from flask import Flask, jsonify, request, send_from_directory
 
 from .composer import compose
 from .desk import Desk, demo_inbox
+from .library import LibraryError, describe, put_replies, put_snippet, remove_snippet
 from .mailgen import Generator, OrderCases
 from .render import to_html, to_text
 from .sales import NotReady, SalesBook
-from .snippets import Shop, load_shop
+from .snippets import Shop, data_dir, load_shop
 from .triage import classify, load_rules
 
 
-def create_app(shop: Shop | None = None) -> Flask:
+def create_app(shop: Shop | None = None, root=None) -> Flask:
+    """`root` is the shop folder that edits from the panel are saved to (default: the loaded one)."""
     app = Flask(__name__, static_folder="static")
+    app.config["ROOT"] = root if root is not None else (data_dir() if shop is None else None)
     app.config["SHOP"] = shop or load_shop()
     app.config["RULES"] = load_rules()
     app.config["MAX_CONTENT_LENGTH"] = 256 * 1024
@@ -98,11 +101,62 @@ def create_app(shop: Shop | None = None) -> Flask:
         ]
         return jsonify(shop=shop.settings.get("shop", {}), snippets=rows)
 
+    @app.get("/library")
+    def library_page():
+        return send_from_directory(app.static_folder, "library.html")
+
+    @app.get("/api/library")
+    def library():
+        return jsonify(describe(app.config["SHOP"], app.config["RULES"]))
+
+    @app.post("/api/snippets")
+    def snippet_save():
+        data = request.get_json(silent=True) or {}
+        try:
+            put_snippet(
+                app.config["SHOP"],
+                str(data.get("name", "")),
+                str(data.get("kind", "text")),
+                str(data.get("summary", "")),
+                str(data.get("body", "")),
+                app.config["ROOT"],
+            )
+        except LibraryError as exc:
+            return jsonify(error=str(exc)), 400
+        return jsonify(describe(app.config["SHOP"], app.config["RULES"]))
+
+    @app.delete("/api/snippets/<name>")
+    def snippet_delete(name: str):
+        try:
+            remove_snippet(app.config["SHOP"], name, app.config["ROOT"])
+        except LibraryError as exc:
+            return jsonify(error=str(exc)), 400
+        return jsonify(describe(app.config["SHOP"], app.config["RULES"]))
+
+    @app.put("/api/replies")
+    def replies_save():
+        data = request.get_json(silent=True) or {}
+        try:
+            put_replies(
+                app.config["SHOP"],
+                dict(data.get("proposals", {})),
+                dict(data.get("replies", {})),
+                app.config["ROOT"],
+            )
+        except (LibraryError, TypeError, ValueError) as exc:
+            return jsonify(error=str(exc)), 400
+        return jsonify(describe(app.config["SHOP"], app.config["RULES"]))
+
     @app.post("/api/compose")
     def compose_view():
         shop: Shop = app.config["SHOP"]
         data = request.get_json(silent=True) or {}
-        email = compose(str(data.get("line", "")), shop, custom=str(data.get("custom", "")))
+        email = compose(
+            str(data.get("line", "")),
+            shop,
+            custom=str(data.get("custom", "")),
+            closing=str(data.get("closing", "")),
+        )
         req = email.request
         return jsonify(
             html=to_html(email, shop.settings["style"]),

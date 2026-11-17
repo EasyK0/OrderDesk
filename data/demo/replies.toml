@@ -1,0 +1,38 @@
+# Proposed replies for messages that need a person: the operator reads,
+# adjusts and sends them. Edit freely, or in the panel ("Formułki").
+#
+# [proposals]: which snippets build the reply in each situation (snippet names,
+# like a composer line). Situations: order (an order with a problem or a missing
+# detail), quote (a quote that needs more details), and any message category
+# (complaint, invoice, payment, change, chase, question, discount, details...).
+#
+# [replies]: one sentence per problem, with {placeholders} filled from the order.
+
+[proposals]
+order = "clarify"
+quote = "quote-question"
+complaint = "complaint"
+invoice = "invoice-nip"
+payment = "payment-amount"
+change = "change-received"
+chase = "chase-sorry"
+
+[replies]
+connection = "The {model} is not made with a {connection} connection. Available connections: {available}. Which one suits you?"
+electric_valves = "The {model} is electric, so it does not need valves. May we remove them from the order?"
+valve_fit = "The {valve} set does not fit the {model} with a {connection} connection (it fits {fits}). For this radiator we suggest the {suggest} set. May we change it?"
+valve_fit_none = "The {valve} set does not fit the {model} with a {connection} connection (it fits {fits}), and we do not sell a valve set for this connection. May we remove the set from the order?"
+valve_colour = "The {valve} set is not made in {colour}. Available colours: {colours}. Which colour would you like?"
+colour_mismatch = "The {valve} valves are {vcolour} and the {model} is {rcolour}. Should it stay like this, or should the valves match the radiator?"
+budget = "The {valve} is a budget set; for an order this size we recommend a full valve set. Shall we prepare that option?"
+heater_strong = "A {power} W heater is too strong for the {model} {size} (its output is about {watts} W). We suggest a {fit} W heater. May we change it?"
+heater_weak = "A {power} W heater is too weak for the {model} {size} (its output is about {watts} W) and will not heat it fully. We suggest a {fit} W heater. May we change it?"
+heater_made = "A {power} W heater is not made. Available powers: {powers} W. Which one would you like?"
+heater_radiator = "The {model} cannot take an electric heater. Should we order it without the heater, or would you like a model with an electric version?"
+phone = "The phone number {phone} looks incomplete. Please send the right number; the courier calls before delivery."
+postcode = "The postcode {postcode} is incomplete. Please send the delivery address with the full postcode."
+colour_conflict = "The order names two colours for the {model} ({colours}). Which one would you like?"
+payment_conflict = "Your message names two payment methods. Which do you prefer: bank transfer or cash on delivery?"
+quantity = "The order has {qty} x {name}. Please confirm the quantity."
+nip = "The tax number (NIP) {nip} is not valid (the check digit does not match). Please check it and send the right number."
+amount = "We received {paid} PLN, and order {order_no} is {total} PLN. Please pay the remaining {rest} PLN, or let us know if something is not right."

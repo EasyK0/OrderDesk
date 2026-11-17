@@ -1,0 +1,6 @@
+kind: text
+summary: Invoice: the tax number is not valid
+---
+Hello,
+
+thank you for the invoice details.

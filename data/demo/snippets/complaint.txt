@@ -1,0 +1,6 @@
+kind: text
+summary: Complaint: apology and a request for photos
+---
+Hello,
+
+we are very sorry for the trouble. Please send photos of the damage or the missing parts, and a photo of the parcel label. As soon as we have them, we will deal with the complaint and come back to you with a solution.

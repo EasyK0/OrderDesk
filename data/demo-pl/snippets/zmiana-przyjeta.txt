@@ -1,0 +1,6 @@
+kind: text
+summary: Zmiana zamówienia przyjęta do sprawdzenia
+---
+Dzień dobry,
+
+dziękujemy za wiadomość. Sprawdzimy, czy zamówienie można jeszcze zmienić, i potwierdzimy zmianę w osobnym mailu.
