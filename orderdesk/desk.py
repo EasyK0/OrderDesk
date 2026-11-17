@@ -15,6 +15,7 @@ from .answers import facts
 from .changes import read_change
 from .composer import compose
 from .extract import Card, Reader, load_catalog
+from .plain import plain_text
 from .render import to_html, to_text
 from .snippets import Shop, data_dir
 from .triage import Triage, classify
@@ -71,6 +72,7 @@ class Desk:
         self.reader = Reader(shop, catalog if catalog is not None else load_catalog(), rules)
 
     def process(self, message: str) -> Result:
+        message = plain_text(message)
         triage = classify(message, self.shop, self.rules)
         result = Result(triage)
         if not triage.reply_allowed:
