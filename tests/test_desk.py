@@ -100,3 +100,19 @@ def test_fittings_are_not_asked_twice(desk):
     )
     assert r.commands == ["transfer", "trio", "white", "2-4 days"]
     assert "PEX-AL" not in r.ask and "the fitting type" in r.draft_text
+
+
+ROUND9 = __import__("tomllib").loads(
+    (Path(__file__).parent / "data" / "desk_round9.toml").read_text(encoding="utf-8")
+)
+
+
+@pytest.mark.parametrize("case", ROUND9["case"], ids=[c["id"] for c in ROUND9["case"]])
+def test_round9_held_out_pipeline(desk, case):
+    r = desk.process(case["text"])
+    assert r.triage.category in case["category"]
+    assert bool(r.draft_text) == case["draft"]
+    if case["draft"]:
+        assert r.commands == case["commands"]
+    codes = (r.card.codes + [f"missing {m.split(': ')[-1]}" for m in r.card.missing]) if r.card else []
+    assert all(f in codes for f in case.get("flags", []))

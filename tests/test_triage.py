@@ -142,3 +142,21 @@ def test_typo_is_tolerated(ctx):
 def test_waiting_gets_no_reply(ctx):
     result = classify("Dziękuję, porozmawiam z hydraulikiem i odezwę się w przyszłym tygodniu.", *ctx)
     assert result.category == "waiting" and not result.reply_allowed and result.commands == []
+
+
+def test_words_inside_links_do_not_count(ctx):
+    from orderdesk.triage import classify
+
+    shop, rules = ctx
+    t = classify(
+        "Pilne! Kliknij: http://faktury-pilne.example/faktura http://a.example http://b.example", shop, rules
+    )
+    assert t.category == "spam"
+
+
+def test_confirmation_with_a_question_gets_no_commands(ctx):
+    from orderdesk.triage import classify
+
+    shop, rules = ctx
+    t = classify("Potwierdzam zamówienie. Czy mogę jeszcze dopłacić za szybszą wysyłkę?", shop, rules)
+    assert t.commands == [] and "also asks a question" in t.reasons

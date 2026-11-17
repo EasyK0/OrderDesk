@@ -33,7 +33,7 @@ action = "The customer wants to buy. Enter the order in the sales system, then s
 phrases = [
   ["i would like to order", 3], ["i want to order", 3], ["i'd like to order", 3], ["please prepare an order", 3],
   ["i would like to buy", 3], ["we would like to order", 3], ["can i order", 2], ["place an order", 2],
-  ["chciał* zakupić", 3], ["chciał* kupić", 2], ["poproszę", 1], ["proszę o zamówienie", 3], ["zamawiamy", 3],
+  ["chciał* zakupić", 3], ["chciał* kupić", 2], ["poproszę", 2], ["proszę o zamówienie", 3], ["zamawiamy", 3],
   ["chciałbym zamówić", 3], ["chciałabym zamówić", 3], ["chcę zamówić", 3], ["chce zamówić", 3],
   ["chcielibyśmy zamówić", 3], ["proszę o przygotowanie zamówienia", 3], ["zamawiam", 3],
   ["decyduję się na", 2], ["zdecydowałem się na", 2], ["zdecydowałam się na", 2], ["biorę", 1],
@@ -173,6 +173,7 @@ phrases = [
   ["urgent", 1], ["wire transfer of usd", 3], ["inheritance", 3], ["free trial", 2],
   ["web design services", 3], ["we are a manufacturer", 2], ["we are a factory", 2], ["whatsapp", 2], ["lowest price", 2], ["boost your sales", 3], ["free demo", 2], ["legal action", 2], ["overdue", 1], ["best deals", 2], ["darmowa wycena strony", 3],
   ["pozycjonowanie", 3], ["wygrałeś", 3], ["kliknij tutaj", 2], ["pożyczka", 2],
+  ["klikn*", 2], ["pilne!", 1], ["pobierz*", 1],
   ["nie mogła zostać doręczona", 3], ["dopłać", 3], ["darmowy audyt", 3], ["agencj* marketingow*", 3],
   ["google ads", 2], ["finansowanie", 2], ["leasing*", 2], ["bez zaświadczeń", 3], ["decyzja w", 2], ["oem", 2], ["free samples", 2], ["zwiększyć sprzedaż", 2],
 ]
