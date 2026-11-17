@@ -30,6 +30,9 @@ TOTAL_RE = re.compile(
     re.I,
 )
 QTY_PREFIX_RE = re.compile(r"(?<!\w)\d{1,2}\s*(?:x|szt\.?|sztuk\w*|pcs?)(?:\s+[a-z]+){0,2}\s*$")
+AMOUNT_RE = re.compile(
+    r"(?<![\d,.])(\d{1,3}(?: \d{3})*(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?)\s*(?:pln|zł|zl)\b", re.I
+)
 HW_RE = re.compile(
     r"(?:wysoko\w*|height|wys\.?)\s*:?\s*(\d{3,4})\s*(?:mm)?\W{1,3}"
     r"(?:szeroko\w*|width|szer\.?)\s*:?\s*(\d{3,4})"
@@ -219,6 +222,11 @@ class Reader:
         match = TOTAL_RE.search(message)
         if match:
             card.total = float(match.group(1).replace(" ", "").replace(",", "."))
+        else:  # no "total" word (or a typo in it): take the largest amount with a currency
+            amounts = [
+                float(m.group(1).replace(" ", "").replace(",", ".")) for m in AMOUNT_RE.finditer(message)
+            ]
+            card.total = max(amounts) if amounts else None
         card.has_phone = bool(PHONE_RE.search(message))
         card.has_address = bool(ADDRESS_RE.search(message))
         for command, rx in self.payment_re.items():
@@ -322,6 +330,8 @@ class Reader:
                         "colour_mismatch",
                         f"{valve.name} is {valve.colour}, but the {rad.name} is {rad.colour}.",
                     )
+            if spec.get("budget") and limit and card.total is None:
+                card.missing.append("order total (needed to check the budget valve set)")
             if spec.get("budget") and limit and card.total and card.total > limit:
                 card.flag("budget", f"{valve.name} is a budget set, but the order is {card.total:.2f} PLN.")
 
