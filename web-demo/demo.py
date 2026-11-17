@@ -1,0 +1,160 @@
+"""Browser demo glue: runs the real OrderDesk code in Pyodide.
+
+The browser build of Python has no sqlite3, so the sales system is replaced by
+an in-memory book with the same methods. Everything else is the package as it
+is in the repository.
+"""
+
+import json
+import sys
+import types
+from dataclasses import asdict
+from datetime import datetime, timedelta
+
+sys.modules.setdefault("sqlite3", types.ModuleType("sqlite3"))  # sales.py imports it; MemoryBook replaces it
+
+from orderdesk import sales  # noqa: E402
+from orderdesk.desk import Desk  # noqa: E402
+from orderdesk.extract import load_catalog  # noqa: E402
+from orderdesk.snippets import load_shop  # noqa: E402
+from orderdesk.triage import load_rules  # noqa: E402
+
+
+class MemoryBook:
+    """The sales book from sales.py, kept in a list instead of SQLite."""
+
+    def __init__(self):
+        self.docs = []
+
+    def _find(self, order_no, digest):
+        for d in self.docs:
+            if d["hash"] == digest or (order_no and d["doc"].order_no == order_no):
+                doc = d["doc"]
+                return sales.Document(
+                    doc.number,
+                    doc.created,
+                    doc.order_no,
+                    doc.payment,
+                    doc.lines,
+                    doc.email_total,
+                    existing=True,
+                )
+        return None
+
+    def find(self, message, card):
+        return self._find(card.order_no, sales._digest(message))
+
+    def by_order(self, order_no):
+        return self._find(order_no, "")
+
+    def create(self, message, card, shop, catalog, today=None, now=None):
+        if card.issues or card.missing or not card.items:
+            raise sales.NotReady("Zamówienie ma problemy albo braki; najpierw trzeba je wyjaśnić.")
+        digest = sales._digest(message)
+        found = self._find(card.order_no, digest)
+        if found:
+            found.warnings.append(f"Już wpisane jako {found.number}; nic nowego nie powstało.")
+            return found
+        lines, warnings = sales.price_lines(card, shop, catalog)
+        if warnings:
+            raise sales.NotReady(" ".join(warnings))
+        now = now or datetime.now()
+        number = f"SO {len(self.docs) + 1:04d}/{now.year}"
+        doc = sales.Document(number, now.date().isoformat(), card.order_no, card.payment, lines, card.total)
+        if card.total is not None and abs(card.total - doc.total) > 1:
+            doc.warnings.append(f"W mailu jest {card.total:.2f}, z cennika wychodzi {doc.total:.2f}.")
+        self.docs.append({"doc": doc, "hash": digest, "at": now, "paid": None})
+        return doc
+
+    def mark_paid(self, order_no, today=None):
+        for d in self.docs:
+            if d["doc"].order_no == order_no:
+                d["paid"] = d["paid"] or clock.now
+                return d["doc"].number
+        return None
+
+    def unpaid(self, payments, hours, now=None):
+        now = now or clock.now
+        out = []
+        for d in self.docs:
+            age = now - d["at"]
+            if d["paid"] is None and d["doc"].payment in payments and age >= timedelta(hours=hours):
+                doc = d["doc"]
+                out.append(
+                    {
+                        "number": doc.number,
+                        "created": d["at"].isoformat(timespec="minutes"),
+                        "order_no": doc.order_no,
+                        "payment": doc.payment,
+                        "total": doc.total,
+                        "hours": int(age.total_seconds() // 3600),
+                    }
+                )
+        return out
+
+    def list(self):
+        return [
+            {
+                "number": d["doc"].number,
+                "order_no": d["doc"].order_no,
+                "payment": d["doc"].payment,
+                "total": d["doc"].total,
+                "at": d["at"].strftime("%d.%m %H:%M"),
+                "paid": d["paid"] is not None,
+                "lines": [
+                    {"description": ln.description, "qty": ln.qty, "amount": ln.amount}
+                    for ln in d["doc"].lines
+                ],
+            }
+            for d in self.docs
+        ]
+
+
+class Clock:
+    def __init__(self):
+        self.now = datetime.now().replace(second=0, microsecond=0)
+
+
+clock = Clock()
+book = MemoryBook()
+desks = {}
+
+
+def desk_for(shop):
+    if shop not in desks:
+        root = f"/home/pyodide/od/data/{shop}"
+        desks[shop] = Desk(load_shop(root), load_rules(root), load_catalog(root), book=book)
+    return desks[shop]
+
+
+def process(shop, message):
+    r = desk_for(shop).process(message)
+    out = r.to_dict()
+    out["card"] = asdict(r.card) if r.card else None
+    return json.dumps(out)
+
+
+def enter(shop, message):
+    d = desk_for(shop)
+    r = d.process(message)
+    if not r.card:
+        return json.dumps({"error": "To nie jest zamówienie."})
+    try:
+        doc = book.create(message, r.card, d.shop, d.reader.catalog, now=clock.now)
+    except sales.NotReady as exc:
+        return json.dumps({"error": str(exc)})
+    return json.dumps(doc.to_dict())
+
+
+def advance(hours):
+    clock.now += timedelta(hours=hours)
+    return state()
+
+
+def reminders(shop):
+    rows = desk_for(shop).reminders(clock.now)
+    return json.dumps(rows)
+
+
+def state():
+    return json.dumps({"now": clock.now.strftime("%d.%m.%Y %H:%M"), "docs": book.list()})
