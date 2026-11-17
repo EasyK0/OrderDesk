@@ -1,0 +1,42 @@
+# Fictional product catalogue for the demo shop. The order check reads it.
+# Connection codes: side = side connection, bottom50 = bottom centre 50 mm,
+# sx = bottom connection for three-axis valves, electric = no water connection.
+
+[connections]
+side = ["side", "boczne", "boczny", "side connection", "podłączenie boczne"]
+bottom50 = ["bottom 50 mm", "50 mm", "dolne środkowe 50 mm", "dolne 50 mm", "bottom centre", "dolne środkowe", "środkowe 50"]
+sx = ["sx", "bottom", "dolne", "bottom connection", "dolne sx", "trójosiowe"]
+electric = ["electric", "elektryczny", "elektryczna", "elektryczne"]
+
+[radiators]
+"Vega" = { connections = ["side", "bottom50", "sx"], in_stock = ["White", "White Matt"] }
+"Orion" = { connections = ["sx", "bottom50"], in_stock = ["White"] }
+"Lyra" = { connections = ["bottom50"], in_stock = [] }
+"Nova" = { connections = ["side"], in_stock = ["White"] }
+"Atlas" = { connections = ["side", "bottom50"], in_stock = [] }
+"Cirrus" = { connections = ["sx"], in_stock = ["Chrome"] }
+"Polar" = { connections = ["bottom50", "sx"], in_stock = [] }
+"Delta Line" = { connections = ["side"], in_stock = ["White"] }
+"Sigma" = { connections = ["electric"], in_stock = ["White"] }
+"Fjord" = { connections = ["sx", "bottom50", "electric"], in_stock = [] }
+
+# Valve sets: which radiator connection they fit and which snippet offers them.
+[valves]
+"Aqua Trio" = { fits = ["sx"], command = "trio", colours = ["White", "Chrome", "White Matt", "Black Matt"] }
+"Aqua Duo" = { fits = ["bottom50"], command = "duo", colours = ["White", "Chrome", "Black Matt", "Black Gloss"] }
+"Lumo Axial" = { fits = ["sx"], command = "lumoaxial", colours = ["White", "Black Matt", "Chrome"], budget = true }
+"Lumo Angle" = { fits = ["bottom50"], command = "lumoangle", colours = ["White", "Black Matt", "Chrome"], budget = true }
+
+# Colour words used in customer emails on top of the shop's colour list.
+[colour_words]
+"White" = ["ral 9016", "ral 9010"]
+"White Matt" = ["biały matowy", "matowy biały"]
+"Black Matt" = ["czarny matowy", "matowy czarny"]
+"Black Gloss" = ["czarny błyszczący"]
+"Chrome" = ["chromowany"]
+"Anthracite" = ["anthracite", "antracyt"]
+
+[lead_times]
+in_stock = "2-4 days"
+made_to_order = "5-7 weeks"
+valves = "2-4 days"

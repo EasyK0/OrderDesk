@@ -179,6 +179,6 @@ phrases = [
 
 # Words in an order notification that pick the payment snippet.
 [payment_words]
-transfer = ["bank transfer", "wire transfer", "przelew tradycyjny", "przelew bankowy"]
+transfer = ["bank transfer", "wire transfer", "przelew tradycyjny", "przelew bankowy", "przelew"]
 cod = ["cash on delivery", "pay on delivery", "za pobraniem", "pobranie"]
 paid = ["paid online", "card payment", "online payment", "payment received", "przelewy24", "płatność online"]

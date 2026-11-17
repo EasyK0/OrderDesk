@@ -394,3 +394,209 @@ class Generator:
 
     def batch(self, n: int) -> list[Mail]:
         return [self.any() for _ in range(n)]
+
+
+# -- order cases with known answers -----------------------------------------
+# A small copy of the demo catalogue, so the generator can build orders that
+# are right or wrong on purpose. tests/test_extract.py checks it matches.
+CAT_CONNECTIONS = {
+    "Vega": ["side", "bottom50", "sx"],
+    "Orion": ["sx", "bottom50"],
+    "Lyra": ["bottom50"],
+    "Nova": ["side"],
+    "Atlas": ["side", "bottom50"],
+    "Cirrus": ["sx"],
+    "Polar": ["bottom50", "sx"],
+    "Delta Line": ["side"],
+    "Sigma": ["electric"],
+    "Fjord": ["sx", "bottom50", "electric"],
+}
+CAT_VALVES = {
+    "Aqua Trio": (["sx"], ["White", "Chrome", "White Matt", "Black Matt"], "trio"),
+    "Aqua Duo": (["bottom50"], ["White", "Chrome", "Black Matt", "Black Gloss"], "duo"),
+    "Lumo Axial": (["sx"], ["White", "Black Matt", "Chrome"], "lumoaxial"),
+    "Lumo Angle": (["bottom50"], ["White", "Black Matt", "Chrome"], "lumoangle"),
+}
+CONNECTION_WORDS = {
+    "side": {"pl": ["boczne", "podłączenie boczne"], "en": ["side connection", "side"]},
+    "bottom50": {
+        "pl": ["dolne środkowe 50 mm", "dolne 50 mm", "środkowe 50 mm"],
+        "en": ["bottom 50 mm", "bottom centre 50 mm"],
+    },
+    "sx": {"pl": ["dolne SX", "SX"], "en": ["bottom SX", "SX"]},
+    "electric": {"pl": ["elektryczny"], "en": ["electric"]},
+}
+COLOUR_WORDS = {
+    "White": {"pl": ["biały", "bialy", "białym", "biały RAL 9016"], "en": ["white"]},
+    "White Matt": {"pl": ["biały mat", "biały matowy", "białym matowym"], "en": ["white matt", "matt white"]},
+    "Black Matt": {
+        "pl": ["czarny mat", "czarny matowy", "czarnym matowym"],
+        "en": ["black matt", "matt black"],
+    },
+    "Black Gloss": {"pl": ["czarny połysk"], "en": ["black gloss"]},
+    "Chrome": {"pl": ["chrom", "chromowany"], "en": ["chrome"]},
+}
+IN_STOCK = {"Vega": ["White", "White Matt"], "Orion": ["White"], "Nova": ["White"], "Cirrus": ["Chrome"],
+            "Delta Line": ["White"], "Sigma": ["White"]}  # fmt: skip
+CASES = ["ok", "ok", "ok", "ok", "connection", "valve_fit", "valve_colour", "colour_mismatch",
+         "electric_valves", "budget", "no_colour", "no_payment"]  # fmt: skip
+
+
+@dataclass
+class OrderCase:
+    text: str
+    case: str
+    items: list[dict]
+    payment: str | None
+    total: float
+    expect_codes: set[str]
+    expect_commands: list[str]
+    lang: str
+
+
+class OrderCases:
+    """Orders with known right answers: what was ordered, and what is wrong."""
+
+    def __init__(self, seed: int = 0):
+        self.g = Generator(seed)
+        self.r = self.g.r
+
+    def _radiator(self, case: str) -> dict:
+        if case == "electric_valves":
+            model = self.r.choice(["Sigma", "Fjord"])
+            conn = "electric"
+        else:
+            model = self.r.choice([m for m in CAT_CONNECTIONS if CAT_CONNECTIONS[m] != ["electric"]])
+            options = [c for c in CAT_CONNECTIONS[model] if c != "electric"]
+            conn = self.r.choice(options)
+            if case == "connection":
+                wrong = [c for c in ("side", "bottom50", "sx") if c not in CAT_CONNECTIONS[model]]
+                if wrong:
+                    conn = self.r.choice(wrong)
+                else:  # Vega takes everything; swap the model
+                    model, conn = "Nova", self.r.choice(["bottom50", "sx"])
+        return {"kind": "radiator", "name": model, "size": self.r.choice(SIZES), "connection": conn,
+                "colour": self.r.choice(list(COLOUR_WORDS)), "qty": self.r.choice([1, 1, 1, 2, 3])}  # fmt: skip
+
+    def _valve(self, case: str, rad: dict) -> dict | None:
+        needs_valve = case in ("electric_valves", "valve_fit", "valve_colour", "colour_mismatch", "budget")
+        if not needs_valve and (rad["connection"] not in ("sx", "bottom50") or self.r.random() < 0.4):
+            return None
+        if case == "valve_fit":
+            if rad["connection"] not in ("sx", "bottom50"):
+                rad["connection"] = self.r.choice([c for c in CAT_CONNECTIONS[rad["name"]] if c in ("sx", "bottom50")]
+                                                  or ["sx"])  # fmt: skip
+                if rad["connection"] not in CAT_CONNECTIONS[rad["name"]]:
+                    rad["name"] = "Cirrus"
+            names = [v for v, spec in CAT_VALVES.items() if rad["connection"] not in spec[0]]
+        elif case == "electric_valves":
+            names = list(CAT_VALVES)
+        else:
+            if rad["connection"] not in ("sx", "bottom50"):
+                rad["name"], rad["connection"] = "Polar", self.r.choice(["sx", "bottom50"])
+            names = [v for v, spec in CAT_VALVES.items() if rad["connection"] in spec[0]]
+            if case == "budget":
+                names = [v for v in names if v.startswith("Lumo")]
+            elif self.r.random() < 0.7:
+                names = [v for v in names if v.startswith("Aqua")] or names
+        name = self.r.choice(names)
+        colours = CAT_VALVES[name][1]
+        if case == "valve_colour":
+            missing = [c for c in COLOUR_WORDS if c not in colours]
+            colour = self.r.choice(missing)
+            rad["colour"] = colour
+        elif case == "colour_mismatch":
+            colour = self.r.choice(colours)
+            rad["colour"] = self.r.choice([c for c in COLOUR_WORDS if c != colour])
+        else:
+            if rad["colour"] not in colours:
+                rad["colour"] = self.r.choice(colours)
+            colour = rad["colour"]
+        return {"kind": "valves", "name": name, "colour": colour, "qty": 1}
+
+    def _words(self, item: dict, lang: str) -> tuple[str, str]:
+        colour = self.r.choice(COLOUR_WORDS[item["colour"]][lang]) if item.get("colour") else ""
+        conn = self.r.choice(CONNECTION_WORDS[item["connection"]][lang]) if item.get("connection") else ""
+        return colour, conn
+
+    def make(self, case: str | None = None) -> OrderCase:
+        case = case or self.r.choice(CASES)
+        lang = self.r.choice(["pl", "en"])
+        rad = self._radiator(case)
+        valve = self._valve(case, rad)
+        if case == "colour_mismatch" and valve and valve["colour"] == rad["colour"]:
+            rad["colour"] = next(c for c in COLOUR_WORDS if c != valve["colour"])
+        payment = None if case == "no_payment" else self.r.choice(list(PAYMENTS))
+        total = float(self.r.randint(1200, 6000) if case == "budget" else self.r.randint(300, 950))
+        if case == "no_colour":
+            rad["colour"] = None
+        items = [rad] + ([valve] if valve else [])
+
+        codes = {
+            "connection": {"connection"},
+            "valve_fit": {"valve_fit"},
+            "valve_colour": {"valve_colour"},
+            "colour_mismatch": {"colour_mismatch"},
+            "electric_valves": {"electric_valves"},
+            "budget": {"budget"},
+        }.get(case, set())
+        if case == "valve_colour" and valve and rad["colour"] == valve["colour"]:
+            pass  # same colour on both: only the valve colour problem
+        commands: list[str] = []
+        if case == "ok":
+            commands = [payment]
+            if valve:
+                commands += [CAT_VALVES[valve["name"]][2], valve["colour"].lower()]
+            stock = rad["colour"] in IN_STOCK.get(rad["name"], [])
+            commands.append("2-4 days" if stock else "5-7 weeks")
+
+        text = self._text(items, payment, total, lang)
+        return OrderCase(text, case, items, payment, total, codes, commands, lang)
+
+    def _text(self, items: list[dict], payment: str | None, total: float, lang: str) -> str:
+        g, rad = self.g, items[0]
+        colour, conn = self._words(rad, lang)
+        valve = items[1] if len(items) > 1 else None
+        pay = self.r.choice(PAYMENTS[payment]) if payment else ""
+        notification = self.r.random() < 0.5
+        no = g.order_no()
+        if notification:
+            if lang == "pl":
+                lines = [f"Nowe zamówienie nr {no}", "", f"Numer zamówienia: {no}",
+                         f"1. Grzejnik {rad['name']} {rad['size']} {colour}, podłączenie {conn} - {rad['qty']} szt."]  # fmt: skip
+                if valve:
+                    lines.append(f"2. Zestaw zaworów {valve['name']}, {self._words(valve, lang)[0]} - 1 szt.")
+                if payment:
+                    lines.append(f"Sposób płatności: {pay}")
+                lines += [f"Adres dostawy: {g.name()}, ul. Przykładowa 5, {g.pick(CITIES)}",
+                          f"Telefon: {g.phone()}", f"Suma: {total:.2f} zł".replace(".", ",")]  # fmt: skip
+            else:
+                lines = [f"New order no. {no}", "", f"Order number: {no}",
+                         f"{rad['qty']} x {rad['name']} radiator {rad['size']}, {colour}, {conn}"]  # fmt: skip
+                if valve:
+                    lines.append(f"1 x {valve['name']} valve set, {self._words(valve, lang)[0]}")
+                if payment:
+                    lines.append(f"Payment method: {pay}")
+                lines += [f"Shipping address: {g.name()}, 12 Sample Street, {g.pick(CITIES)}",
+                          f"Phone: {g.phone()}", f"Total: {total:.2f} PLN"]  # fmt: skip
+            return "\n".join(lines)
+        # a customer's own words
+        if lang == "pl":
+            body = f"Chciałbym zamówić {rad['qty']} szt. grzejnika {rad['name']} {rad['size']}"
+            body += f" w kolorze {colour}" if colour else ""
+            body += f", podłączenie {conn}."
+            if valve:
+                body += f" Do tego zestaw zaworów {valve['name']} w kolorze {self._words(valve, lang)[0]}."
+            if payment:
+                body += f" Płatność: {pay}."
+            body += f" Razem wychodzi {total:.0f} zł."
+        else:
+            body = f"I would like to order {rad['qty']} x {rad['name']} {rad['size']}"
+            body += f" in {colour}" if colour else ""
+            body += f", {conn}."
+            if valve:
+                body += f" Plus the {valve['name']} valve set in {self._words(valve, lang)[0]}."
+            if payment:
+                body += f" I will pay by {pay}."
+            body += f" Total {total:.0f} PLN."
+        return g.wrap(body, lang)

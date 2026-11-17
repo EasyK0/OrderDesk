@@ -42,7 +42,7 @@ code{font-family:ui-monospace,Consolas,monospace}
 <body>
 <div class="wrap">
   <main>
-    <h1>OrderDesk</h1>
+    <h1>OrderDesk <a href="/inbox" style="font-size:14px;font-weight:400;color:var(--accent)">Inbox</a></h1>
     <p class="sub" id="shopname">Type snippet commands, a colour and a lead time. The email is built from snippets word for word.</p>
     <div class="card" style="margin-bottom:14px">
       <label for="incoming">Incoming message (optional): paste it to see what it is before replying</label>
@@ -149,7 +149,7 @@ fetch("/api/snippets").then((r) => r.json()).then((data) => {
     $("line").focus(); run();
   }));
 });
-$("line").value = "transfer duo black matt 3-5 weeks";
+$("line").value = new URLSearchParams(location.search).get("line") || "transfer duo black matt 3-5 weeks";
 run();
 </script>
 </body>

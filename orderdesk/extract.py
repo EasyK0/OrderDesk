@@ -1,0 +1,328 @@
+"""Read an order from free text and check it against the catalogue.
+
+Orders arrive in many shapes: a shop notification with labelled fields, or a
+customer's own email. The reader looks for things it knows (model names,
+sizes, colours, connection words, valve sets, payment words) wherever they
+are, instead of expecting a layout. Each field says whether it was found,
+inferred or is missing, and every problem found becomes a plain sentence.
+"""
+
+from __future__ import annotations
+
+import re
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .snippets import Shop, data_dir
+from .triage import _one_typo, fold, strip_quoted
+
+SIZE_RE = re.compile(r"(?<!\d)(\d{3,4})\s*[x×*/]\s*(\d{2,4})(?!\d)")
+QTY_RE = re.compile(
+    r"(?:(\d{1,2})\s*(?:x|szt\.?|pcs?|pc|sztuk[ia]?)\b|\bx\s*(\d{1,2})\b|^\s*(\d{1,2})\s*x\b)", re.M
+)
+ORDER_NO_RE = re.compile(
+    r"(?:order|zamówieni[ae]|zamowieni[ae])\s*(?:no\.?|nr\.?|number|numer|#)?\s*:?\s*#?(\d{4,6})", re.I
+)
+TOTAL_RE = re.compile(
+    r"(?:subtotal|total|suma|razem(?: wychodzi)?|do zapłaty|łącznie)\s*:?\s*"
+    r"(\d[\d ]*(?:[.,]\d{2})?)\s*(?:pln|zł|zl)",
+    re.I,
+)
+HW_RE = re.compile(
+    r"(?:wysoko\w*|height|wys\.?)\s*:?\s*(\d{3,4})\s*(?:mm)?\W{1,3}"
+    r"(?:szeroko\w*|width|szer\.?)\s*:?\s*(\d{3,4})"
+)
+CM_RE = re.compile(r"(?<!\d)(\d{2,3})\s*[x×*]\s*(\d{2,3})\s*cm\b")
+PHONE_RE = re.compile(r"(?:tel\.?|telefon|phone)\s*:?\s*\+?[\d ]{9,}", re.I)
+ADDRESS_RE = re.compile(r"(?:adres dostawy|shipping address|address|adres)\s*:", re.I)
+
+
+@dataclass
+class Item:
+    kind: str  # radiator | valves
+    name: str
+    size: str | None = None
+    colour: str | None = None
+    connection: str | None = None
+    qty: int = 1
+
+
+@dataclass
+class Card:
+    items: list[Item] = field(default_factory=list)
+    payment: str | None = None
+    order_no: str | None = None
+    total: float | None = None
+    has_phone: bool = False
+    has_address: bool = False
+    mentions_valves: bool = False
+    issues: list[str] = field(default_factory=list)
+    codes: list[str] = field(default_factory=list)
+    missing: list[str] = field(default_factory=list)
+    commands: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+    def flag(self, code: str, sentence: str) -> None:
+        if sentence not in self.issues:
+            self.issues.append(sentence)
+            self.codes.append(code)
+
+    @property
+    def radiators(self) -> list[Item]:
+        return [i for i in self.items if i.kind == "radiator"]
+
+    @property
+    def valves(self) -> list[Item]:
+        return [i for i in self.items if i.kind == "valves"]
+
+
+def load_catalog(path: Path | None = None) -> dict:
+    root = Path(path) if path else data_dir()
+    return tomllib.loads((root / "catalog.toml").read_text(encoding="utf-8"))
+
+
+def _word_re(words: list[str]) -> re.Pattern:
+    alts = sorted({re.escape(fold(w)) for w in words}, key=len, reverse=True)
+    return re.compile(r"(?<!\w)(?:" + "|".join(alts) + r")(?!\w)")
+
+
+def _inflected_re(words: list[str]) -> re.Pattern:
+    """Like _word_re, but each word may take a Polish ending.
+
+    "czarny mat" then also matches "czarnym matowym", "czarna matowa" and
+    "biały" matches "białe" or "białym".
+    """
+
+    def word(w: str) -> str:
+        if len(w) < 3 or not w.isalpha():
+            return re.escape(w)
+        stem = w.rstrip("aeiouy") if len(w.rstrip("aeiouy")) >= 3 else w
+        return re.escape(stem) + r"[a-z]{0,4}"
+
+    alts = sorted({r"\s+".join(word(t) for t in fold(w).split()) for w in words}, key=len, reverse=True)
+    return re.compile(r"(?<!\w)(?:" + "|".join(alts) + r")(?!\w)")
+
+
+class Reader:
+    def __init__(self, shop: Shop, catalog: dict, rules: dict | None = None):
+        self.shop, self.catalog = shop, catalog
+        colours = {c: [c, *w] for c, w in shop.settings.get("colours", {}).items()}
+        for colour, words in catalog.get("colour_words", {}).items():
+            colours.setdefault(colour, [colour]).extend(words)
+        self.colour_re = {c: _inflected_re(w) for c, w in colours.items()}
+        self.conn_re = {c: _word_re(w) for c, w in catalog.get("connections", {}).items()}
+        self.model_re = {m: _word_re([m]) for m in catalog.get("radiators", {})}
+        self.valve_re = {v: _word_re([v]) for v in catalog.get("valves", {})}
+        names = [*catalog.get("radiators", {}), *catalog.get("valves", {})]
+        # Name words long enough to correct a typo in ("Poalr" -> polar). Short
+        # ones are left out: "nova" is one letter away from the Polish "nowa".
+        vocab = [*names, *(w for ws in colours.values() for w in ws)]
+        vocab += [w for ws in catalog.get("connections", {}).values() for w in ws]
+        vocab += [w for ws in (rules or {}).get("payment_words", {}).values() for w in ws]
+        self.name_words = sorted({w for n in vocab for w in fold(n).split() if len(w) >= 5 and w.isalpha()})
+        self.name_set = set(self.name_words)
+        self.valve_word_re = re.compile(r"(?<!\w)(?:zawor\w*|valves?|zestaw\w*)(?!\w)")
+        self.payment_re = {
+            command: _inflected_re(words) for command, words in (rules or {}).get("payment_words", {}).items()
+        }
+
+    # -- reading --------------------------------------------------------------
+    def _colour(self, text: str) -> str | None:
+        found = [
+            (m.start(), -len(m.group()), c) for c, rx in self.colour_re.items() for m in rx.finditer(text)
+        ]
+        return min(found)[2] if found else None
+
+    def _connection(self, text: str) -> str | None:
+        found = [(-len(m.group()), m.start(), c) for c, rx in self.conn_re.items() for m in rx.finditer(text)]
+        return min(found)[2] if found else None
+
+    @staticmethod
+    def _qty(text: str, before: str = "") -> int:
+        """Quantity after the product ("Vega ... - 2 szt.") or just before it ("3 szt. grzejnika Vega")."""
+        match = QTY_RE.search(text)
+        if not match:
+            matches = list(QTY_RE.finditer(before[-30:]))
+            match = matches[-1] if matches else None
+        if not match:
+            return 1
+        value = int(next(g for g in match.groups() if g))
+        return value if 0 < value < 100 else 1
+
+    def _fix_typos(self, text: str, card: Card) -> str:
+        def fix(match: re.Match) -> str:
+            word = match.group()
+            if word in self.name_set or len(word) < 5:
+                return word
+            for name in self.name_words:
+                if word.startswith(name) or name.startswith(word):
+                    return word  # an ending, not a typo: "bialym", "matowa"
+                if name[0] == word[0] and _one_typo(name, word):
+                    card.notes.append(f'Read "{word}" as "{name}".')
+                    return name
+            return word
+
+        return re.sub(r"[a-z]+", fix, text)
+
+    @staticmethod
+    def _size(piece: str) -> str | None:
+        match = HW_RE.search(piece)
+        if match:
+            return f"{int(match.group(1))}x{int(match.group(2))}"
+        match = CM_RE.search(piece)
+        if match:
+            return f"{int(match.group(1)) * 10}x{int(match.group(2)) * 10}"
+        for match in SIZE_RE.finditer(piece):
+            a, b = int(match.group(1)), int(match.group(2))
+            if 100 <= a <= 3000 and 100 <= b <= 3000 and not match.group(2).startswith("0"):
+                return f"{a}x{b}"
+        return None
+
+    def _segments(self, text: str) -> list[str]:
+        """Split into item-sized pieces: lines, then sentences, then ' + ' and ';'."""
+        parts = []
+        for line in text.splitlines():
+            parts += [
+                p
+                for p in re.split(
+                    r"(?<=[.!?])(?<!szt\.)(?<!nr\.)(?<!ul\.)(?<!tel\.)(?<!ok\.)\s+|\s\+\s|;", line
+                )
+                if p.strip()
+            ]
+        return parts
+
+    def read(self, message: str) -> Card:
+        message, _ = strip_quoted(message)
+        card = Card()
+        text = self._fix_typos(fold(message), card)
+
+        match = ORDER_NO_RE.search(message)
+        card.order_no = match.group(1) if match else None
+        match = TOTAL_RE.search(message)
+        if match:
+            card.total = float(match.group(1).replace(" ", "").replace(",", "."))
+        card.has_phone = bool(PHONE_RE.search(message))
+        card.has_address = bool(ADDRESS_RE.search(message))
+        for command, rx in self.payment_re.items():
+            if rx.search(text):
+                card.payment = command
+                break
+
+        for segment in self._segments(text):
+            for model, rx in self.model_re.items():
+                last_end = 0
+                for hit in rx.finditer(segment):
+                    rest = segment[hit.end() :]
+                    nxt = min(
+                        [
+                            m.start()
+                            for r in [*self.model_re.values(), *self.valve_re.values()]
+                            for m in r.finditer(rest)
+                        ]
+                        or [len(rest)]
+                    )
+                    piece = segment[hit.start() : hit.end() + nxt]
+                    card.items.append(
+                        Item(
+                            "radiator",
+                            model,
+                            size=self._size(piece),
+                            colour=self._colour(piece),
+                            connection=self._connection(piece),
+                            qty=self._qty(piece, segment[last_end : hit.start()]),
+                        )
+                    )
+            for valve, rx in self.valve_re.items():
+                for hit in rx.finditer(segment):
+                    piece = segment[hit.start() :]
+                    card.items.append(Item("valves", valve, colour=self._colour(piece), qty=self._qty(piece)))
+        if not card.valves and self.valve_word_re.search(text):
+            card.mentions_valves = True
+        return card
+
+    # -- checking -------------------------------------------------------------
+    def check(self, card: Card) -> Card:
+        radiators, valves = card.radiators, card.valves
+        cat_rads = self.catalog.get("radiators", {})
+        cat_valves = self.catalog.get("valves", {})
+        limit = self.shop.settings.get("rules", {}).get("budget_limit")
+
+        if not radiators and not valves:
+            card.missing.append("product")
+        for rad in radiators:
+            spec = cat_rads.get(rad.name, {})
+            if not rad.connection and len(spec.get("connections", [])) == 1:
+                rad.connection = spec["connections"][0]
+                card.notes.append(f"{rad.name} is only made with a {rad.connection} connection.")
+            if not rad.size:
+                card.missing.append(f"{rad.name}: size")
+            if not rad.colour:
+                card.missing.append(f"{rad.name}: colour")
+            if not rad.connection:
+                card.missing.append(f"{rad.name}: connection")
+            elif rad.connection not in spec.get("connections", []):
+                card.flag(
+                    "connection",
+                    f"{rad.name} is not made with a {rad.connection} connection "
+                    f"(available: {', '.join(spec.get('connections', []))}).",
+                )
+            if rad.connection == "electric" and valves:
+                card.flag(
+                    "electric_valves",
+                    f"{rad.name} is electric, but the order has valves. Check with the customer.",
+                )
+
+        for valve in valves:
+            spec = cat_valves.get(valve.name, {})
+            water = [r for r in radiators if r.connection and r.connection != "electric"]
+            for rad in water:
+                if rad.connection not in spec.get("fits", []):
+                    card.flag(
+                        "valve_fit",
+                        f"{valve.name} does not fit the {rad.name} {rad.connection} connection "
+                        f"(it fits {', '.join(spec.get('fits', []))}).",
+                    )
+            if not valve.colour:
+                card.missing.append(f"{valve.name}: colour")
+            elif valve.colour not in spec.get("colours", []):
+                card.flag("valve_colour", f"{valve.name} is not made in {valve.colour}.")
+            for rad in radiators:
+                if valve.colour and rad.colour and valve.colour != rad.colour:
+                    card.flag(
+                        "colour_mismatch",
+                        f"{valve.name} is {valve.colour}, but the {rad.name} is {rad.colour}.",
+                    )
+            if spec.get("budget") and limit and card.total and card.total > limit:
+                card.flag("budget", f"{valve.name} is a budget set, but the order is {card.total:.2f} PLN.")
+
+        if not card.payment:
+            card.missing.append("payment method")
+        if card.mentions_valves:
+            card.missing.append("valve set (valves are mentioned, but no set name was recognised)")
+
+        # Suggested commands, only when nothing is wrong.
+        if not card.issues and not card.missing and not radiators and valves:
+            # Valves only: confirm payment and lead time, do not offer valves again.
+            card.commands = [card.payment, self.catalog.get("lead_times", {}).get("valves", "2-4 days")]
+        elif not card.issues and not card.missing and radiators:
+            commands = [card.payment]
+            for valve in valves:
+                command = cat_valves.get(valve.name, {}).get("command")
+                if command:
+                    commands.append(command)
+            colour = (valves[0].colour if valves else None) or radiators[0].colour
+            if colour and valves:
+                commands.append(colour.lower())
+            commands.append(self.lead_time(card))
+            card.commands = commands
+        return card
+
+    def lead_time(self, card: Card) -> str:
+        times = self.catalog.get("lead_times", {})
+        cat_rads = self.catalog.get("radiators", {})
+        in_stock = all(r.colour in cat_rads.get(r.name, {}).get("in_stock", []) for r in card.radiators)
+        return times.get("in_stock" if in_stock and card.radiators else "made_to_order", "5-7 weeks")
+
+    def card(self, message: str) -> Card:
+        return self.check(self.read(message))

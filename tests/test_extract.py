@@ -1,0 +1,131 @@
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from orderdesk import mailgen
+from orderdesk.extract import Reader, load_catalog
+from orderdesk.snippets import load_shop
+
+DATA = Path(__file__).parent / "data"
+DEMO = Path(__file__).parent.parent / "data" / "demo"
+
+
+@pytest.fixture(scope="module")
+def reader():
+    rules = tomllib.loads((DEMO / "triage.toml").read_text(encoding="utf-8"))
+    return Reader(load_shop(DEMO), load_catalog(DEMO), rules)
+
+
+def radiators(card):
+    return [[r.name, r.size or "", r.colour or "", r.connection or ""] for r in card.radiators]
+
+
+CASES = tomllib.loads((DATA / "realistic_orders.toml").read_text(encoding="utf-8"))["case"]
+
+
+@pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
+def test_realistic_orders(reader, case):
+    card = reader.card(case["text"])
+    assert radiators(card) == case["radiators"]
+    assert (card.payment or "") == case["payment"]
+    assert sorted(card.codes) == sorted(case["codes"])
+    assert card.commands == case["commands"]
+
+
+def test_generator_catalogue_copy_matches(reader):
+    cat = load_catalog(DEMO)
+    assert {m: s["connections"] for m, s in cat["radiators"].items()} == mailgen.CAT_CONNECTIONS
+    for name, (fits, colours, command) in mailgen.CAT_VALVES.items():
+        spec = cat["valves"][name]
+        assert (spec["fits"], spec["colours"], spec["command"]) == (fits, colours, command)
+    assert {m: s["in_stock"] for m, s in cat["radiators"].items() if s["in_stock"]} == mailgen.IN_STOCK
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_generated_orders_never_get_wrong_commands(reader, seed):
+    cases = mailgen.OrderCases(seed)
+    right = 0
+    for _ in range(600):
+        case = cases.make()
+        card = reader.card(case.text)
+        # A wrong suggestion is the one thing that must never happen.
+        assert not card.commands or card.commands == case.expect_commands, case.text
+        # Every planted mistake is caught.
+        if case.expect_codes:
+            assert case.expect_codes <= set(card.codes), case.text
+        right += card.commands == case.expect_commands and set(card.codes) == case.expect_codes
+    assert right / 600 > 0.98
+
+
+@pytest.mark.parametrize("kind", sorted(set(mailgen.CASES)))
+def test_every_planted_mistake_is_caught(reader, kind):
+    cases = mailgen.OrderCases(42)
+    for _ in range(40):
+        case = cases.make(kind)
+        card = reader.card(case.text)
+        assert case.expect_codes <= set(card.codes), case.text
+        if kind != "ok":
+            assert card.commands == []
+
+
+def test_typo_in_model_name_is_read_and_noted(reader):
+    card = reader.card("Zamawiam Poalr 900x400 biały, dolne 50 mm, za pobraniem.")
+    assert radiators(card) == [["Polar", "900x400", "White", "bottom50"]]
+    assert any("polar" in n for n in card.notes)
+
+
+def test_short_names_are_not_typo_corrected(reader):
+    # "nowa" is one letter from "nova", but it is an ordinary Polish word.
+    card = reader.card("Chcę nowa wycenę na grzejnik 1200x500.")
+    assert card.radiators == []
+
+
+def test_impossible_size_is_not_read(reader):
+    card = reader.card("Vega 18006x00 biały, boczne, przelew")
+    assert card.radiators[0].size is None
+    assert "Vega: size" in card.missing
+
+
+def test_unnamed_valves_block_commands(reader):
+    card = reader.card("Sigma 1200x500 biały, zapłacę przelewem. Dodajcie też zawory.")
+    assert card.commands == []
+    assert any(m.startswith("valve set") for m in card.missing)
+
+
+def test_przelewy24_is_not_a_bank_transfer(reader):
+    assert reader.card("Vega 1800x600 biały boczne, płatność Przelewy24").payment == "paid"
+
+
+def test_old_generator_notifications_are_read(reader):
+    gen = mailgen.Generator(5)
+    for _ in range(200):
+        mail = gen.order()
+        card = reader.read(mail.text)
+        assert card.order_no == str(mail.facts["order_no"])
+        assert card.payment == mail.facts["payment"]
+
+
+@pytest.mark.parametrize(
+    "text, qty",
+    [
+        ("Chciałbym zamówić 3 szt. grzejnika Vega 1800x600 biały, boczne.", 3),
+        ("2 x Nova radiator 780x500, white, side", 2),
+        ("Grzejnik Vega 1800x600 biały, podłączenie boczne - 4 szt.", 4),
+        ("Vega 1800x600 white, side connection", 1),
+    ],
+)
+def test_quantity_before_or_after_the_product(reader, text, qty):
+    assert reader.read(text).radiators[0].qty == qty
+
+
+@pytest.mark.parametrize("seed", [4, 5])
+def test_generated_order_fields(reader, seed):
+    cases, right = mailgen.OrderCases(seed), 0
+    for _ in range(300):
+        case = cases.make()
+        rad, want = reader.read(case.text).radiators, case.items[0]
+        got = [(r.name, r.size, r.colour, r.connection, r.qty) for r in rad[:1]]
+        right += got == [(want["name"], want["size"], want["colour"], want["connection"], want["qty"])]
+    # Typos planted by the generator (e.g. "18006x00") are allowed to cost a field.
+    assert right / 300 > 0.98

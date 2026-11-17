@@ -1,0 +1,99 @@
+"""One message in, everything the operator needs out.
+
+The desk runs the steps in order: sort the message (triage), read the order
+when it is one (extract), and assemble a draft reply from snippets when both
+steps agree on what to say (composer). Nothing is sent: the operator reads the
+card, fixes what is flagged and copies the draft.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+from .composer import compose
+from .extract import Card, Reader, load_catalog
+from .render import to_html, to_text
+from .snippets import Shop, data_dir
+from .triage import Triage, classify
+
+ORDER_CATEGORIES = {"order", "order_request"}
+
+
+@dataclass
+class Result:
+    triage: Triage
+    card: Card | None = None
+    commands: list[str] = field(default_factory=list)
+    draft_html: str = ""
+    draft_text: str = ""
+    warnings: list[str] = field(default_factory=list)
+    blocked: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        card = None
+        if self.card:
+            card = asdict(self.card)
+        t = self.triage
+        return {
+            "triage": {
+                "category": t.category,
+                "label": t.label,
+                "action": t.action,
+                "confidence": t.confidence,
+                "reply_allowed": t.reply_allowed,
+                "commands": t.commands,
+                "reasons": t.reasons,
+            },
+            "card": card,
+            "commands": self.commands,
+            "draft_html": self.draft_html,
+            "draft_text": self.draft_text,
+            "warnings": self.warnings,
+            "blocked": self.blocked,
+        }
+
+
+class Desk:
+    def __init__(self, shop: Shop, rules: dict, catalog: dict | None = None):
+        self.shop, self.rules = shop, rules
+        self.reader = Reader(shop, catalog if catalog is not None else load_catalog(), rules)
+
+    def process(self, message: str) -> Result:
+        triage = classify(message, self.shop, self.rules)
+        result = Result(triage)
+        if not triage.reply_allowed:
+            result.blocked.append(f"{triage.label}: {triage.action}")
+            return result
+
+        commands = list(triage.commands)
+        if triage.category in ORDER_CATEGORIES:
+            card = self.reader.card(message)
+            result.card = card
+            if card.issues or card.missing:
+                result.blocked += card.issues + [f"Missing: {m}" for m in card.missing]
+                return result
+            commands = card.commands
+        if triage.confidence == "low":
+            result.blocked.append("The message type is not certain. Read it before answering.")
+            return result
+        if not commands:
+            return result
+
+        email = compose(" ".join(commands), self.shop)
+        result.commands = commands
+        result.draft_html = to_html(email, self.shop.settings["style"])
+        result.draft_text = to_text(email)
+        result.warnings = email.warnings
+        return result
+
+
+def demo_inbox(root: Path | None = None) -> list[dict]:
+    """The labelled demo messages, without their test headers."""
+    folder = (Path(root) if root else data_dir()) / "inbox"
+    rows = []
+    for path in sorted(folder.glob("*.txt")):
+        raw = path.read_text(encoding="utf-8")
+        _, _, body = raw.partition("\n---\n")
+        rows.append({"id": path.stem, "text": (body or raw).strip()})
+    return rows
