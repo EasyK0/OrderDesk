@@ -21,11 +21,11 @@ For each message in the inbox:
 4. **Help with the reply**: when nothing needs a person, a draft built from snippets; otherwise the problems in plain sentences, an "ask the customer" line with only what is missing, the valve sets that fit (when the order has none), catalogue facts for product questions, and a summary of what a change request asks for.
 
 5. **Enter it in the sales system** (simulated, SQLite): a clean order card becomes a sales document with catalogue prices, so nothing is retyped by hand. The same order is never entered twice, and a total in the email that differs from the price list is flagged.
-6. **Chase what is owed**: a bank-transfer order with no payment after 7 days gets a "have you paid, or should we cancel?" draft. A proof of payment naming the order books it; a wrong amount or an unknown order goes to a person.
+6. **Chase what is owed**: a bank-transfer order with no payment 24 hours after it was placed gets a "have you paid, or should we cancel?" draft. A proof of payment naming the order books it; a wrong amount or an unknown order goes to a person.
 
 Other everyday cases: a quote request is priced from the price list (drafted only when model, size and colour are all known), a returned email shows the failed address with a likely fix, and an invoice request has its tax number (NIP) check digit verified.
 
-![Unpaid orders: the reminder draft after 7 days](docs/inbox-unpaid.png)
+![Unpaid orders: the reminder draft 24 hours after the order](docs/inbox-unpaid.png)
 
 Customers rarely name their connection. "Rurki są 5 cm od siebie" or "pipes on both sides" is read as a connection, with a note saying so.
 

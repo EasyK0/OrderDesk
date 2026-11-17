@@ -13,7 +13,7 @@ import hashlib
 import os
 import sqlite3
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from .extract import Card
@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS documents (
     payment TEXT,
     total REAL NOT NULL,
     email_total REAL,
-    paid_on TEXT
+    paid_on TEXT,
+    created_at TEXT
 );
 CREATE TABLE IF NOT EXISTS lines (
     document_id INTEGER NOT NULL REFERENCES documents(id),
@@ -156,8 +157,9 @@ class SalesBook:
         self.db = sqlite3.connect(str(path), check_same_thread=False)
         self.db.executescript(SCHEMA)
         columns = {row[1] for row in self.db.execute("PRAGMA table_info(documents)")}
-        if "paid_on" not in columns:  # a book made before payments were tracked
-            self.db.execute("ALTER TABLE documents ADD COLUMN paid_on TEXT")
+        for column in ("paid_on", "created_at"):  # a book made before payments were tracked
+            if column not in columns:
+                self.db.execute(f"ALTER TABLE documents ADD COLUMN {column} TEXT")
 
     def _find(self, order_no: str | None, digest: str) -> Document | None:
         row = self.db.execute(
@@ -181,7 +183,13 @@ class SalesBook:
         return self._find(card.order_no, _digest(message))
 
     def create(
-        self, message: str, card: Card, shop: Shop, catalog: dict, today: date | None = None
+        self,
+        message: str,
+        card: Card,
+        shop: Shop,
+        catalog: dict,
+        today: date | None = None,
+        now: datetime | None = None,
     ) -> Document:
         if card.issues or card.missing or not card.items:
             raise NotReady("The order card has problems or missing information; fix them first.")
@@ -193,7 +201,9 @@ class SalesBook:
         lines, warnings = price_lines(card, shop, catalog)
         if warnings:
             raise NotReady(" ".join(warnings))
-        today = today or date.today()
+        if now is None:
+            now = datetime.combine(today, datetime.now().time()) if today else datetime.now()
+        today = now.date()
         count = self.db.execute(
             "SELECT COUNT(*) FROM documents WHERE created LIKE ?", (f"{today.year}-%",)
         ).fetchone()
@@ -207,8 +217,17 @@ class SalesBook:
         with self.db:
             cur = self.db.execute(
                 "INSERT INTO documents (number, created, order_no, message_hash, payment, total, "
-                "email_total) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (number, doc.created, card.order_no, digest, card.payment, doc.total, card.total),
+                "email_total, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    number,
+                    doc.created,
+                    card.order_no,
+                    digest,
+                    card.payment,
+                    doc.total,
+                    card.total,
+                    now.isoformat(timespec="minutes"),
+                ),
             )
             self.db.executemany(
                 "INSERT INTO lines VALUES (?, ?, ?, ?, ?, ?)",
@@ -243,17 +262,19 @@ class SalesBook:
             )
         return row[0]
 
-    def unpaid(self, payments: list[str], days: int, today: date | None = None) -> list[dict]:
-        """Orders with one of these payment methods, no payment booked and older than `days` days."""
-        cutoff = ((today or date.today()) - timedelta(days=days)).isoformat()
+    def unpaid(self, payments: list[str], hours: int, now: datetime | None = None) -> list[dict]:
+        """Orders with one of these payment methods, no payment booked and older than `hours` hours."""
+        now = now or datetime.now()
+        cutoff = (now - timedelta(hours=hours)).isoformat(timespec="minutes")
         marks = ", ".join("?" * len(payments)) or "''"
+        since = "COALESCE(created_at, created || 'T00:00')"
         rows = self.db.execute(
-            "SELECT number, created, order_no, payment, total FROM documents "
-            f"WHERE paid_on IS NULL AND payment IN ({marks}) AND created <= ? ORDER BY created, id",
+            f"SELECT number, {since}, order_no, payment, total FROM documents "
+            f"WHERE paid_on IS NULL AND payment IN ({marks}) AND {since} <= ? ORDER BY {since}, id",
             (*payments, cutoff),
         )
         keys = ("number", "created", "order_no", "payment", "total")
         out = [dict(zip(keys, row, strict=True)) for row in rows]
         for row in out:
-            row["days"] = ((today or date.today()) - date.fromisoformat(row["created"])).days
+            row["hours"] = int((now - datetime.fromisoformat(row["created"])).total_seconds() // 3600)
         return out

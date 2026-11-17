@@ -153,20 +153,20 @@ async function enterOrder(text) {
   $("enter").disabled = true;
 }
 
-async function showUnpaid(day) {
+async function showUnpaid(at) {
   document.querySelectorAll(".msg").forEach((el) => el.classList.remove("sel"));
-  const q = day ? `?today=${encodeURIComponent(day)}` : "";
+  const q = at ? `?at=${encodeURIComponent(at)}` : "";
   const d = await (await fetch(`/api/reminders${q}`)).json();
-  if (!day) {
-    // Default: look a week ahead, so orders entered today show what the reminder will be.
-    const t = new Date(); t.setDate(t.getDate() + d.days);
-    return showUnpaid(t.toISOString().slice(0, 10));
+  if (!at) {
+    // Default: look ahead by the limit, so orders entered now show the reminder they will get.
+    const t = new Date(Date.now() + d.hours * 3600 * 1000 - new Date().getTimezoneOffset() * 60000);
+    return showUnpaid(t.toISOString().slice(0, 16));
   }
-  let html = `<div class="kv"><b>Unpaid orders</b> · bank transfer, no payment after ${esc(d.days)} days</div>
-    <p class="kv">As of <input type="date" id="asof" value="${esc(day)}"> (simulated date). A payment email that names the order number books the payment.</p>`;
+  let html = `<div class="kv"><b>Unpaid orders</b> · bank transfer, no payment ${esc(d.hours)} hours after the order</div>
+    <p class="kv">As of <input type="datetime-local" id="asof" value="${esc(at)}"> (simulated time). A payment email that names the order number books the payment.</p>`;
   if (!d.orders.length) html += '<p class="empty">Nothing to remind. Enter a transfer order in the sales system first.</p>';
   d.orders.forEach((o) => {
-    html += `<h2>${esc(o.number)} · order ${esc(o.order_no || "-")} · ${esc(o.days)} days · ${Number(o.total).toFixed(2)} PLN</h2><div class="mailbox">${o.draft_html}</div>`;
+    html += `<h2>${esc(o.number)} · order ${esc(o.order_no || "-")} · ${esc(o.hours)} h · ${Number(o.total).toFixed(2)} PLN</h2><div class="mailbox">${o.draft_html}</div>`;
   });
   $("detail").innerHTML = html;
   $("asof").addEventListener("change", (e) => showUnpaid(e.target.value));

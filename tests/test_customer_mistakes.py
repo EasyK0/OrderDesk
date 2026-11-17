@@ -5,7 +5,7 @@ wrong in a plain sentence.
 """
 
 import tomllib
-from datetime import date
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -193,17 +193,19 @@ def test_polish_quote_draft():
 
 
 # -- payments and reminders ---------------------------------------------------------
-def entered(book, desk, text=TRANSFER_ORDER, day=date(2026, 11, 5)):
-    return book.create(text, desk.process(text).card, desk.shop, desk.reader.catalog, today=day)
+def entered(book, desk, text=TRANSFER_ORDER, at=datetime(2026, 11, 5, 14, 30)):
+    return book.create(text, desk.process(text).card, desk.shop, desk.reader.catalog, now=at)
 
 
-def test_unpaid_transfer_gets_a_reminder_after_a_week():
+def test_unpaid_transfer_gets_a_reminder_after_24_hours():
     book = SalesBook(":memory:")
     desk = make_desk(book=book)
     entered(book, desk)
-    assert desk.reminders(date(2026, 11, 11)) == []
-    [row] = desk.reminders(date(2026, 11, 12))
-    assert row["order_no"] == "18400" and row["days"] == 7
+    # Ordered 5 Nov at 14:30: the next morning is too early, 24 hours later it is due.
+    assert desk.reminders(datetime(2026, 11, 6, 9, 0)) == []
+    assert desk.reminders(datetime(2026, 11, 6, 14, 29)) == []
+    [row] = desk.reminders(datetime(2026, 11, 6, 14, 30))
+    assert row["order_no"] == "18400" and row["hours"] == 24
     assert "Should we cancel the order?" in row["draft_text"]
     assert "Order number: 18400, amount: 519.99 PLN." in row["draft_text"]
 
@@ -212,7 +214,7 @@ def test_cash_on_delivery_needs_no_reminder():
     book = SalesBook(":memory:")
     desk = make_desk(book=book)
     entered(book, desk, TRANSFER_ORDER.replace("bank transfer", "cash on delivery"))
-    assert desk.reminders(date(2026, 12, 1)) == []
+    assert desk.reminders(datetime(2026, 12, 1)) == []
 
 
 def test_payment_email_books_the_payment():
@@ -221,7 +223,7 @@ def test_payment_email_books_the_payment():
     entered(book, desk)
     r = desk.process("Hello, proof of payment for order 18400 attached, 519.99 PLN.")
     assert any("Payment booked" in f for f in r.facts)
-    assert desk.reminders(date(2026, 12, 1)) == []
+    assert desk.reminders(datetime(2026, 12, 1)) == []
 
 
 def test_wrong_amount_is_not_booked():
@@ -230,7 +232,7 @@ def test_wrong_amount_is_not_booked():
     entered(book, desk)
     r = desk.process("Hello, proof of payment for order 18400 attached, 159.99 PLN.")
     assert not r.draft_text and "Paid 159.99, but order 18400" in r.blocked[0]
-    assert len(desk.reminders(date(2026, 12, 1))) == 1
+    assert len(desk.reminders(datetime(2026, 12, 1))) == 1
 
 
 def test_payment_without_a_known_order_goes_to_a_person():
@@ -254,9 +256,9 @@ def test_reminders_api(tmp_path, monkeypatch):
     monkeypatch.setenv("ORDERDESK_DB", str(tmp_path / "sales.sqlite"))
     client = create_app(load_shop(DEMO)).test_client()
     assert client.post("/api/sales", json={"message": TRANSFER_ORDER}).status_code == 200
-    data = client.get("/api/reminders?today=2099-01-01").get_json()
-    assert data["days"] == 7 and data["orders"][0]["order_no"] == "18400"
-    assert client.get("/api/reminders?today=yesterday").status_code == 400
+    data = client.get("/api/reminders?at=2099-01-01T08:00").get_json()
+    assert data["hours"] == 24 and data["orders"][0]["order_no"] == "18400"
+    assert client.get("/api/reminders?at=yesterday").status_code == 400
 
 
 def test_old_sales_book_gets_the_payment_column(tmp_path):
@@ -271,7 +273,7 @@ def test_old_sales_book_gets_the_payment_column(tmp_path):
     )
     db.commit()
     db.close()
-    assert SalesBook(path).unpaid(["transfer"], 7) == []
+    assert SalesBook(path).unpaid(["transfer"], 24) == []
 
 
 # -- invoices ----------------------------------------------------------------------

@@ -71,16 +71,16 @@ def create_app(shop: Shop | None = None) -> Flask:
 
     @app.get("/api/reminders")
     def reminders():
-        """Unpaid transfer orders with a reminder draft, as of `today` (YYYY-MM-DD, default: today)."""
-        from datetime import date
+        """Unpaid transfer orders with a reminder draft, as of `at` (YYYY-MM-DDTHH:MM, default: now)."""
+        from datetime import datetime
 
         try:
-            today = date.fromisoformat(request.args.get("today", "")) if request.args.get("today") else None
+            at = datetime.fromisoformat(request.args["at"]) if request.args.get("at") else None
         except ValueError:
-            return jsonify(error="today must be YYYY-MM-DD"), 400
+            return jsonify(error="at must be YYYY-MM-DDTHH:MM"), 400
         desk: Desk = app.config["DESK"]
-        days = desk.shop.settings.get("rules", {}).get("unpaid_days", 7)
-        return jsonify(days=days, orders=desk.reminders(today))
+        hours = desk.shop.settings.get("rules", {}).get("unpaid_hours", 24)
+        return jsonify(hours=hours, orders=desk.reminders(at))
 
     @app.post("/api/process")
     def process_view():

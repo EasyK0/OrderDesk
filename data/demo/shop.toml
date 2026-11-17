@@ -15,8 +15,8 @@ link = "#1155cc"
 # Budget valve sets are not offered with orders above this amount.
 budget_limit = 1000
 phone_digits = 9      # the modelled shop is Polish; a different count is flagged
-# Orders paid by bank transfer that have no payment after this many days get a reminder.
-unpaid_days = 7
+# Orders paid by bank transfer that have no payment after this many hours get a reminder.
+unpaid_hours = 24      # no payment 24 hours after the order: ask "have you paid, or should we cancel?"
 unusual_qty = 10       # this many of one product is checked with the customer
 postcode = "\\d{2}-\\d{3}"   # Polish postcodes; a malformed one is flagged
 unpaid_payments = ["transfer"]
