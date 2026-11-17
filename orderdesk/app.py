@@ -18,8 +18,8 @@ def create_app(shop: Shop | None = None) -> Flask:
     app.config["SHOP"] = shop or load_shop()
     app.config["RULES"] = load_rules()
     app.config["MAX_CONTENT_LENGTH"] = 256 * 1024
-    app.config["DESK"] = Desk(app.config["SHOP"], app.config["RULES"])
     app.config["SALES"] = SalesBook()
+    app.config["DESK"] = Desk(app.config["SHOP"], app.config["RULES"], book=app.config["SALES"])
 
     @app.get("/")
     def index():

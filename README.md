@@ -45,14 +45,15 @@ The generator in `orderdesk/mailgen.py` writes fictional messages with their rig
 $ python -m orderdesk simulate --seed 1 -n 1000
 Messages:            1000
 Sorted right:        996 (99.6%)
-Draft ready:         283 (28.3%)
-Needs a person:      587
+Draft ready:         271 (27.1%)
+Needs a person:      599
 No reply (spam etc): 130
-Planted order mistakes caught: 103/103
+Planted order mistakes caught: 94/94
 Wrong drafts:        0
+Entered in sales:    136 (customers resent 25, duplicates stopped 26)
 ```
 
-Over five simulated days of 1,000 messages: 99.4-99.9% sorted right, 506/506 planted mistakes caught, no wrong draft. The simulation also found a real bug (a typo in the word "total" let a budget set through), which is now fixed and tested.
+Over five simulated days of 1,000 messages: 99.4-99.9% sorted right, 495/495 planted mistakes caught, no wrong draft, and every resent order stopped before a second order email. The simulation also found a real bug (a typo in the word "total" let a budget set through), which is now fixed and tested.
 
 Generated messages share the generator's habits, so the more honest numbers come from hand-written sets that were written before the rules were tuned on them:
 
