@@ -25,7 +25,8 @@ QUOTE_MARKERS = [
     r"^\s*(w dniu|dnia) .{0,80}(napisał|napisała|napisal|napisala|pisze)",
     r"^\s*on .{0,120} wrote:?\s*$",
     r"schrieb am",
-    r"^\s*-{2,}\s*(original message|oryginalna wiadomość|wiadomość oryginalna|forwarded message)",
+    r"^\s*-{2,}\s*(original message|oryginalna wiadomość|wiadomość oryginalna"
+    r"|forwarded message|wiadomość przekazana|przekazana wiadomość)",
     r"^\s*(from|od|wysłano|sent|data|date):\s.*$\n^\s*(sent|to|do|wysłano|date|data|subject|temat):",
     r"^\s*wiadomość napisana przez",
     r"^\s*-- ?$",
@@ -57,8 +58,24 @@ def fold(text: str) -> str:
     return "".join(ch for ch in text if not unicodedata.combining(ch))
 
 
+FORWARD_RE = re.compile(
+    r"^\s*-{2,}\s*(forwarded message|wiadomość przekazana|przekazana wiadomość)\s*-*\s*$", re.I | re.M
+)
+HEADER_RE = re.compile(r"^\s*(from|od|to|do|cc|subject|temat|date|data|sent|wysłano):.*$\n?", re.I | re.M)
+FORWARD_NOTE_WORDS = 12
+
+
 def strip_quoted(message: str) -> tuple[str, bool]:
-    """Cut a reply at the first quoted earlier message. Returns (new part, was cut)."""
+    """Cut a reply at the first quoted earlier message. Returns (new part, was cut).
+
+    A colleague's short note above a forwarded message ("can you answer this?")
+    says nothing about the customer, so then the forwarded body is scored instead.
+    """
+    forward = FORWARD_RE.search(message)
+    if forward and len(message[: forward.start()].split()) <= FORWARD_NOTE_WORDS:
+        body = HEADER_RE.sub("", message[forward.end() :])
+        if body.strip():
+            return strip_quoted(body)[0], True
     match = QUOTE_RE.search(message)
     if match and message[: match.start()].strip():
         return message[: match.start()], True

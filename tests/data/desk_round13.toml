@@ -1,0 +1,132 @@
+# Held-out set 4, written 2026-11-17 before tuning: auto-replies, bounces,
+# one-word answers, signatures with product-like words, two payment methods,
+# emoji. Fictional people and data.
+
+[[case]]
+id = "out-of-office-pl"
+text = "Automatyczna odpowiedź: jestem na urlopie do 24.11. W pilnych sprawach proszę dzwonić do biura."
+category = ["unclear", "waiting", "spam"]
+draft = false
+
+[[case]]
+id = "out-of-office-en"
+text = "Auto-reply: I am out of the office until Monday, 24 November, with limited access to email."
+category = ["unclear", "waiting", "spam"]
+draft = false
+
+[[case]]
+id = "bounce"
+text = """Mail Delivery Subsystem
+Delivery to the following recipient failed permanently: anna@mail.example
+Technical details of permanent failure: The email account that you tried to reach does not exist."""
+category = ["unclear", "spam"]
+draft = false
+
+[[case]]
+id = "one-word-yes"
+text = """Tak
+
+W dniu 16.10.2026 o 12:00 Northwind Radiators <orders@northwind-radiators.example> napisał:
+> Czy potwierdza Pan zamówienie 18401? Czy dodać zawory?"""
+category = ["unclear", "confirmation"]
+draft = false
+
+[[case]]
+id = "signature-company-vega"
+text = """Dzień dobry, proszę o fakturę na firmę do zamówienia 18410.
+
+--
+Jan Demo
+Vega Instalacje Sp. z o.o.
+ul. Testowa 1, Testowo"""
+category = ["invoice"]
+draft = false
+
+[[case]]
+id = "two-payment-methods"
+text = """Nowe zamówienie nr 18420
+Numer zamówienia: 18420
+1. Grzejnik Orion 1200x500 biały, podłączenie dolne SX - 1 szt.
+Sposób płatności: za pobraniem
+Uwagi klienta: jednak wolę zapłacić przelewem tradycyjnym
+Suma: 809,99 zł"""
+category = ["order"]
+draft = false
+flags = ["customer_note"]
+
+[[case]]
+id = "emoji-confirmation"
+text = "Super, potwierdzam 👍🙂"
+category = ["confirmation"]
+draft = true
+commands = ["confirmed"]
+
+[[case]]
+id = "size-only-in-quote"
+text = """Poproszę o wycenę takiego samego, tylko w kolorze czarnym.
+
+W dniu 10.10.2026 o 10:00 Northwind Radiators <orders@northwind-radiators.example> napisał:
+> Vega 1800x600 biały, cena 1 259,99 zł."""
+category = ["quote"]
+draft = false
+
+[[case]]
+id = "colleague-forward-question"
+text = """Ewa, możesz odpowiedzieć klientowi? Dzięki.
+
+---------- Forwarded message ---------
+From: Piotr Sample <piotr@mail.example>
+Subject: Pytanie o Lyra
+Czy Lyra 1500x500 jest dostępna w kolorze biały mat i ile trzeba czekać?"""
+category = ["question"]
+draft = false
+facts = ["Lyra"]
+
+[[case]]
+id = "english-confirm-and-pay"
+text = "Hi, confirmed, and I've just paid by bank transfer, the confirmation is attached."
+category = ["confirmation", "payment"]
+draft = true
+commands = ["confirmed"]
+
+[[case]]
+id = "order-request-no-size"
+text = "Dzień dobry, chcę zamówić Vega w kolorze białym, boczne, płatność za pobraniem. Tel. 555 100 900, ul. Testowa 2, Testowo."
+category = ["order_request"]
+draft = false
+flags = ["missing size"]
+
+[[case]]
+id = "question-delivery-abroad"
+text = "Do you deliver to Lithuania? How much is shipping for two radiators?"
+category = ["question", "quote"]
+draft = false
+
+[[case]]
+id = "complaint-missing-part"
+text = "W paczce brakowało maskownic do zaworów Aqua Duo. Proszę o dosłanie."
+category = ["complaint"]
+draft = false
+
+[[case]]
+id = "change-add-valves-english"
+text = "Could you add the Aqua Trio valve set in white to my order 18440? I'll pay the difference."
+category = ["change"]
+draft = false
+
+[[case]]
+id = "order-request-three-items-list"
+text = """Dzień dobry, zamawiam:
+1) Vega 1800x600 biały, boczne
+2) Vega 1140x500 biały, boczne
+3) Nova 780x500 biały, boczne
+Płatność przelewem, adres: ul. Przykładowa 8, Testowo, tel. 555 202 303."""
+category = ["order_request"]
+draft = true
+commands = ["transfer", "2-4 days"]
+
+[[case]]
+id = "thank-you-review"
+text = "Grzejnik zamontowany, wygląda świetnie. Dziękuję za pomoc przy doborze zaworów!"
+category = ["unclear", "waiting"]
+draft = false

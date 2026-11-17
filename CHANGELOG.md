@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Round 13, a new held-out set of 16 messages (`tests/data/desk_round13.toml`), 12/16 right and 0 wrong drafts before fixes, 16/16 after: a colleague's short note above a forwarded customer message now scores the forwarded body; "confirmed, and I've just paid" was unclear; "W paczce brakowało maskownic" was not read as a complaint; "Could you add … to my order 18440?" was read as a question.
 - "We'd like to order …" was unclear; chase messages without Polish letters ("czekam juz 2 tygodnie na odpowiedz") were read as questions; "czy Polar jest w kolorze chrom" gave no catalogue facts.
 - A phishing message ("Faktura do zapłaty… kliknij" with links) was sorted as an invoice request: words inside links no longer count, and one word no longer scores several times through typo matching ("faktura", "~faktury", "~fakturę").
 - A confirmation that also asks a question ("Potwierdzam. Czy mogę dopłacić za szybszą wysyłkę?") got the standard confirmation draft; it now goes to a person.
