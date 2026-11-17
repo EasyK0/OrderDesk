@@ -33,6 +33,12 @@ QTY_PREFIX_RE = re.compile(r"(?<!\w)\d{1,2}\s*(?:x|szt\.?|sztuk\w*|pcs?)(?:\s+[a
 AMOUNT_RE = re.compile(
     r"(?<![\d,.])(\d{1,3}(?: \d{3})*(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?)\s*(?:pln|zł|zl)\b", re.I
 )
+NOTE_RE = re.compile(
+    r"^\s*(?:uwagi(?: klienta| do zamówienia)?|komentarz(?: klienta)?|customer notes?|notes?|comments?)"
+    r"\s*:\s*(.*\S)",
+    re.I | re.M,
+)
+EMPTY_NOTES = {"brak", "-", "--", "none", "no", "nie", "n/a", "brak uwag", "no notes"}
 HW_RE = re.compile(
     r"(?:wysoko\w*|height|wys\.?)\s*:?\s*(\d{3,4})\s*(?:mm)?\W{1,3}"
     r"(?:szeroko\w*|width|szer\.?)\s*:?\s*(\d{3,4})"
@@ -62,6 +68,7 @@ class Card:
     has_address: bool = False
     mentions_valves: bool = False
     fittings_stated: bool = False
+    customer_note: str = ""
     ask: list[str] = field(default_factory=list)
     offer: list[str] = field(default_factory=list)
     ask_words: tuple[str, str] = ("Please also let us know", "and")
@@ -233,6 +240,9 @@ class Reader:
             card.total = max(amounts) if amounts else None
         card.has_phone = bool(PHONE_RE.search(message))
         card.has_address = bool(ADDRESS_RE.search(message))
+        note = NOTE_RE.search(message)
+        if note and note.group(1).strip(" .").lower() not in EMPTY_NOTES:
+            card.customer_note = note.group(1).strip()
         for command, rx in self.payment_re.items():
             if rx.search(text):
                 card.payment = command
@@ -339,6 +349,10 @@ class Reader:
             if spec.get("budget") and limit and card.total and card.total > limit:
                 card.flag("budget", f"{valve.name} is a budget set, but the order is {card.total:.2f} PLN.")
 
+        if card.customer_note:
+            card.flag(
+                "customer_note", f'Customer note: "{card.customer_note}". Read it before the order email.'
+            )
         if not card.payment:
             card.missing.append("payment method")
         if card.mentions_valves:

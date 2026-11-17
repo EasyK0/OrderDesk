@@ -37,7 +37,7 @@ phrases = [
 label = "Zamówienie mailem"
 action = "Klient chce kupić. Wpisz zamówienie do systemu sprzedaży i wyślij maila z zamówieniem."
 phrases = [
-  ["i would like to order", 3], ["i want to order", 3], ["i'd like to order", 3], ["please prepare an order", 3],
+  ["i would like to order", 3], ["like to order", 3], ["i want to order", 3], ["i'd like to order", 3], ["please prepare an order", 3],
   ["i would like to buy", 3], ["we would like to order", 3], ["can i order", 2], ["place an order", 2],
   ["chciał* zakupić", 3], ["chciał* kupić", 2], ["poproszę", 2], ["proszę o zamówienie", 3], ["zamawiamy", 3],
   ["chciałbym zamówić", 3], ["chciałabym zamówić", 3], ["chcę zamówić", 3], ["chce zamówić", 3],
@@ -153,7 +153,8 @@ phrases = [
   ["proszę o odpowiedź", 3], ["prosić o odpowiedź", 3], ["nie dostał* odpowiedzi", 3], ["piszę ponownie", 3],
   ["nadal czekam", 3], ["wciąż czekam", 3], ["nie mam informacji", 3], ["kiedy zostanie wysłan*", 2],
   ["kiedy grzejnik zostanie", 2], ["minął tydzień", 2], ["minęły", 1], ["jakaś informacja", 2],
-  ["kiedy wysyłka", 2], ["status zamówienia", 2],
+  ["kiedy wysyłka", 2], ["status zamówienia", 2], ["czekam już", 3], ["czekam na odpowiedź", 3],
+  ["czy coś wiadomo", 2], ["czy jest już coś wiadomo", 2], ["waiting for a reply", 3], ["waiting for an answer", 3],
 ]
 
 [categories.discount]
