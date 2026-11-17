@@ -22,9 +22,9 @@ electric = ["electric", "elektryczny", "elektryczna", "elektryczne"]
 
 # Valve sets: which radiator connection they fit and which snippet offers them.
 [valves]
-"Aqua Trio" = { fits = ["sx"], command = "trio", colours = ["White", "Chrome", "White Matt", "Black Matt"] }
+"Aqua Trio" = { fits = ["sx"], command = "trio", fittings = true, colours = ["White", "Chrome", "White Matt", "Black Matt"] }
 "Aqua Duo" = { fits = ["bottom50"], command = "duo", colours = ["White", "Chrome", "Black Matt", "Black Gloss"] }
-"Lumo Axial" = { fits = ["sx"], command = "lumoaxial", colours = ["White", "Black Matt", "Chrome"], budget = true }
+"Lumo Axial" = { fits = ["sx"], command = "lumoaxial", fittings = true, colours = ["White", "Black Matt", "Chrome"], budget = true }
 "Lumo Angle" = { fits = ["bottom50"], command = "lumoangle", colours = ["White", "Black Matt", "Chrome"], budget = true }
 
 # Colour words used in customer emails on top of the shop's colour list.
@@ -35,6 +35,24 @@ electric = ["electric", "elektryczny", "elektryczna", "elektryczne"]
 "Black Gloss" = ["czarny błyszczący"]
 "Chrome" = ["chromowany"]
 "Anthracite" = ["anthracite", "antracyt"]
+
+# How customers describe a connection when they do not know its name.
+[connection_hints]
+bottom50 = ["rozstaw 50", "rozstaw 5 cm", "50 mm od siebie", "5 cm od siebie", "co 5 cm", "50 mm apart", "5 cm apart",
+            "między nimi 5 cm", "między nimi 50 mm", "obok siebie na środku", "next to each other in the middle"]
+side = ["z boku", "po bokach", "z obu stron", "po obu stronach", "na bokach", "from the sides", "on both sides",
+        "at both sides", "at the sides"]
+
+# What to ask the customer when something is missing ("Ask the customer about: ...").
+# One line per thing, asked only when that product needs it and the message does not say it.
+[questions]
+size = "the size"
+colour = "the colour"
+connection = "the connection (supply side; pipes from the wall or the floor; distance between the pipes)"
+fittings = "the pipe type for the valve fittings (PEX-AL or copper)"
+payment = "the payment method"
+phone = "a phone number for the courier"
+address = "the delivery address"
 
 [lead_times]
 in_stock = "2-4 days"

@@ -76,3 +76,12 @@ def test_process_api():
     assert data["triage"]["category"] == "confirmation"
     assert data["commands"] == ["confirmed"] and data["draft_html"]
     assert client.post("/api/process", json={}).get_json()["draft_html"] == ""
+
+
+def test_desk_offers_valves_and_adds_the_ask_line(desk):
+    r = desk.process(
+        "Dzień dobry, chciałbym zamówić Polar 900x400 biały, dolne 50 mm. Płatność przelewem. Razem 700 zł."
+    )
+    assert r.commands == ["transfer", "5-7 weeks"]
+    assert r.offer_line == "transfer duo white 5-7 weeks"
+    assert "phone number" in r.ask and r.ask in r.draft_text
