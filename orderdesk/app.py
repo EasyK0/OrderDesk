@@ -8,6 +8,7 @@ from .composer import compose
 from .desk import Desk, demo_inbox
 from .mailgen import Generator, OrderCases
 from .render import to_html, to_text
+from .sales import NotReady, SalesBook
 from .snippets import Shop, load_shop
 from .triage import classify, load_rules
 
@@ -18,6 +19,7 @@ def create_app(shop: Shop | None = None) -> Flask:
     app.config["RULES"] = load_rules()
     app.config["MAX_CONTENT_LENGTH"] = 256 * 1024
     app.config["DESK"] = Desk(app.config["SHOP"], app.config["RULES"])
+    app.config["SALES"] = SalesBook()
 
     @app.get("/")
     def index():
@@ -48,6 +50,24 @@ def create_app(shop: Shop | None = None) -> Flask:
             row["flags"] = len(result.blocked)
             row["preview"] = " ".join(row["text"].split())[:90]
         return jsonify(messages=rows)
+
+    @app.get("/api/sales")
+    def sales_list():
+        return jsonify(documents=app.config["SALES"].list())
+
+    @app.post("/api/sales")
+    def sales_create():
+        """Enter a checked order in the simulated sales system."""
+        message = str((request.get_json(silent=True) or {}).get("message", ""))
+        desk: Desk = app.config["DESK"]
+        result = desk.process(message)
+        if not result.card:
+            return jsonify(error="This message is not an order."), 409
+        try:
+            doc = app.config["SALES"].create(message, result.card, desk.shop, desk.reader.catalog)
+        except NotReady as exc:
+            return jsonify(error=str(exc)), 409
+        return jsonify(doc.to_dict())
 
     @app.post("/api/process")
     def process_view():

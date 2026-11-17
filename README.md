@@ -19,7 +19,11 @@ For each message in the inbox:
 3. **Check it** against the catalogue: a connection the model is not made with, a valve set that does not fit the connection, a valve colour that is not made or differs from the radiator, valves with an electric radiator, a budget valve set on a large order, missing size, colour, connection or payment.
 4. **Help with the reply**: when nothing needs a person, a draft built from snippets; otherwise the problems in plain sentences, an "ask the customer" line with only what is missing, the valve sets that fit (when the order has none), catalogue facts for product questions, and a summary of what a change request asks for.
 
+5. **Enter it in the sales system** (simulated, SQLite): a clean order card becomes a sales document with catalogue prices, so nothing is retyped by hand. The same order is never entered twice, and a total in the email that differs from the price list is flagged.
+
 Customers rarely name their connection. "Rurki są 5 cm od siebie" or "pipes on both sides" is read as a connection, with a note saying so.
+
+![Entering a checked order in the simulated sales system](docs/inbox-sales.png)
 
 ![Polish demo: email order with the connection read from the customer's description](docs/inbox-pl.png)
 
@@ -113,7 +117,7 @@ In a snippet body `**bold**` is bold and `!!text!!` is red bold.
 
 1. Snippet composer (v0.1) and message triage (v0.2). Done.
 2. Order reading and checks, simulated inbox, day simulation, Polish demo shop (v0.3). Done.
-3. Simulated sales system: the order card becomes a sales document, so the hand retyping step is modelled too.
+3. Simulated sales system: the order card becomes a sales document, so the hand retyping step is modelled too. Done (unreleased).
 
 ## Development
 
@@ -121,7 +125,7 @@ In a snippet body `**bold**` is bold and `!!text!!` is red bold.
 ruff check . && ruff format --check . && pytest -q
 ```
 
-About 340 tests run in about 20 seconds; CI runs them on Python 3.11 and 3.13.
+About 380 tests run in about 20 seconds; CI runs them on Python 3.11 and 3.13.
 
 ## License
 
