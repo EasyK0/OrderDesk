@@ -64,7 +64,7 @@ label = "Order confirmation"
 action = "Pass the order on and send the confirmation."
 commands = ["confirmed"]
 phrases = [
-  ["i confirm", 3], ["confirm the order", 3], ["everything is correct", 2], ["all correct", 2],
+  ["confirmed", 2], ["i accept the order", 3], ["i confirm", 3], ["confirm the order", 3], ["everything is correct", 2], ["all correct", 2],
   ["order is correct", 2], ["please proceed", 2], ["go ahead", 2], ["all good", 1], ["potwierdzam", 3], ["wszystko się zgadza", 2],
 ]
 
@@ -73,7 +73,7 @@ label = "Proof of payment"
 action = "Check the payment and confirm it."
 commands = ["confirmed"]
 phrases = [
-  ["proof of transfer", 3], ["proof of payment", 3], ["transfer confirmation", 3], ["i have paid", 2],
+  ["just paid", 3], ["i've paid", 2], ["paid by bank transfer", 3], ["proof of transfer", 3], ["proof of payment", 3], ["transfer confirmation", 3], ["i have paid", 2],
   ["payment has been made", 2], ["i made the transfer", 2], ["payment sent", 2], ["i paid", 2], ["made a payment", 3], ["i have transferred", 3], ["potwierdzenie przelewu", 3],
   ["zapłaci*", 2], ["wykonał* przelew", 2], ["przelew poszedł", 3], ["przelew wysłany", 3],
   ["wysłał* przelew", 3], ["potwierdzenie z banku", 3], ["opłaci*", 1], ["wpłat*", 1],
@@ -94,7 +94,7 @@ phrases = [
 label = "Product question"
 action = "Answer the question. No snippet covers this, write the reply."
 phrases = [
-  ["which valve", 3], ["which valves", 3], ["fit", 2], ["compatible", 2], ["pasuje", 2], ["is it possible", 1],
+  ["jest dostępn*", 2], ["są dostępn*", 2], ["ile trzeba czekać", 3], ["ile się czeka", 3], ["is available", 1], ["which valve", 3], ["which valves", 3], ["fit", 2], ["compatible", 2], ["pasuje", 2], ["is it possible", 1],
   ["can i", 1], ["do you have", 1], ["what is the lead time", 3], ["how long", 2], ["when will", 2],
   ["is it available", 2], ["do you ship", 3], ["do you deliver", 3], ["what colour", 2], ["what power", 2], ["technical drawing", 2],
   ["jakie zawory", 3], ["od ręki", 2], ["na stanie", 2], ["in stock", 2], ["czy mają państwo", 2],
@@ -109,7 +109,7 @@ phrases = [
 label = "Change or cancellation"
 action = "Do not send the order email. Check what the customer wants changed."
 phrases = [
-  ["cancel", 3], ["cancellation", 3], ["i would like to change", 3], ["please change", 3],
+  ["to my order", 2], ["could you add", 2], ["please add", 2], ["add to the order", 3], ["cancel", 3], ["cancellation", 3], ["i would like to change", 3], ["please change", 3],
   ["change the colour", 3], ["change the order", 3], ["wrong", 1], ["by mistake", 2], ["refund", 2],
   ["return", 2], ["wrong delivery address", 3], ["wrong address", 3], ["anul*", 3], ["rezygn*", 3], ["proszę zmienić", 3], ["zmienić zamówienie", 3],
   ["dopisze mi pan", 3], ["dopisać do zamówienia", 3], ["dodać do zamówienia", 3], ["dodatkowo do zamówienia", 3],
@@ -120,7 +120,7 @@ phrases = [
 label = "Complaint or damage"
 action = "Do not use a snippet. Apologise, ask for photos and pass it to the order desk."
 phrases = [
-  ["damaged", 3], ["broken", 3], ["bent", 2], ["scratched", 2], ["missing", 2], ["complaint", 3], ["scratch*", 2],
+  ["brakował*", 3], ["w paczce brak*", 3], ["dosłan*", 2], ["was missing", 3], ["were missing", 3], ["damaged", 3], ["broken", 3], ["bent", 2], ["scratched", 2], ["missing", 2], ["complaint", 3], ["scratch*", 2],
   ["uszkodz*", 3], ["rys*", 2], ["zarysow*", 3], ["rozdart*", 2], ["wgniec*", 3], ["zgnio*", 3], ["zgniec*", 3],
   ["przestał* grzać", 3], ["nie grzeje", 3], ["zniszcz*", 3], ["pęknięt*", 3], ["stopped working", 3],
   ["does not work", 3], ["leaking", 3], ["leaks", 3], ["faulty", 3],

@@ -135,6 +135,30 @@ def test_round12_held_out_pipeline(desk, case):
     assert all(any(x in f for f in r.facts) for x in case.get("facts", []))
 
 
+ROUND13 = __import__("tomllib").loads(
+    (Path(__file__).parent / "data" / "desk_round13.toml").read_text(encoding="utf-8")
+)
+
+
+@pytest.mark.parametrize("case", ROUND13["case"], ids=[c["id"] for c in ROUND13["case"]])
+def test_round13_held_out_pipeline(desk, case):
+    test_round12_held_out_pipeline(desk, case)
+
+
+def test_short_note_above_forward_scores_the_forwarded_body():
+    from orderdesk.triage import strip_quoted
+
+    text = (
+        "Ewa, odpowiesz?\n\n---------- Forwarded message ---------\n"
+        "From: A <a@x.example>\nSubject: X\nCzy Lyra jest?"
+    )
+    assert strip_quoted(text) == ("Czy Lyra jest?", True)
+    long_note = (
+        " ".join(["słowo"] * 20) + "\n---------- Forwarded message ---------\nFrom: A\nSubject: X\nTreść"
+    )
+    assert strip_quoted(long_note)[0].startswith("słowo")
+
+
 def test_customer_note_stops_the_draft(desk):
     r = desk.process(
         "Nowe zamówienie nr 18320\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\n"
