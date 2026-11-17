@@ -116,3 +116,33 @@ def test_round9_held_out_pipeline(desk, case):
         assert r.commands == case["commands"]
     codes = (r.card.codes + [f"missing {m.split(': ')[-1]}" for m in r.card.missing]) if r.card else []
     assert all(f in codes for f in case.get("flags", []))
+
+
+ROUND12 = __import__("tomllib").loads(
+    (Path(__file__).parent / "data" / "desk_round12.toml").read_text(encoding="utf-8")
+)
+
+
+@pytest.mark.parametrize("case", ROUND12["case"], ids=[c["id"] for c in ROUND12["case"]])
+def test_round12_held_out_pipeline(desk, case):
+    r = desk.process(case["text"])
+    assert r.triage.category in case["category"]
+    assert bool(r.draft_text) == case["draft"]
+    if case["draft"]:
+        assert r.commands == case["commands"]
+    codes = (r.card.codes + [f"missing {m.split(': ')[-1]}" for m in r.card.missing]) if r.card else []
+    assert all(f in codes for f in case.get("flags", []))
+    assert all(any(x in f for f in r.facts) for x in case.get("facts", []))
+
+
+def test_customer_note_stops_the_draft(desk):
+    r = desk.process(
+        "Nowe zamówienie nr 18320\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\n"
+        "Sposób płatności: przelew tradycyjny\nUwagi klienta: proszę o dostawę po 20.11"
+    )
+    assert r.draft_text == "" and r.card.codes == ["customer_note"]
+    empty = desk.process(
+        "Nowe zamówienie nr 18321\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\n"
+        "Sposób płatności: przelew tradycyjny\nUwagi klienta: brak"
+    )
+    assert empty.draft_text

@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- "We'd like to order …" was unclear; chase messages without Polish letters ("czekam juz 2 tygodnie na odpowiedz") were read as questions; "czy Polar jest w kolorze chrom" gave no catalogue facts.
 - A phishing message ("Faktura do zapłaty… kliknij" with links) was sorted as an invoice request: words inside links no longer count, and one word no longer scores several times through typo matching ("faktura", "~faktury", "~fakturę").
 - A confirmation that also asks a question ("Potwierdzam. Czy mogę dopłacić za szybszą wysyłkę?") got the standard confirmation draft; it now goes to a person.
 - "Poproszę Atlas 1200x500…" was unclear; "poproszę" now counts as an order by email (the order check still asks for what is missing).
@@ -12,6 +13,8 @@
 - An order that is already in the sales system gets no second order email when the customer sends it again (same order number or same text); the desk says which document it is.
 - The day simulation now enters clean orders in a simulated sales system and has customers resend some orders; the report shows how many were entered and how many duplicates were stopped.
 - On a phone the inbox list is shorter and opening a message scrolls to it.
+- Customer notes on an order ("Uwagi klienta: proszę o dostawę po 20.11") stop the standard draft and are shown as a check; empty notes ("brak", "none") are ignored.
+- Held-out set 3 (`tests/data/desk_round12.toml`, 16 messages: long threads, Outlook replies, several questions at once, order notes): 12/16 right and 1 wrong draft before the fixes in this release, 16/16 and none after.
 - Fictional price list in both demo catalogues (`[pricing]`: base + per m², 15% for non-standard colours).
 - Generated order totals now follow the price list, so clean generated orders enter the sales system without a price warning.
 - A new held-out pipeline set (`tests/data/desk_round9.toml`, 22 messages) written before tuning: 19/22 right and 1 wrong draft before the fixes above, 22/22 and none after.

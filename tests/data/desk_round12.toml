@@ -1,0 +1,142 @@
+# Held-out set 3, written 2026-11-17 before tuning: long threads, several asks
+# in one message, orders with notes. Fictional people and data.
+
+[[case]]
+id = "long-thread-confirmation-on-top"
+text = """Dzień dobry, wszystko się zgadza, potwierdzam.
+
+Pozdrawiam
+Marta
+
+W dniu 15.10.2026 o 09:12 Northwind Radiators <orders@northwind-radiators.example> napisał:
+> Dzień dobry, w załączniku zamówienie 18301, proszę o potwierdzenie.
+>
+> W dniu 14.10.2026 o 18:40 Marta <marta@mail.example> napisała:
+>> Dzień dobry, chciałabym zamówić Vega 1800x600 biały, boczne, przelew.
+>> Czy może być szybciej? Spieszy mi się, reklamacja poprzedniego grzejnika trwała miesiąc."""
+category = ["confirmation"]
+draft = true
+commands = ["confirmed"]
+
+[[case]]
+id = "outlook-reply-payment"
+text = """Przelew wysłany, w załączniku potwierdzenie.
+
+From: Northwind Radiators <orders@northwind-radiators.example>
+Sent: Wednesday, October 15, 2026 10:02 AM
+Subject: Zamówienie 18310
+Prosimy o wpłatę. Spam? Nie, to prawdziwa wiadomość od sklepu."""
+category = ["payment"]
+draft = true
+commands = ["confirmed"]
+
+[[case]]
+id = "three-questions"
+text = "Dzień dobry, mam trzy pytania: czy Polar 900x400 jest w kolorze chrom, ile kosztuje wysyłka i czy mogę zapłacić przy odbiorze?"
+category = ["question", "quote"]
+draft = false
+facts = ["Polar"]
+
+[[case]]
+id = "order-with-note-delivery-date"
+text = """Nowe zamówienie nr 18320
+Numer zamówienia: 18320
+1. Grzejnik Nova 780x500 biały, podłączenie boczne - 2 szt.
+Sposób płatności: przelew tradycyjny
+Uwagi klienta: proszę o dostawę po 20.11, wcześniej nikogo nie będzie w domu.
+Suma: 1 159,98 zł"""
+category = ["order"]
+draft = false
+
+[[case]]
+id = "order-with-note-thanks"
+text = """Nowe zamówienie nr 18321
+Numer zamówienia: 18321
+1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.
+Sposób płatności: za pobraniem
+Uwagi klienta: brak
+Suma: 579,99 zł"""
+category = ["order"]
+draft = true
+commands = ["cod", "2-4 days"]
+
+[[case]]
+id = "english-order-long"
+text = """Hi there,
+
+We're renovating our bathroom and after a long look at your website we'd like to order the Lyra 1500x500 in black matt (bottom 50 mm connection, our plumber confirmed the pipes are 50 mm apart). We'd also like the Aqua Duo valve set in black matt.
+
+We'll pay by bank transfer. Delivery to 4 Sample Lane, Sampleton, phone 555 777 888.
+
+Many thanks,
+Alex and Nina"""
+category = ["order_request"]
+draft = true
+commands = ["transfer", "duo", "black matt", "5-7 weeks"]
+
+[[case]]
+id = "complaint-and-order-again"
+text = "Grzejnik Atlas przyszedł porysowany. Proszę o wymianę albo zwrot. Zdjęcia w załączniku."
+category = ["complaint", "change"]
+draft = false
+
+[[case]]
+id = "spam-fake-order"
+text = "Your order #44921 has been shipped! Track your package here: http://track-parcel.example/44921 http://a.example http://b.example"
+category = ["spam"]
+draft = false
+
+[[case]]
+id = "question-in-english-valves"
+text = "Which valve set fits the Orion with an SX connection, and is it available in white matt?"
+category = ["question"]
+draft = false
+facts = ["Aqua Trio"]
+
+[[case]]
+id = "chase-polish-no-diacritics"
+text = "dzien dobry, czekam juz 2 tygodnie na odpowiedz w sprawie zamowienia 18340, czy cos wiadomo?"
+category = ["chase"]
+draft = false
+
+[[case]]
+id = "discount-ask"
+text = "Dzień dobry, biorę 4 grzejniki Vega 1800x600, czy dostanę jakiś rabat?"
+category = ["discount", "order_request", "quote"]
+draft = false
+
+[[case]]
+id = "details-fittings"
+text = "Dzień dobry, odpowiadam na pytanie: rurki miedziane 15 mm, zasilanie z lewej strony. Pozdrawiam"
+category = ["details"]
+draft = false
+
+[[case]]
+id = "thanks-only"
+text = "Dziękuję bardzo za pomoc, wszystko dotarło. Polecam!"
+category = ["unclear", "waiting", "confirmation"]
+draft = false
+
+[[case]]
+id = "order-request-anthracite-valves"
+text = "Chcę zamówić Polar 1200x500 antracyt, dolne 50 mm, z zaworami Aqua Duo antracyt. Płatność przelewem."
+category = ["order_request"]
+draft = false
+flags = ["valve_colour"]
+
+[[case]]
+id = "invoice-correction"
+text = "Na fakturze do zamówienia 18350 jest błędny NIP, proszę o korektę: 000-000-00-01."
+category = ["invoice"]
+draft = false
+
+[[case]]
+id = "order-notification-english-paid"
+text = """New order no. 18360
+Order number: 18360
+1 x Cirrus radiator 1140x500, chrome, bottom SX
+Payment method: Paid online
+Total: 799.99 PLN"""
+category = ["order"]
+draft = true
+commands = ["paid", "2-4 days"]

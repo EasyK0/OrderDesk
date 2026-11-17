@@ -23,7 +23,7 @@ CONNECTION_NAMES = {
 
 INTENTS = {
     "stock": r"od rek\w*|na stan\w*|dostepn\w*|in stock|available|czas\w* oczekiwania|lead time"
-    r"|czekac|how long|kiedy|spiesz\w*",
+    r"|czekac|how long|kiedy|spiesz\w*|w kolorze|available in|do you have|czy (?:jest|sa|macie|maja)",
     "valves": r"zawor\w*|valves?",
     "electric": r"elektry\w*|electric\w*|grzalk\w*|heating element|heater",
     "connection": r"podlaczen\w*|zasilan\w*|connection|rozstaw\w*",
