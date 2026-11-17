@@ -16,7 +16,7 @@ link = "#1155cc"
 [rules]
 budget_limit = 1000
 phone_digits = 9      # Polish numbers; a different count is flagged
-unpaid_days = 7
+unpaid_hours = 24      # no payment 24 hours after the order: ask "have you paid, or should we cancel?"
 unusual_qty = 10       # this many of one product is checked with the customer
 postcode = "\\d{2}-\\d{3}"   # Polish postcodes; a malformed one is flagged
 unpaid_payments = ["przelew"]

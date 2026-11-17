@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict, dataclass, field
-from datetime import date
+from datetime import datetime
 from pathlib import Path
 
 from .answers import facts
@@ -167,13 +167,13 @@ class Desk:
                 )
                 result.blocked.append("The tax number (NIP) is not valid.")
 
-    def reminders(self, today: date | None = None) -> list[dict]:
+    def reminders(self, now: datetime | None = None) -> list[dict]:
         """Unpaid transfer orders past the shop's limit, each with a reminder draft ("pay or cancel?")."""
         rules = self.shop.settings.get("rules", {})
         command = rules.get("unpaid_reminder")
         if not self.book or not command or command not in self.shop.snippets:
             return []
-        rows = self.book.unpaid(rules.get("unpaid_payments", []), int(rules.get("unpaid_days", 7)), today)
+        rows = self.book.unpaid(rules.get("unpaid_payments", []), int(rules.get("unpaid_hours", 24)), now)
         template = self.shop.settings.get("texts", {}).get(
             "order_ref", "Order number: {order_no}, amount: {total} PLN."
         )
