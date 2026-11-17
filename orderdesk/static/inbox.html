@@ -77,6 +77,7 @@ async function load() {
   rows = (await res.json()).messages;
   const ready = rows.filter((r) => r.ready).length;
   $("count").textContent = `${rows.length} messages · ${ready} with a draft`;
+  $("regen").hidden = !rows.some((r) => r.source === "generated");
   $("messages").innerHTML = rows.map((r, i) =>
     `<div class="msg" data-i="${i}">${tag(r)}<b>${esc(r.label)}</b><small>${esc(r.preview)}</small></div>`
   ).join("");

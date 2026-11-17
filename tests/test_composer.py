@@ -227,3 +227,10 @@ def test_random_input_never_crashes(shop):
         email = compose(line, shop, custom=rng.choice(["", "note", "**x** [[y]]"]))
         to_html(email, shop.settings["style"])
         to_text(email)
+
+
+def test_closing_goes_before_the_footer(shop):
+    from orderdesk.render import to_text
+
+    text = to_text(compose("transfer 2-4 days", shop, closing="Please also let us know the colour."))
+    assert text.index("Lead time") < text.index("Please also let us know") < text.index("For questions about")

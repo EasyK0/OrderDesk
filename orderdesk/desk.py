@@ -110,7 +110,7 @@ class Desk:
             fittings = self.reader.catalog.get("questions", {}).get("fittings")
             result.card.ask = [a for a in result.card.ask if a != fittings]
             result.ask = result.card.ask_sentence
-        email = compose(" ".join(commands), self.shop, custom=result.ask)
+        email = compose(" ".join(commands), self.shop, closing=result.ask)
         result.commands = commands
         result.draft_html = to_html(email, self.shop.settings["style"])
         result.draft_text = to_text(email)
