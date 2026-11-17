@@ -81,6 +81,7 @@ phrases = [
 
 [categories.quote]
 label = "Quote request"
+commands = ["quote", "quote-end"]   # used only when every product can be priced from the price list
 action = "Prepare a quote from the price list. No snippet covers this, write the reply."
 phrases = [
   ["quote", 3], ["quotation", 3], ["send an offer", 2], ["price for", 2], ["how much", 2], ["how much would", 1], ["offer for", 2],
@@ -94,7 +95,7 @@ phrases = [
 label = "Product question"
 action = "Answer the question. No snippet covers this, write the reply."
 phrases = [
-  ["jest dostępn*", 2], ["są dostępn*", 2], ["ile trzeba czekać", 3], ["ile się czeka", 3], ["is available", 1], ["which valve", 3], ["which valves", 3], ["fit", 2], ["compatible", 2], ["pasuje", 2], ["is it possible", 1],
+  ["numer konta", 3], ["numeru konta", 3], ["dane do przelewu", 3], ["account number", 3], ["bank details", 3], ["jest dostępn*", 2], ["są dostępn*", 2], ["ile trzeba czekać", 3], ["ile się czeka", 3], ["is available", 1], ["which valve", 3], ["which valves", 3], ["fit", 2], ["compatible", 2], ["pasuje", 2], ["is it possible", 1],
   ["can i", 1], ["do you have", 1], ["what is the lead time", 3], ["how long", 2], ["when will", 2],
   ["is it available", 2], ["do you ship", 3], ["do you deliver", 3], ["what colour", 2], ["what power", 2], ["technical drawing", 2],
   ["jakie zawory", 3], ["od ręki", 2], ["na stanie", 2], ["in stock", 2], ["czy mają państwo", 2],
@@ -158,6 +159,19 @@ phrases = [
   ["discount", 3], ["better price", 3], ["cheaper", 2], ["any reduction", 3], ["coupon", 2],
   ["rabat*", 3], ["zniżk*", 3], ["upust*", 3], ["taniej", 2], ["kod rabatowy", 3], ["promocj*", 1],
   ["zamknął*bym się w cenie", 3], ["zamkn* się w cenie", 3], ["liczyć na", 1],
+]
+
+[categories.bounce]
+label = "Email returned (wrong address)"
+action = "Our email did not reach the customer. Find the order, phone the customer and ask for the right email address."
+no_reply = true
+typos = false
+phrases = [
+  ["delivery status notification", 4], ["mail delivery subsystem", 4], ["mailer-daemon", 4], ["undeliverable", 4],
+  ["address not found", 4], ["wasn't delivered", 3], ["was not delivered", 3], ["delivery has failed", 4],
+  ["returned mail", 3], ["user unknown", 3], ["mailbox unavailable", 3], ["no such user", 3], ["recipient address rejected", 4],
+  ["nie została dostarczona", 4], ["nie może zostać dostarczona", 4], ["nie można dostarczyć", 4], ["adres nie istnieje", 3],
+  ["niedostarczon*", 3], ["zwrot wiadomości", 3], ["skrzynka odbiorcy", 2],
 ]
 
 [categories.spam]

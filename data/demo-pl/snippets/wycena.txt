@@ -1,0 +1,6 @@
+kind: text
+summary: Wycena z cennika (ceny wstawia program)
+---
+Dzień dobry,
+
+dziękuję za zapytanie. Ceny z naszego cennika:

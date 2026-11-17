@@ -19,7 +19,7 @@ id = "bounce"
 text = """Mail Delivery Subsystem
 Delivery to the following recipient failed permanently: anna@mail.example
 Technical details of permanent failure: The email account that you tried to reach does not exist."""
-category = ["unclear", "spam"]
+category = ["bounce", "unclear", "spam"]   # "bounce" added later (2026-11-17); before it, unclear was right
 draft = false
 
 [[case]]

@@ -251,15 +251,19 @@ class Generator:
                 "Prosze o oferte na {qty} grzejniki do salonu 20 m2, kolor {colour_word}, zasilanie 55 stopni.",
                 "Jaka cena za grzejnik {model} {size} w {colour_word} z grzałką? Proszę o wycenę.",
                 "Remontuję łazienkę 6 m2, proszę o ofertę na grzejnik drabinkowy ok. {size}, kolor {colour_word}.",
+                "Proszę o wycenę: {model} {size}, kolor {colour_word}.",
+                "Ile kosztuje {model} {size} w kolorze {colour_word}?",
             ]
             if lang == "pl"
             else [
                 "Could you send me a quote for the {model} {size} in {colour_word} with valves?",
                 "How much would {qty} {model} radiators {size} cost, delivered to {city}?",
                 "Please send an offer for radiators for a 20 m2 living room, {colour_word}.",
+                "What is the price of the {model} {size} in {colour_word}?",
             ]
         ).format(**p, city=self.pick(CITIES))
-        return Mail("quote", self.wrap(body, lang), [], p, lang)
+        # A quote is drafted only when everything can be priced; then it is these two snippets.
+        return Mail("quote", self.wrap(body, lang), ["quote", "quote-end"], p, lang)
 
     def question(self) -> Mail:
         p, lang = self.product(), self.pick(["pl", "en"])

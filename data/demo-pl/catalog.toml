@@ -40,6 +40,7 @@ connection = "podłączenie (strona zasilania; rurki ze ściany czy z podłogi; 
 fittings = "rodzaj rurek do złączek (PEX-AL czy miedź)"
 payment = "sposób płatności"
 phone = "numer telefonu dla kuriera"
+power = "moc grzałki (W)"
 address = "adres dostawy"
 
 # Fictional price list for the simulated sales system: base + per square metre,
@@ -59,6 +60,15 @@ colour_surcharge = 0.15
 "Delta Line" = { base = 300, per_m2 = 800 }
 "Sigma" = { base = 700, per_m2 = 1300 }
 "Fjord" = { base = 500, per_m2 = 1150 }
+
+# Heating elements for radiators that can run on electricity. The radiator's
+# output (W per square metre of its front) decides which power fits: a heater
+# stronger than the radiator can give off, or far weaker, is flagged.
+[heaters]
+words = ["grzałka", "grzałki", "grzałkę", "grzałką", "grzałek", "grzalka", "heating element", "heater"]
+powers = [300, 400, 600, 800, 1000, 1200]
+prices = { "300" = 289, "400" = 299, "600" = 336, "800" = 359, "1000" = 389, "1200" = 419 }
+output_per_m2 = { "Sigma" = 1000, "Fjord" = 900 }
 
 [lead_times]
 in_stock = "2-4 dni"

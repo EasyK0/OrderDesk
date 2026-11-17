@@ -13,7 +13,7 @@ import hashlib
 import os
 import sqlite3
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from .extract import Card
@@ -28,7 +28,8 @@ CREATE TABLE IF NOT EXISTS documents (
     message_hash TEXT UNIQUE NOT NULL,
     payment TEXT,
     total REAL NOT NULL,
-    email_total REAL
+    email_total REAL,
+    paid_on TEXT
 );
 CREATE TABLE IF NOT EXISTS lines (
     document_id INTEGER NOT NULL REFERENCES documents(id),
@@ -122,6 +123,12 @@ def price_lines(card: Card, shop: Shop, catalog: dict) -> tuple[list[Line], list
             price = radiator_price(spec, item.size, item.colour, standard, surcharge)
             desc = f"{item.name} {item.size} {item.colour or ''} {item.connection or ''}".split()
             lines.append(Line(" ".join(desc), item.qty, round(price, 2)))
+        elif item.kind == "heater":
+            price = catalog.get("heaters", {}).get("prices", {}).get(str(item.power))
+            if price is None:
+                warnings.append(f"No price for a {item.power} W heater.")
+                continue
+            lines.append(Line(f"Heater {item.power} W", item.qty, float(price)))
         else:
             snippet = next(
                 (s for s in shop.snippets.values() if s.meta.get("name", "").startswith(item.name)), None
@@ -148,6 +155,9 @@ class SalesBook:
             path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(str(path), check_same_thread=False)
         self.db.executescript(SCHEMA)
+        columns = {row[1] for row in self.db.execute("PRAGMA table_info(documents)")}
+        if "paid_on" not in columns:  # a book made before payments were tracked
+            self.db.execute("ALTER TABLE documents ADD COLUMN paid_on TEXT")
 
     def _find(self, order_no: str | None, digest: str) -> Document | None:
         row = self.db.execute(
@@ -217,3 +227,33 @@ class SalesBook:
         )
         keys = ("number", "created", "order_no", "payment", "total", "email_total")
         return [dict(zip(keys, row, strict=True)) for row in rows]
+
+    def by_order(self, order_no: str) -> Document | None:
+        return self._find(order_no, "")
+
+    def mark_paid(self, order_no: str, today: date | None = None) -> str | None:
+        """Book a payment for an order. Returns the document number, or None if there is none."""
+        row = self.db.execute("SELECT number FROM documents WHERE order_no = ?", (order_no,)).fetchone()
+        if not row:
+            return None
+        with self.db:
+            self.db.execute(
+                "UPDATE documents SET paid_on = COALESCE(paid_on, ?) WHERE order_no = ?",
+                ((today or date.today()).isoformat(), order_no),
+            )
+        return row[0]
+
+    def unpaid(self, payments: list[str], days: int, today: date | None = None) -> list[dict]:
+        """Orders with one of these payment methods, no payment booked and older than `days` days."""
+        cutoff = ((today or date.today()) - timedelta(days=days)).isoformat()
+        marks = ", ".join("?" * len(payments)) or "''"
+        rows = self.db.execute(
+            "SELECT number, created, order_no, payment, total FROM documents "
+            f"WHERE paid_on IS NULL AND payment IN ({marks}) AND created <= ? ORDER BY created, id",
+            (*payments, cutoff),
+        )
+        keys = ("number", "created", "order_no", "payment", "total")
+        out = [dict(zip(keys, row, strict=True)) for row in rows]
+        for row in out:
+            row["days"] = ((today or date.today()) - date.fromisoformat(row["created"])).days
+        return out

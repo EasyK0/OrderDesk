@@ -39,7 +39,7 @@ li.bad{background:var(--bad-bg);color:var(--bad)}
 li.miss{background:var(--warn-bg);color:var(--warn)}
 li.note{color:var(--ok);padding:2px 0}
 li.fact{border:1px solid var(--line)}
-#mail{background:#fff;color:#000;border:1px solid var(--line);border-radius:6px;padding:18px;overflow-wrap:anywhere}
+#mail,.mailbox{background:#fff;color:#000;border:1px solid var(--line);border-radius:6px;padding:18px;overflow-wrap:anywhere}
 .empty{color:var(--muted);font-size:13px}
 .kv{font-size:13px;color:var(--muted)}
 .kv b{color:var(--fg);font-weight:600}
@@ -56,6 +56,7 @@ li.fact{border:1px solid var(--line)}
   <section class="card list">
     <div class="tools">
       <button type="button" id="regen" class="ghost">New batch of fictional mail</button>
+      <button type="button" id="unpaid" class="ghost">Unpaid orders</button>
       <span id="count"></span>
     </div>
     <div id="messages"></div>
@@ -69,7 +70,7 @@ let seed = 1, rows = [];
 
 function tag(row) {
   if (row.ready) return '<span class="tag t-ready">draft ready</span>';
-  if (["spam", "unclear", "waiting"].includes(row.category)) return '<span class="tag t-skip">no reply</span>';
+  if (["spam", "unclear", "waiting", "bounce"].includes(row.category)) return '<span class="tag t-skip">no reply</span>';
   return '<span class="tag t-check">needs you</span>';
 }
 
@@ -104,7 +105,7 @@ async function open(i) {
     html += "<h2>Order card</h2>";
     if (c.items.length) {
       html += "<table><tr><th>Item</th><th>Size</th><th>Colour</th><th>Connection</th><th>Qty</th></tr>" +
-        c.items.map((it) => `<tr><td>${esc(it.name)}${it.kind === "valves" ? " (valves)" : ""}</td><td>${esc(it.size || "-")}</td><td>${esc(it.colour || "-")}</td><td>${esc(it.connection || "-")}</td><td>${esc(it.qty)}</td></tr>`).join("") +
+        c.items.map((it) => `<tr><td>${esc(it.name)}${it.kind === "valves" ? " (valves)" : ""}</td><td>${esc(it.size || (it.power ? it.power + " W" : "-"))}</td><td>${esc(it.colour || "-")}</td><td>${esc(it.connection || "-")}</td><td>${esc(it.qty)}</td></tr>`).join("") +
         "</table>";
     }
     html += `<p class="kv">Payment <b>${esc(c.payment || "-")}</b> · order no. <b>${esc(c.order_no || "-")}</b> · total <b>${c.total != null ? esc(c.total.toFixed(2)) + " PLN" : "-"}</b> · phone ${c.has_phone ? "yes" : "no"} · address ${c.has_address ? "yes" : "no"}</p>`;
@@ -127,7 +128,7 @@ async function open(i) {
     html += `<h2>Draft reply <span class="kv">(commands: ${esc(d.commands.join(" "))})</span></h2>
       <div id="mail">${d.draft_html}</div>
       <p><a href="/?line=${encodeURIComponent(d.commands.join(" "))}">Edit in the composer</a></p>`;
-  } else if (!["spam", "unclear", "waiting"].includes(t.category)) {
+  } else if (!["spam", "unclear", "waiting", "bounce"].includes(t.category)) {
     html += `<h2>Draft reply</h2><p class="empty">No draft: this one needs a person${c && (c.issues.length || c.missing.length) ? " (see the checks above)" : ""}.</p>`;
   }
   if (c && d.draft_html) {
@@ -152,6 +153,26 @@ async function enterOrder(text) {
   $("enter").disabled = true;
 }
 
+async function showUnpaid(day) {
+  document.querySelectorAll(".msg").forEach((el) => el.classList.remove("sel"));
+  const q = day ? `?today=${encodeURIComponent(day)}` : "";
+  const d = await (await fetch(`/api/reminders${q}`)).json();
+  if (!day) {
+    // Default: look a week ahead, so orders entered today show what the reminder will be.
+    const t = new Date(); t.setDate(t.getDate() + d.days);
+    return showUnpaid(t.toISOString().slice(0, 10));
+  }
+  let html = `<div class="kv"><b>Unpaid orders</b> · bank transfer, no payment after ${esc(d.days)} days</div>
+    <p class="kv">As of <input type="date" id="asof" value="${esc(day)}"> (simulated date). A payment email that names the order number books the payment.</p>`;
+  if (!d.orders.length) html += '<p class="empty">Nothing to remind. Enter a transfer order in the sales system first.</p>';
+  d.orders.forEach((o) => {
+    html += `<h2>${esc(o.number)} · order ${esc(o.order_no || "-")} · ${esc(o.days)} days · ${Number(o.total).toFixed(2)} PLN</h2><div class="mailbox">${o.draft_html}</div>`;
+  });
+  $("detail").innerHTML = html;
+  $("asof").addEventListener("change", (e) => showUnpaid(e.target.value));
+}
+
+$("unpaid").addEventListener("click", () => showUnpaid());
 $("regen").addEventListener("click", () => { seed += 1; load(); });
 load();
 </script>

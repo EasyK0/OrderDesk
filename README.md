@@ -14,12 +14,18 @@ Everything in this repository is fictional: the shops ("Northwind Radiators" and
 
 For each message in the inbox:
 
-1. **Sort it** (`triage`): new order, order by email, order details, confirmation, proof of payment, quote request, product question, change or cancellation, complaint, invoice request, reminder, discount request, customer will get back, spam or unclear. Rules are weighted phrases in `triage.toml`; quoted replies are ignored, Polish letters and word endings do not matter, single typos in long words are tolerated.
+1. **Sort it** (`triage`): new order, order by email, order details, confirmation, proof of payment, quote request, product question, change or cancellation, complaint, invoice request, reminder, discount request, customer will get back, returned email (wrong address), spam or unclear. Rules are weighted phrases in `triage.toml`; quoted replies are ignored, Polish letters and word endings do not matter, single typos in long words are tolerated.
 2. **Read the order** (`extract`): model, size (`1800x600`, `180x60 cm`, `wysokość 1800, szerokość 600`), colour (with Polish endings and RAL codes), connection, quantity, valve sets, payment, order number and total, in any layout: shop notification, customer's own email, list, running text, HTML.
-3. **Check it** against the catalogue: a connection the model is not made with, a valve set that does not fit the connection, a valve colour that is not made or differs from the radiator, valves with an electric radiator, a budget valve set on a large order, missing size, colour, connection or payment.
+3. **Check it** against the catalogue: a connection the model is not made with, a valve set that does not fit the connection, a valve colour that is not made or differs from the radiator, valves with an electric radiator, a budget valve set on a large order, a heater on a radiator that cannot take one or with the wrong power for its size, missing size, colour, connection or payment.
+   It also catches the customer's own mistakes: a phone number with the wrong number of digits, a mistyped e-mail provider ("gmial.com"), a malformed postcode, two colours for one radiator, two payment methods, an unusual quantity.
 4. **Help with the reply**: when nothing needs a person, a draft built from snippets; otherwise the problems in plain sentences, an "ask the customer" line with only what is missing, the valve sets that fit (when the order has none), catalogue facts for product questions, and a summary of what a change request asks for.
 
 5. **Enter it in the sales system** (simulated, SQLite): a clean order card becomes a sales document with catalogue prices, so nothing is retyped by hand. The same order is never entered twice, and a total in the email that differs from the price list is flagged.
+6. **Chase what is owed**: a bank-transfer order with no payment after 7 days gets a "have you paid, or should we cancel?" draft. A proof of payment naming the order books it; a wrong amount or an unknown order goes to a person.
+
+Other everyday cases: a quote request is priced from the price list (drafted only when model, size and colour are all known), a returned email shows the failed address with a likely fix, and an invoice request has its tax number (NIP) check digit verified.
+
+![Unpaid orders: the reminder draft after 7 days](docs/inbox-unpaid.png)
 
 Customers rarely name their connection. "Rurki są 5 cm od siebie" or "pipes on both sides" is read as a connection, with a note saying so.
 
@@ -36,6 +42,8 @@ All covered by tests:
 - A message that matches nothing well goes to "unclear" for a person instead of a wrong guess.
 - Unknown input (binary, emoji, 200,000 characters, a repeated word) never crashes and never gets a draft.
 - A typo is only corrected in words of five letters or more and is always shown as a note ("nowa" is not read as the model "Nova").
+- A mistyped colour finish ("white mtat") is asked for, never read as the shorter colour.
+- A payment is booked only when the order number and the amount both match.
 
 ## Measured results
 
@@ -45,12 +53,13 @@ The generator in `orderdesk/mailgen.py` writes fictional messages with their rig
 $ python -m orderdesk simulate --seed 1 -n 1000
 Messages:            1000
 Sorted right:        996 (99.6%)
-Draft ready:         271 (27.1%)
-Needs a person:      599
+Draft ready:         265 (26.5%)
+Needs a person:      605
 No reply (spam etc): 130
 Planted order mistakes caught: 94/94
 Wrong drafts:        0
-Entered in sales:    136 (customers resent 25, duplicates stopped 26)
+Entered in sales:    135 (customers resent 25, duplicates stopped 26)
+Payments booked:     44 (wrong amounts stopped 6/6)
 ```
 
 Over five simulated days of 1,000 messages: 99.4-99.9% sorted right, 495/495 planted mistakes caught, no wrong draft, and every resent order stopped before a second order email. The simulation also found a real bug (a typo in the word "total" let a budget set through), which is now fixed and tested.
@@ -126,7 +135,7 @@ In a snippet body `**bold**` is bold and `!!text!!` is red bold.
 ruff check . && ruff format --check . && pytest -q
 ```
 
-About 380 tests run in about 20 seconds; CI runs them on Python 3.11 and 3.13.
+About 480 tests run in about 20 seconds; CI runs them on Python 3.11 and 3.13.
 
 ## License
 

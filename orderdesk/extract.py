@@ -19,7 +19,8 @@ from .triage import _one_typo, fold, strip_quoted
 
 SIZE_RE = re.compile(r"(?<!\d)(\d{3,4})\s*[x×*/]\s*(\d{2,4})(?!\d)")
 QTY_RE = re.compile(
-    r"(?:(\d{1,2})\s*(?:x|szt\.?|pcs?|pc|sztuk[ia]?)\b|\bx\s*(\d{1,2})\b|^\s*(\d{1,2})\s*x\b)", re.M
+    r"(?:(?<![\d.,])(\d{1,2})\s*(?:x|szt\.?|pcs?|pc|sztuk[ia]?)\b|\bx\s*(\d{1,2})\b|^\s*(\d{1,2})\s*x\b)",
+    re.M,
 )
 ORDER_NO_RE = re.compile(
     r"(?:order|zamówieni[ae]|zamowieni[ae])\s*(?:no\.?|nr\.?|number|numer|#)?\s*:?\s*#?(\d{4,6})", re.I
@@ -44,7 +45,32 @@ HW_RE = re.compile(
     r"(?:szeroko\w*|width|szer\.?)\s*:?\s*(\d{3,4})"
 )
 CM_RE = re.compile(r"(?<!\d)(\d{2,3})\s*[x×*]\s*(\d{2,3})\s*cm\b")
-PHONE_RE = re.compile(r"(?:tel\.?|telefon|phone)\s*:?\s*\+?[\d ]{9,}", re.I)
+PHONE_RE = re.compile(
+    r"(?:tel\.?|telefon\w*|phone|mobile|komórk\w*|kom\.)\s*(?:nr\.?|number|kontaktowy)?\s*:?\s*"
+    r"(\+?\d[\d \-()]{5,}\d)",
+    re.I,
+)
+EMAIL_RE = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)*)", re.I)
+# Mail providers whose names customers mistype ("gmial.com", "wp.p"): a near miss
+# means our order email will bounce, so it is flagged before anything is sent.
+MAIL_DOMAINS = [
+    "gmail.com",
+    "wp.pl",
+    "o2.pl",
+    "onet.pl",
+    "interia.pl",
+    "op.pl",
+    "poczta.fm",
+    "yahoo.com",
+    "outlook.com",
+    "hotmail.com",
+    "icloud.com",
+    "gazeta.pl",
+    "tlen.pl",
+    "vp.pl",
+    "onet.eu",
+    "live.com",
+]
 ADDRESS_RE = re.compile(r"(?:adres dostawy|shipping address|address|adres)\s*:", re.I)
 
 
@@ -56,6 +82,7 @@ class Item:
     colour: str | None = None
     connection: str | None = None
     qty: int = 1
+    power: int | None = None  # heaters, in watts
 
 
 @dataclass
@@ -69,6 +96,11 @@ class Card:
     mentions_valves: bool = False
     fittings_stated: bool = False
     customer_note: str = ""
+    phone: str = ""
+    postcode_problem: str = ""
+    payments: list[str] = field(default_factory=list)
+    colour_conflicts: list[str] = field(default_factory=list)
+    emails: list[str] = field(default_factory=list)
     ask: list[str] = field(default_factory=list)
     offer: list[str] = field(default_factory=list)
     ask_words: tuple[str, str] = ("Please also let us know", "and")
@@ -99,6 +131,10 @@ class Card:
     @property
     def valves(self) -> list[Item]:
         return [i for i in self.items if i.kind == "valves"]
+
+    @property
+    def heaters(self) -> list[Item]:
+        return [i for i in self.items if i.kind == "heater"]
 
 
 def load_catalog(path: Path | None = None) -> dict:
@@ -135,9 +171,19 @@ class Reader:
         for colour, words in catalog.get("colour_words", {}).items():
             colours.setdefault(colour, [colour]).extend(words)
         self.colour_re = {c: _inflected_re(w) for c, w in colours.items()}
+        # Words that make a longer colour from a shorter one: "mat", "matt", "gloss", "matowy"...
+        self.finish_words = {
+            word
+            for c, ws in colours.items()
+            for alias in [c, *ws]
+            for word in fold(alias).split()[1:]
+            if word.isalpha()
+        }
         self.conn_re = {c: _word_re(w) for c, w in catalog.get("connections", {}).items()}
         self.model_re = {m: _word_re([m]) for m in catalog.get("radiators", {})}
         self.valve_re = {v: _word_re([v]) for v in catalog.get("valves", {})}
+        heater_words = catalog.get("heaters", {}).get("words", [])
+        self.heater_re = _inflected_re(heater_words) if heater_words else None
         names = [*catalog.get("radiators", {}), *catalog.get("valves", {})]
         # Name words long enough to correct a typo in ("Poalr" -> polar). Short
         # ones are left out: "nova" is one letter away from the Polish "nowa".
@@ -156,15 +202,61 @@ class Reader:
         }
 
     # -- reading --------------------------------------------------------------
+    def _colours(self, text: str) -> list[str]:
+        """Every colour named in a piece, longest match first ("biały mat" is one colour, not two)."""
+        found = sorted(
+            (
+                (m.start(), -len(m.group()), c, m.end())
+                for c, rx in self.colour_re.items()
+                for m in rx.finditer(text)
+            ),
+        )
+        out, end = [], -1
+        for start, _neg, colour, stop in found:
+            if start >= end:
+                if colour not in out:
+                    out.append(colour)
+                end = stop
+        return out
+
     def _colour(self, text: str) -> str | None:
         found = [
-            (m.start(), -len(m.group()), c) for c, rx in self.colour_re.items() for m in rx.finditer(text)
+            (m.start(), -len(m.group()), c, m.end())
+            for c, rx in self.colour_re.items()
+            for m in rx.finditer(text)
         ]
-        return min(found)[2] if found else None
+        if not found:
+            return None
+        _start, _len, colour, end = min(found)
+        # "white mtat": a mistyped finish after the colour must not be dropped,
+        # or White would be priced instead of White Matt. Then the colour is asked for.
+        after = re.match(r"\s+([a-z]{3,6})(?![a-z])", text[end:])
+        if (
+            after
+            and after.group(1) not in self.finish_words
+            and any(_one_typo(after.group(1), w) for w in self.finish_words if len(w) >= 3)
+        ):
+            return None
+        return colour
 
     def _connection(self, text: str) -> str | None:
         found = [(-len(m.group()), m.start(), c) for c, rx in self.conn_re.items() for m in rx.finditer(text)]
         return min(found)[2] if found else None
+
+    def _heater_hits(self, segment: str) -> list[re.Match]:
+        return list(self.heater_re.finditer(segment)) if self.heater_re else []
+
+    @staticmethod
+    def _power(piece: str, before: str) -> int | None:
+        """Heater power: "1200 W", "1,2 kW", or just before the word ("600W grzałka")."""
+        for text in (piece, before[-12:]):
+            match = re.search(r"(?<![\d,.])(\d(?:[.,]\d{1,2})?)\s*kw(?!\w)", text)
+            if match:
+                return round(float(match.group(1).replace(",", ".")) * 1000)
+            match = re.search(r"(?<![\d,.])(\d{3,4})\s*(?:w|wat\w*|watt\w*)(?!\w)", text)
+            if match:
+                return int(match.group(1))
+        return None
 
     @staticmethod
     def _qty(text: str, before: str = "") -> int:
@@ -176,7 +268,7 @@ class Reader:
         if not match:
             return 1
         value = int(next(g for g in match.groups() if g))
-        return value if 0 < value < 100 else 1
+        return value if value < 100 else 1
 
     def _fix_typos(self, text: str, card: Card) -> str:
         def fix(match: re.Match) -> str:
@@ -238,15 +330,26 @@ class Reader:
                 float(m.group(1).replace(" ", "").replace(",", ".")) for m in AMOUNT_RE.finditer(message)
             ]
             card.total = max(amounts) if amounts else None
-        card.has_phone = bool(PHONE_RE.search(message))
+        phone = PHONE_RE.search(message)
+        card.has_phone = bool(phone)
+        card.phone = phone.group(1).strip() if phone else ""
+        card.emails = [m.group(0).rstrip(".") for m in EMAIL_RE.finditer(message)]
         card.has_address = bool(ADDRESS_RE.search(message))
         note = NOTE_RE.search(message)
         if note and note.group(1).strip(" .").lower() not in EMPTY_NOTES:
             card.customer_note = note.group(1).strip()
-        for command, rx in self.payment_re.items():
-            if rx.search(text):
-                card.payment = command
-                break
+        found = sorted((m.start(), c) for c, rx in self.payment_re.items() for m in [rx.search(text)] if m)
+        card.payments = [c for _, c in found]
+        if found:  # the shop's own "Payment method:" line names it first
+            card.payment = next(c for c, rx in self.payment_re.items() if rx.search(text))
+        address = ADDRESS_RE.search(message)
+        rule = self.shop.settings.get("rules", {}).get("postcode")
+        if address and rule:
+            window = message[address.end() : address.end() + 160]
+            if not re.search(rf"(?<![\d-]){rule}(?![\d-])", window):
+                near = re.search(r"(?<![\d-])(\d{2}\s?-\s?\d{1,4}|\d{5})(?![\d-])", window)
+                if near:
+                    card.postcode_problem = near.group(1)
 
         for segment in self._segments(text):
             hits = sorted(
@@ -260,6 +363,7 @@ class Reader:
                     for name, rx in self.valve_re.items()
                     for m in rx.finditer(segment)
                 ]
+                + [(m.start(), m.end(), "heater", "Heater") for m in self._heater_hits(segment)]
             )
             lead = segment[: hits[0][0]] if hits else ""
             for i, (begin, _end, kind, name) in enumerate(hits):
@@ -271,6 +375,9 @@ class Reader:
                 qty = self._qty(piece, lead)
                 lead = tail.group() if tail else ""
                 if kind == "radiator":
+                    colours = self._colours(piece)
+                    if len(colours) > 1:
+                        card.colour_conflicts.append(f"{name}: {', '.join(colours)}")
                     item = Item(
                         "radiator",
                         name,
@@ -279,6 +386,8 @@ class Reader:
                         connection=self._connection(piece),
                         qty=qty,
                     )
+                elif kind == "heater":
+                    item = Item("heater", name, qty=qty, power=self._power(piece, segment[:begin]))
                 else:
                     item = Item("valves", name, colour=self._colour(piece), qty=qty)
                 card.items.append(item)
@@ -299,7 +408,7 @@ class Reader:
         cat_valves = self.catalog.get("valves", {})
         limit = self.shop.settings.get("rules", {}).get("budget_limit")
 
-        if not radiators and not valves:
+        if not card.items:
             card.missing.append("product")
         for rad in radiators:
             spec = cat_rads.get(rad.name, {})
@@ -349,6 +458,27 @@ class Reader:
             if spec.get("budget") and limit and card.total and card.total > limit:
                 card.flag("budget", f"{valve.name} is a budget set, but the order is {card.total:.2f} PLN.")
 
+        self._check_heaters(card)
+        limit_qty = self.shop.settings.get("rules", {}).get("unusual_qty", 10)
+        for item in card.items:
+            if item.qty == 0 or item.qty >= limit_qty:
+                card.flag(
+                    "quantity",
+                    f"{item.name}: quantity {item.qty} is unusual. Check it with the customer.",
+                )
+        for conflict in card.colour_conflicts:
+            card.flag("colour_conflict", f"Two colours for one product ({conflict}). Ask which one is meant.")
+        if len(set(card.payments)) > 1:
+            card.flag(
+                "payment_conflict",
+                f"More than one payment method in the message ({', '.join(dict.fromkeys(card.payments))}).",
+            )
+        if card.postcode_problem:
+            card.flag(
+                "postcode",
+                f"Postcode {card.postcode_problem} is not in the right format. Check the delivery address.",
+            )
+        self._check_contact(card)
         if card.customer_note:
             card.flag(
                 "customer_note", f'Customer note: "{card.customer_note}". Read it before the order email.'
@@ -375,6 +505,65 @@ class Reader:
             card.commands = commands
         self._ask_and_offer(card)
         return card
+
+    def _check_heaters(self, card: Card) -> None:
+        """A heater needs a radiator that can run on electricity, and a power that suits its size."""
+        spec = self.catalog.get("heaters", {})
+        powers = sorted(spec.get("powers", []))
+        output = spec.get("output_per_m2", {})
+        cat_rads = self.catalog.get("radiators", {})
+        for heater in card.heaters:
+            if heater.power is None:
+                card.missing.append("heater: power")
+            elif powers and heater.power not in powers:
+                card.flag(
+                    "heater_power",
+                    f"A {heater.power} W heater is not made (powers: {', '.join(map(str, powers))} W).",
+                )
+            for rad in card.radiators:
+                if "electric" not in cat_rads.get(rad.name, {}).get("connections", []):
+                    card.flag(
+                        "heater_radiator", f"{rad.name} cannot take a heater (it is not made as electric)."
+                    )
+                    continue
+                if heater.power is None or not rad.size or rad.name not in output:
+                    continue
+                height, width = (int(x) for x in rad.size.split("x"))
+                watts = output[rad.name] * height * width / 1_000_000
+                fit = max([p for p in powers if p <= watts * 1.1] or powers[:1])
+                if heater.power > watts * 1.1 or heater.power < watts * 0.6:
+                    strength = "too strong" if heater.power > watts else "too weak"
+                    card.flag(
+                        "heater_power",
+                        f"A {heater.power} W heater is {strength} for {rad.name} {rad.size} "
+                        f"(about {watts:.0f} W of output). Suggest {fit} W.",
+                    )
+
+    def _check_contact(self, card: Card) -> None:
+        """A phone number with the wrong number of digits or a mistyped mail provider."""
+        digits = self.shop.settings.get("rules", {}).get("phone_digits")
+        if card.phone and digits:
+            number = re.sub(r"\D", "", card.phone)
+            for prefix in ("0048", "48"):
+                if len(number) == digits + len(prefix) and number.startswith(prefix):
+                    number = number[len(prefix) :]
+            if len(number) != digits:
+                card.flag(
+                    "phone",
+                    f"Phone number {card.phone} has {len(number)} digits, not {digits}. "
+                    "Ask the customer for the right number (the courier needs it).",
+                )
+        for email in card.emails:
+            domain = email.rsplit("@", 1)[1].lower()
+            if domain in MAIL_DOMAINS:
+                continue
+            near = [d for d in MAIL_DOMAINS if _one_typo(domain, d)]
+            if near:
+                card.flag(
+                    "email",
+                    f"E-mail {email} looks mistyped ({near[0]}?). An email to it would come back; "
+                    "check the address with the customer by phone.",
+                )
 
     def _ask_and_offer(self, card: Card) -> None:
         questions = self.catalog.get("questions", {})

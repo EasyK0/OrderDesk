@@ -1,0 +1,7 @@
+kind: text
+summary: Przypomnienie o płatności: opłaci czy anulować
+standalone: true
+---
+Dzień dobry,
+
+nie widzimy jeszcze wpłaty za Państwa zamówienie. Czy przelew został już wykonany? Jeśli zamówienie jest nadal aktualne, prosimy o wpłatę lub przesłanie potwierdzenia przelewu. Jeśli nie, prosimy o informację, a anulujemy zamówienie.
