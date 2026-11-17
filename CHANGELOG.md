@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- A typo in the total ("Rzaem wychodzi 3044 zł") let a budget valve set through on a large order. The largest amount with a currency is now used when no total word is found, and a budget set with no total at all is flagged as missing information. Found by the day simulation.
+
 ### Changed
 - The mail generator's typos only swap letters; order numbers and sizes are copied by customers, not typed.
 
@@ -26,6 +29,7 @@
 - Change reader (`orderdesk.changes`): order number and what the customer wants changed (cancel, refund, colour, size, connection, quantity, address, add or remove an item) with the new value when stated. 12 held-out change messages: 11/12 before tuning, 12/12 after. Shown in the inbox as "Customer wants changed".
 - Pasted HTML emails are turned into text (entities, `<br>`, `<blockquote>` kept as a quote so it is ignored); zero-width and direction marks, non-breaking spaces and decomposed Polish letters are cleaned; input is cut at 50,000 characters.
 - Stress tests: empty, binary, emoji, 200,000-character and repeated-word messages never crash and never get a draft. 1,000 generated messages are processed in about 4 seconds.
+- `orderdesk simulate [--seed N] [-n 200]`: a fictional working day, scored against the generator's right answers (sorted right, drafts ready, planted mistakes caught, wrong drafts). Five days of 1,000 messages: 99.4-99.9% sorted right, 26-30% get a draft, 506/506 planted mistakes caught, 0 wrong drafts.
 - 20 hand-written held-out orders (`tests/data/realistic_orders.toml`): 14/20 read right before tuning, 20/20 after, no wrong suggestion at any point.
 
 
