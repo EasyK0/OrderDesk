@@ -126,7 +126,26 @@ async function open(i) {
   } else if (!["spam", "unclear", "waiting"].includes(t.category)) {
     html += `<h2>Draft reply</h2><p class="empty">No draft: this one needs a person${c && (c.issues.length || c.missing.length) ? " (see the checks above)" : ""}.</p>`;
   }
+  if (c && d.draft_html) {
+    html += `<h2>Sales system (simulated)</h2><p><button type="button" id="enter" class="ghost">Enter the order</button></p><div id="doc"></div>`;
+  }
   $("detail").innerHTML = html;
+  if ($("enter")) $("enter").addEventListener("click", () => enterOrder(row.text));
+}
+
+async function enterOrder(text) {
+  const res = await fetch("/api/sales", {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({message: text}),
+  });
+  const doc = await res.json();
+  if (!res.ok) { $("doc").innerHTML = `<ul class="flags"><li class="miss">${esc(doc.error)}</li></ul>`; return; }
+  const money = (v) => Number(v).toFixed(2);
+  $("doc").innerHTML = `<p class="kv"><b>${esc(doc.number)}</b> · ${esc(doc.created)} · order no. ${esc(doc.order_no || "-")} · payment ${esc(doc.payment || "-")}</p>
+    <table><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr>` +
+    doc.lines.map((l) => `<tr><td>${esc(l.description)}</td><td>${esc(l.qty)}</td><td>${money(l.unit_price)}</td><td>${money(l.amount)}</td></tr>`).join("") +
+    `<tr><th colspan="3">Total</th><th>${money(doc.total)}</th></tr></table>` +
+    (doc.warnings.length ? `<ul class="flags" style="margin-top:8px">${doc.warnings.map((w) => `<li class="miss">${esc(w)}</li>`).join("")}</ul>` : "");
+  $("enter").disabled = true;
 }
 
 $("regen").addEventListener("click", () => { seed += 1; load(); });

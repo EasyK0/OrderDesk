@@ -439,6 +439,31 @@ COLOUR_WORDS = {
 }
 IN_STOCK = {"Vega": ["White", "White Matt"], "Orion": ["White"], "Nova": ["White"], "Cirrus": ["Chrome"],
             "Delta Line": ["White"], "Sigma": ["White"]}  # fmt: skip
+# Copy of the demo price list ([pricing] in catalog.toml), so order totals add up.
+PRICING = {"Vega": (350, 900), "Orion": (300, 850), "Lyra": (420, 1100), "Nova": (250, 700), "Atlas": (380, 950),
+           "Cirrus": (450, 1200), "Polar": (400, 1000), "Delta Line": (300, 800), "Sigma": (700, 1300),
+           "Fjord": (500, 1150)}  # fmt: skip
+VALVE_PRICES = {"Aqua Trio": {"White": 370, "Chrome": 370, "White Matt": 390, "Black Matt": 390},
+                "Aqua Duo": {"White": 470, "Chrome": 470, "Black Matt": 499, "Black Gloss": 499},
+                "Lumo Axial": {"White": 199, "Black Matt": 199, "Chrome": 199},
+                "Lumo Angle": {"White": 229, "Black Matt": 229, "Chrome": 229}}  # fmt: skip
+
+
+def order_total(items: list[dict]) -> float:
+    """What the demo price list says the order costs (valves in a colour that is not made cost 0)."""
+    from .sales import radiator_price
+
+    total = 0.0
+    for item in items:
+        if item["kind"] == "radiator":
+            base, per_m2 = PRICING[item["name"]]
+            spec = {"base": base, "per_m2": per_m2}
+            total += item["qty"] * radiator_price(spec, item["size"], item["colour"], {"White"}, 0.15)
+        else:
+            total += item["qty"] * VALVE_PRICES[item["name"]].get(item["colour"], 0)
+    return round(total, 2)
+
+
 CASES = ["ok", "ok", "ok", "ok", "connection", "valve_fit", "valve_colour", "colour_mismatch",
          "electric_valves", "budget", "no_colour", "no_payment"]  # fmt: skip
 
@@ -528,10 +553,20 @@ class OrderCases:
         if case == "colour_mismatch" and valve and valve["colour"] == rad["colour"]:
             rad["colour"] = next(c for c in COLOUR_WORDS if c != valve["colour"])
         payment = None if case == "no_payment" else self.r.choice(list(PAYMENTS))
-        total = float(self.r.randint(1200, 6000) if case == "budget" else self.r.randint(300, 950))
         if case == "no_colour":
             rad["colour"] = None
         items = [rad] + ([valve] if valve else [])
+        if case == "budget":
+            while order_total(items) <= 1000:
+                rad["qty"] += 1
+        elif case == "ok" and valve and valve["name"].startswith("Lumo") and order_total(items) > 1000:
+            # A budget set on a large order is its own planted mistake; elsewhere use the full set.
+            valve["name"] = "Aqua Trio" if rad["connection"] == "sx" else "Aqua Duo"
+            if valve["colour"] not in CAT_VALVES[valve["name"]][1]:
+                valve["colour"] = "White"
+                if case != "colour_mismatch":
+                    rad["colour"] = "White"
+        total = order_total(items)
 
         codes = {
             "connection": {"connection"},
@@ -543,6 +578,8 @@ class OrderCases:
         }.get(case, set())
         if case == "valve_colour" and valve and rad["colour"] == valve["colour"]:
             pass  # same colour on both: only the valve colour problem
+        if valve and valve["name"].startswith("Lumo") and total > 1000:
+            codes = codes | {"budget"}  # the order grew past the budget limit on its own
         commands: list[str] = []
         if case == "ok":
             commands = [payment]

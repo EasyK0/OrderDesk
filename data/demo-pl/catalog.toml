@@ -42,6 +42,24 @@ payment = "sposób płatności"
 phone = "numer telefonu dla kuriera"
 address = "adres dostawy"
 
+# Fictional price list for the simulated sales system: base + per square metre,
+# plus a surcharge for colours other than the standard ones.
+[pricing]
+standard_colours = ["Biały"]
+colour_surcharge = 0.15
+
+[pricing.radiators]
+"Vega" = { base = 350, per_m2 = 900 }
+"Orion" = { base = 300, per_m2 = 850 }
+"Lyra" = { base = 420, per_m2 = 1100 }
+"Nova" = { base = 250, per_m2 = 700 }
+"Atlas" = { base = 380, per_m2 = 950 }
+"Cirrus" = { base = 450, per_m2 = 1200 }
+"Polar" = { base = 400, per_m2 = 1000 }
+"Delta Line" = { base = 300, per_m2 = 800 }
+"Sigma" = { base = 700, per_m2 = 1300 }
+"Fjord" = { base = 500, per_m2 = 1150 }
+
 [lead_times]
 in_stock = "2-4 dni"
 made_to_order = "5-7 tyg."
