@@ -1,0 +1,198 @@
+# Hand-written order emails, written before the order reader was tuned on them.
+# Fictional people and data. Each case says what a careful person would read
+# from it. `commands = []` means the reader must not suggest a reply.
+# `radiators` lists [model, size, colour, connection]; "" means not stated.
+
+[[case]]
+id = "notif-pl-basic"
+text = """Nowe zamówienie nr 14021
+Numer zamówienia: 14021
+1. Grzejnik Vega 1800x600 biały, podłączenie boczne - 1 szt.
+Sposób płatności: przelew tradycyjny
+Adres dostawy: Ewa Testowa, ul. Przykładowa 3, Testowo
+Telefon: 555 120 330
+Suma: 1 489,00 zł"""
+radiators = [["Vega", "1800x600", "White", "side"]]
+payment = "transfer"
+codes = []
+commands = ["transfer", "2-4 days"]
+
+[[case]]
+id = "customer-spaced-size"
+text = """Dzień dobry,
+chciałbym zamówić grzejnik Orion 1200 x 500 w kolorze białym, zasilanie dolne SX.
+Zapłacę za pobraniem.
+Pozdrawiam, Piotr"""
+radiators = [["Orion", "1200x500", "White", "sx"]]
+payment = "cod"
+codes = []
+commands = ["cod", "2-4 days"]
+
+[[case]]
+id = "customer-height-width-words"
+text = """Witam, poproszę grzejnik Lyra, wysokość 1500 mm, szerokość 500 mm, czarny mat, podłączenie dolne środkowe 50 mm. Płatność przelewem bankowym.
+Marta"""
+radiators = [["Lyra", "1500x500", "Black Matt", "bottom50"]]
+payment = "transfer"
+codes = []
+commands = ["transfer", "5-7 weeks"]
+
+[[case]]
+id = "customer-cm"
+text = """Hi, I'd like a Polar 180x60 cm in white, bottom 50 mm connection, with the Aqua Duo valve set in white. Cash on delivery please."""
+radiators = [["Polar", "1800x600", "White", "bottom50"]]
+payment = "cod"
+codes = []
+commands = ["cod", "duo", "white", "5-7 weeks"]
+
+[[case]]
+id = "valve-does-not-fit"
+text = """Dzien dobry, zamawiam Cirrus 1140x500 chrom podlaczenie SX + zawory Aqua Duo chrom. Place przelewy24.
+Jan"""
+radiators = [["Cirrus", "1140x500", "Chrome", "sx"]]
+payment = "paid"
+codes = ["valve_fit"]
+commands = []
+
+[[case]]
+id = "wrong-connection"
+text = """Order number: 15102
+2 x Nova radiator 780x500, white, bottom 50 mm
+Payment method: Bank transfer
+Total: 1 120.00 PLN"""
+radiators = [["Nova", "780x500", "White", "bottom50"]]
+payment = "transfer"
+codes = ["connection"]
+commands = []
+
+[[case]]
+id = "electric-with-valves"
+text = """Witam, chcę zamówić grzejnik elektryczny Sigma 1200x500 biały i do tego zawory Lumo Axial białe. Płatność online.
+Pozdrawiam"""
+radiators = [["Sigma", "1200x500", "White", "electric"]]
+payment = "paid"
+codes = ["electric_valves"]
+commands = []
+
+[[case]]
+id = "budget-over-limit"
+text = """Nowe zamówienie nr 16044
+1. Grzejnik Atlas 1800x600 czarny mat, podłączenie dolne 50 mm - 2 szt.
+2. Zestaw zaworów Lumo Angle, czarny mat - 1 szt.
+Sposób płatności: przelew bankowy
+Suma: 3 980,00 zł"""
+radiators = [["Atlas", "1800x600", "Black Matt", "bottom50"]]
+payment = "transfer"
+codes = ["budget"]
+commands = []
+
+[[case]]
+id = "valve-colour-not-made"
+text = """Hello, please send me the Orion 1380x430 in black gloss, bottom SX, and the Aqua Trio valves in black gloss. I'll pay by bank transfer."""
+radiators = [["Orion", "1380x430", "Black Gloss", "sx"]]
+payment = "transfer"
+codes = ["valve_colour"]
+commands = []
+
+[[case]]
+id = "colour-differs"
+text = """Chciałabym zamówić Vega 1800x600 w kolorze białym, podłączenie dolne SX oraz zestaw zaworów Aqua Trio w kolorze chrom. Płatność za pobraniem."""
+radiators = [["Vega", "1800x600", "White", "sx"]]
+payment = "cod"
+codes = ["colour_mismatch"]
+commands = []
+
+[[case]]
+id = "no-payment"
+text = """Dzień dobry, proszę o grzejnik Delta Line 1500x180 biały, boczne. Ewa"""
+radiators = [["Delta Line", "1500x180", "White", "side"]]
+payment = ""
+codes = []
+commands = []
+
+[[case]]
+id = "no-colour-asks"
+text = """Hi, I want to order Fjord 1800x600 with SX connection. What colours do you have? Bank transfer is fine."""
+radiators = [["Fjord", "1800x600", "", "sx"]]
+payment = "transfer"
+codes = []
+commands = []
+
+[[case]]
+id = "two-radiators"
+text = """Zamawiam:
+- Vega 1800x600 biały mat, boczne, 1 szt.
+- Nova 780x500 biały, boczne, 2 szt.
+Płatność: przelew tradycyjny."""
+radiators = [["Vega", "1800x600", "White Matt", "side"], ["Nova", "780x500", "White", "side"]]
+payment = "transfer"
+codes = []
+commands = ["transfer", "2-4 days"]
+
+[[case]]
+id = "ral-code"
+text = """Dzień dobry, Atlas 1200x500 w RAL 9016, podłączenie boczne, płatność za pobraniem."""
+radiators = [["Atlas", "1200x500", "White", "side"]]
+payment = "cod"
+codes = []
+commands = ["cod", "5-7 weeks"]
+
+[[case]]
+id = "quoted-reply-order"
+text = """Tak, poproszę Polar 900x400 chrom z zaworami Aqua Duo chrom, zapłacę przelewem tradycyjnym.
+
+W dniu 12.10.2026 o 10:12 Northwind Radiators <orders@northwind-radiators.example> napisał:
+> Proponujemy model Vega 1800x600 biały albo Polar 900x400. Zawory Lumo Axial w promocji."""
+radiators = [["Polar", "900x400", "Chrome", ""]]
+payment = "transfer"
+codes = []
+commands = []
+# Connection is not stated; Aqua Duo only fits bottom 50 mm, so a careful person would still ask.
+# (Expected connection corrected from "bottom50" to "" after the first run: the text never says it.)
+
+[[case]]
+id = "lowercase-no-letters"
+text = """dzien dobry chcialbym zamowic cirrus 1140x500 chromowany zasilanie sx zawory aqua trio chrom platnosc za pobraniem"""
+radiators = [["Cirrus", "1140x500", "Chrome", "sx"]]
+payment = "cod"
+codes = []
+commands = ["cod", "trio", "chrome", "2-4 days"]
+
+[[case]]
+id = "size-width-first"
+text = """Good morning, Lyra 500x1500 (width 500, height 1500), black matt, bottom centre 50 mm. Payment: card payment, already paid."""
+radiators = [["Lyra", "500x1500", "Black Matt", "bottom50"]]
+payment = "paid"
+codes = []
+commands = ["paid", "5-7 weeks"]
+
+[[case]]
+id = "connection-unknown-asks-valves"
+text = """Witam, chcę Orion 1800x600 biały, ale nie wiem jakie mam podłączenie, rurki wychodzą z podłogi w odstępie 5 cm. Jakie zawory? Przelew."""
+radiators = [["Orion", "1800x600", "White", ""]]
+payment = "transfer"
+codes = []
+commands = []
+
+[[case]]
+id = "forwarded-notification"
+text = """---------- Forwarded message ---------
+From: Northwind Radiators <orders@northwind-radiators.example>
+Subject: New order no. 17310
+
+Order number: 17310
+1 x Vega radiator 1140x500, white matt, side connection
+Payment method: Cash on delivery
+Total: 812.00 PLN"""
+radiators = [["Vega", "1140x500", "White Matt", "side"]]
+payment = "cod"
+codes = []
+commands = ["cod", "2-4 days"]
+
+[[case]]
+id = "anthracite-not-in-list"
+text = """Zamawiam Atlas 1800x600 antracyt, boczne, płatność przelewy24."""
+radiators = [["Atlas", "1800x600", "Anthracite", "side"]]
+payment = "paid"
+codes = []
+commands = ["paid", "5-7 weeks"]

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrderDesk inbox</title>
+<style>
+:root{--bg:#eef0f3;--fg:#1d2430;--muted:#5b6575;--card:#fff;--line:#d5dae2;--accent:#1f5fbf;--sel:#e3ecfb;--warn-bg:#fff4e0;--warn:#8a5300;--bad-bg:#fde8e8;--bad:#a02020;--ok:#1d7a46;--ok-bg:#e4f5ea}
+@media (prefers-color-scheme: dark){:root{--bg:#161a21;--fg:#e4e8ee;--muted:#9aa4b3;--card:#1f242d;--line:#2c333e;--accent:#7fb0ff;--sel:#26344a;--warn-bg:#3a2c12;--warn:#ffcf7a;--bad-bg:#3d1c1c;--bad:#ff9b9b;--ok:#5fd396;--ok-bg:#173325}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px}
+header{max-width:1200px;margin:0 auto 12px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:19px;margin:0}
+header a{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.wrap{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.list{padding:0;max-height:80vh;overflow:auto}
+.tools{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);flex-wrap:wrap}
+.msg{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.msg.sel{background:var(--sel)}
+.msg small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin-right:6px}
+.t-ready{background:var(--ok-bg);color:var(--ok)}
+.t-check{background:var(--warn-bg);color:var(--warn)}
+.t-skip{background:var(--line);color:var(--muted)}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:7px 13px;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Consolas,monospace;margin:0;max-height:260px;overflow:auto;background:var(--bg);border-radius:8px;padding:10px}
+h2{font-size:14px;margin:16px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+ul.flags{list-style:none;padding:0;margin:0}
+ul.flags li{border-radius:8px;padding:6px 10px;margin:0 0 6px;font-size:13px}
+li.bad{background:var(--bad-bg);color:var(--bad)}
+li.miss{background:var(--warn-bg);color:var(--warn)}
+li.note{color:var(--ok);padding:2px 0}
+#mail{background:#fff;color:#000;border:1px solid var(--line);border-radius:6px;padding:18px;overflow-wrap:anywhere}
+.empty{color:var(--muted);font-size:13px}
+.kv{font-size:13px;color:var(--muted)}
+.kv b{color:var(--fg);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>OrderDesk inbox</h1>
+  <a href="/">Composer</a>
+  <p class="sub">A simulated inbox with fictional messages. Each one is sorted, orders are read and checked, and a draft is built from snippets only when nothing needs a person. Nothing is sent.</p>
+</header>
+<div class="wrap">
+  <section class="card list">
+    <div class="tools">
+      <button type="button" id="regen" class="ghost">New batch of fictional mail</button>
+      <span id="count"></span>
+    </div>
+    <div id="messages"></div>
+  </section>
+  <section class="card" id="detail"><p class="empty">Pick a message.</p></section>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+let seed = 1, rows = [];
+
+function tag(row) {
+  if (row.ready) return '<span class="tag t-ready">draft ready</span>';
+  if (["spam", "unclear", "waiting"].includes(row.category)) return '<span class="tag t-skip">no reply</span>';
+  return '<span class="tag t-check">needs you</span>';
+}
+
+async function load() {
+  const res = await fetch(`/api/inbox?seed=${seed}&n=24`);
+  rows = (await res.json()).messages;
+  const ready = rows.filter((r) => r.ready).length;
+  $("count").textContent = `${rows.length} messages · ${ready} with a draft`;
+  $("messages").innerHTML = rows.map((r, i) =>
+    `<div class="msg" data-i="${i}">${tag(r)}<b>${esc(r.label)}</b><small>${esc(r.preview)}</small></div>`
+  ).join("");
+  document.querySelectorAll(".msg").forEach((el) => el.addEventListener("click", () => open(+el.dataset.i)));
+  open(0);
+}
+
+async function open(i) {
+  document.querySelectorAll(".msg").forEach((el) => el.classList.toggle("sel", +el.dataset.i === i));
+  const row = rows[i];
+  const res = await fetch("/api/process", {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({message: row.text}),
+  });
+  const d = await res.json(), t = d.triage, c = d.card;
+  let html = `<div class="kv"><b>${esc(t.label)}</b> · confidence ${esc(t.confidence)} · ${esc(row.source)} ${esc(row.id)}</div>
+    <p style="margin:6px 0 0">${esc(t.action)}</p>`;
+  if (t.reasons.length) html += `<p class="kv" style="margin:4px 0 0">Why: ${esc(t.reasons.join(", "))}</p>`;
+  html += `<h2>Message</h2><pre>${esc(row.text)}</pre>`;
+  if (c) {
+    html += "<h2>Order card</h2>";
+    if (c.items.length) {
+      html += "<table><tr><th>Item</th><th>Size</th><th>Colour</th><th>Connection</th><th>Qty</th></tr>" +
+        c.items.map((it) => `<tr><td>${esc(it.name)}${it.kind === "valves" ? " (valves)" : ""}</td><td>${esc(it.size || "-")}</td><td>${esc(it.colour || "-")}</td><td>${esc(it.connection || "-")}</td><td>${esc(it.qty)}</td></tr>`).join("") +
+        "</table>";
+    }
+    html += `<p class="kv">Payment <b>${esc(c.payment || "-")}</b> · order no. <b>${esc(c.order_no || "-")}</b> · total <b>${c.total != null ? esc(c.total.toFixed(2)) + " PLN" : "-"}</b> · phone ${c.has_phone ? "yes" : "no"} · address ${c.has_address ? "yes" : "no"}</p>`;
+  }
+  const flags = [];
+  if (c) {
+    c.issues.forEach((s) => flags.push(`<li class="bad">${esc(s)}</li>`));
+    c.missing.forEach((s) => flags.push(`<li class="miss">Missing: ${esc(s)}</li>`));
+    c.notes.forEach((s) => flags.push(`<li class="note">${esc(s)}</li>`));
+  } else {
+    d.blocked.forEach((s) => flags.push(`<li class="miss">${esc(s)}</li>`));
+  }
+  if (flags.length) html += `<h2>Checks</h2><ul class="flags">${flags.join("")}</ul>`;
+  if (d.draft_html) {
+    html += `<h2>Draft reply <span class="kv">(commands: ${esc(d.commands.join(" "))})</span></h2>
+      <div id="mail">${d.draft_html}</div>
+      <p><a href="/?line=${encodeURIComponent(d.commands.join(" "))}">Edit in the composer</a></p>`;
+  } else if (!["spam", "unclear", "waiting"].includes(t.category)) {
+    html += `<h2>Draft reply</h2><p class="empty">No draft: this one needs a person${c && (c.issues.length || c.missing.length) ? " (see the checks above)" : ""}.</p>`;
+  }
+  $("detail").innerHTML = html;
+}
+
+$("regen").addEventListener("click", () => { seed += 1; load(); });
+load();
+</script>
+</body>
+</html>
