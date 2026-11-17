@@ -1,0 +1,6 @@
+kind: text
+summary: Faktura: niepoprawny NIP
+---
+Dzień dobry,
+
+dziękujemy za dane do faktury.

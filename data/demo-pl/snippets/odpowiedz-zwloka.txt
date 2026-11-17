@@ -1,0 +1,6 @@
+kind: text
+summary: Przeprosiny za zwłokę
+---
+Dzień dobry,
+
+przepraszamy, że musieli Państwo czekać na odpowiedź. Sprawdzamy sprawę i odezwiemy się najpóźniej jutro.

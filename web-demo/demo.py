@@ -158,3 +158,44 @@ def reminders(shop):
 
 def state():
     return json.dumps({"now": clock.now.strftime("%d.%m.%Y %H:%M"), "docs": book.list()})
+
+
+# -- snippet editor ----------------------------------------------------------------
+from orderdesk.composer import compose as _compose  # noqa: E402
+from orderdesk.library import LibraryError, describe, put_replies, put_snippet, remove_snippet  # noqa: E402
+from orderdesk.render import to_html, to_text  # noqa: E402
+
+
+def library(shop):
+    d = desk_for(shop)
+    return json.dumps(describe(d.shop, d.rules))
+
+
+def _guard(shop, fn):
+    try:
+        fn(desk_for(shop).shop)
+    except LibraryError as exc:
+        return json.dumps({"error": str(exc)})
+    return library(shop)
+
+
+def save_snippet(shop, payload):
+    s = json.loads(payload)
+    return _guard(shop, lambda sh: put_snippet(sh, s["name"], s["kind"], s.get("summary", ""), s["body"]))
+
+
+def delete_snippet(shop, name):
+    return _guard(shop, lambda sh: remove_snippet(sh, name))
+
+
+def save_replies(shop, payload):
+    p = json.loads(payload)
+    return _guard(shop, lambda sh: put_replies(sh, p["proposals"], p["replies"]))
+
+
+def compose(shop, line, closing):
+    d = desk_for(shop)
+    email = _compose(line, d.shop, closing=closing)
+    return json.dumps(
+        {"html": to_html(email, d.shop.settings["style"]), "text": to_text(email), "warnings": email.warnings}
+    )

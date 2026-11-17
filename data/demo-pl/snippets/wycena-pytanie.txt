@@ -1,0 +1,6 @@
+kind: text
+summary: Do wyceny brakuje danych
+---
+Dzień dobry,
+
+dziękuję za zapytanie. Żeby przygotować wycenę, potrzebuję jeszcze kilku informacji.

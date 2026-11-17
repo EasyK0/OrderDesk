@@ -40,6 +40,11 @@ class Result:
     offer_line: str = ""
     facts: list[str] = field(default_factory=list)
     change: dict | None = None
+    proposal_html: str = ""  # a reply for a message that needs a person: read and adjust before sending
+    proposal_text: str = ""
+    proposal_line: str = ""  # the snippets the proposal is built from, to change it in the composer
+    proposal_closing: str = ""  # the sentences about this message, placed before the footer
+    details: list[dict] = field(default_factory=list)  # parameters for the proposed reply
 
     def to_dict(self) -> dict:
         card = None
@@ -66,6 +71,10 @@ class Result:
             "offer_line": self.offer_line,
             "facts": self.facts,
             "change": self.change,
+            "proposal_html": self.proposal_html,
+            "proposal_text": self.proposal_text,
+            "proposal_line": self.proposal_line,
+            "proposal_closing": self.proposal_closing,
         }
 
 
@@ -145,6 +154,16 @@ class Desk:
                     f"Paid {max(amounts):.2f}, but order {order_no} ({doc.number}) is {doc.total:.2f}. "
                     "Check the payment before confirming; nothing was booked."
                 )
+                language = self.shop.settings.get("shop", {}).get("language", "en")
+                result.details.append(
+                    {
+                        "key": "amount",
+                        "paid": _money(max(amounts), language),
+                        "order_no": order_no,
+                        "total": _money(doc.total, language),
+                        "rest": _money(doc.total - max(amounts), language),
+                    }
+                )
                 continue
             self.book.mark_paid(order_no)
             result.facts.append(
@@ -166,6 +185,7 @@ class Desk:
                     f"NIP {match.group(1).strip()} is not valid: ask the customer to check it."
                 )
                 result.blocked.append("The tax number (NIP) is not valid.")
+                result.details.append({"key": "nip", "nip": match.group(1).strip()})
 
     def reminders(self, now: datetime | None = None) -> list[dict]:
         """Unpaid transfer orders past the shop's limit, each with a reminder draft ("pay or cancel?")."""
@@ -188,6 +208,58 @@ class Desk:
         return rows
 
     def process(self, message: str) -> Result:
+        result = self._process(message)
+        if not result.draft_text and result.triage.reply_allowed:
+            self._propose(result)
+        return result
+
+    def _propose(self, result: Result) -> None:
+        """Offer a reply for a message that needs a person, built from the shop's own texts.
+
+        `proposals` in replies.toml says which snippets open the reply in each
+        situation, and `replies` holds one sentence per problem. A proposal is
+        made only when every problem has a sentence; anything else (a customer
+        note, a wrong e-mail address, an order already entered) is left to the person.
+        """
+        proposals = self.shop.settings.get("proposals", {})
+        replies = self.shop.settings.get("replies", {})
+        category = result.triage.category
+        lines: list[str] = []
+        situation = category
+        if category in ORDER_CATEGORIES and result.card:
+            card = result.card
+            if any(b.startswith("Already entered") for b in result.blocked) or not (card.issues or card.ask):
+                return
+            if any(d["key"] not in replies for d in card.details):
+                return
+            lines = [_fill(replies[d["key"]], d) for d in card.details]
+            ask = card.ask
+            if any(d["key"].startswith(("valve", "colour_mismatch", "budget")) for d in card.details):
+                # The valve set is still open, so the fittings for it are not asked yet.
+                fittings = self.reader.catalog.get("questions", {}).get("fittings")
+                ask = [a for a in ask if a != fittings]
+            if ask:
+                lines.append(Card(ask=ask, ask_words=card.ask_words).ask_sentence)
+            situation = "order"
+        elif category == "quote":
+            if not result.ask or any(b.startswith("Asks about delivery") for b in result.blocked):
+                return
+            lines = [result.ask]
+        elif category in ("invoice", "payment"):
+            lines = [_fill(replies[d["key"]], d) for d in result.details if d["key"] in replies]
+            if not lines:
+                return
+        line = proposals.get(situation, "")
+        commands = line.split()
+        if not commands or any(c not in self.shop.snippets for c in commands):
+            return
+        result.proposal_line = line
+        result.proposal_closing = "\n\n".join(lines)
+        email = compose(line, self.shop, closing=result.proposal_closing)
+        result.proposal_html = to_html(email, self.shop.settings["style"])
+        result.proposal_text = to_text(email)
+
+    def _process(self, message: str) -> Result:
         message = plain_text(message)
         triage = classify(message, self.shop, self.rules)
         result = Result(triage)
@@ -266,6 +338,11 @@ QUOTE_ASK = ("size", "colour", "connection", "power")
 def _money(value: float, language: str) -> str:
     text = f"{value:,.2f}"
     return text.replace(",", " ").replace(".", ",") if language == "pl" else text
+
+
+def _fill(template: str, values: dict) -> str:
+    """Fill {placeholders}; one the problem does not have stays visible instead of failing."""
+    return re.sub(r"\{(\w+)\}", lambda m: str(values.get(m.group(1), m.group(0))), template)
 
 
 def bounced_addresses(message: str) -> list[str]:

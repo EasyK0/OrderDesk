@@ -1,0 +1,6 @@
+kind: text
+summary: Prośba o wyjaśnienie przed realizacją zamówienia
+---
+Dzień dobry,
+
+dziękujemy za zamówienie. Zanim przekażemy je do realizacji, prosimy o wyjaśnienie:

@@ -50,6 +50,7 @@ li.fact{border:1px solid var(--line)}
 <header>
   <h1>OrderDesk inbox</h1>
   <a href="/">Composer</a>
+  <a href="/library">Snippets</a>
   <p class="sub">A simulated inbox with fictional messages. Each one is sorted, orders are read and checked, and a draft is built from snippets only when nothing needs a person. Nothing is sent.</p>
 </header>
 <div class="wrap">
@@ -63,8 +64,11 @@ li.fact{border:1px solid var(--line)}
   </section>
   <section class="card" id="detail"><p class="empty">Pick a message.</p></section>
 </div>
+<script src="/static/library.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
+const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
+const api = { load: () => fetch("/api/library").then((r) => r.json()), compose: (line, closing) => post("/api/compose", { line, closing }) };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 let seed = 1, rows = [];
 
@@ -128,6 +132,8 @@ async function open(i) {
     html += `<h2>Draft reply <span class="kv">(commands: ${esc(d.commands.join(" "))})</span></h2>
       <div id="mail">${d.draft_html}</div>
       <p><a href="/?line=${encodeURIComponent(d.commands.join(" "))}">Edit in the composer</a></p>`;
+  } else if (d.proposal_line) {
+    html += `<h2>Proposed reply <span class="kv">(needs a person: read and adjust before sending)</span></h2><div id="proposal"></div>`;
   } else if (!["spam", "unclear", "waiting", "bounce"].includes(t.category)) {
     html += `<h2>Draft reply</h2><p class="empty">No draft: this one needs a person${c && (c.issues.length || c.missing.length) ? " (see the checks above)" : ""}.</p>`;
   }
@@ -135,6 +141,7 @@ async function open(i) {
     html += `<h2>Sales system (simulated)</h2><p><button type="button" id="enter" class="ghost">Enter the order</button></p><div id="doc"></div>`;
   }
   $("detail").innerHTML = html;
+  if ($("proposal")) OD.proposal($("proposal"), { line: d.proposal_line, closing: d.proposal_closing, api, lang: "en" });
   if ($("enter")) $("enter").addEventListener("click", () => enterOrder(row.text));
 }
 

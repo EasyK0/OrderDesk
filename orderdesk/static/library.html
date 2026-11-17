@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrderDesk snippets</title>
+<style>
+:root{--bg:#eef0f3;--fg:#1d2430;--muted:#5b6575;--card:#fff;--line:#d5dae2;--accent:#1f5fbf;--sel:#e3ecfb;--bad:#a02020;--ok:#1d7a46;--mail-bg:#fff;--mail-fg:#111}
+@media (prefers-color-scheme: dark){:root{--bg:#161a21;--fg:#e4e8ee;--muted:#9aa4b3;--card:#1f242d;--line:#2c333e;--accent:#7fb0ff;--sel:#26344a;--bad:#ff9b9b;--ok:#5fd396}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px}
+header{max-width:1200px;margin:0 auto 12px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:19px;margin:0}
+header a{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.card{max-width:1200px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:7px 13px;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Snippets</h1>
+  <a href="/">Composer</a>
+  <a href="/inbox">Inbox</a>
+  <p class="sub">Change the texts, add your own snippets and choose which snippets answer which situation. Changes are saved to the shop's data folder.</p>
+</header>
+<section class="card" id="lib"></section>
+<script src="/static/library.js"></script>
+<script>
+const json = (url, opts) => fetch(url, opts).then((r) => r.json());
+const send = (method, url, body) => json(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const api = {
+  load: () => json("/api/library"),
+  saveSnippet: (s) => send("POST", "/api/snippets", s),
+  deleteSnippet: (name) => json(`/api/snippets/${encodeURIComponent(name)}`, { method: "DELETE" }),
+  saveReplies: (proposals, replies) => send("PUT", "/api/replies", { proposals, replies }),
+  compose: (line, closing) => send("POST", "/api/compose", { line, closing }),
+};
+OD.library(document.getElementById("lib"), api);
+</script>
+</body>
+</html>

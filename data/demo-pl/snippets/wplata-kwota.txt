@@ -1,0 +1,6 @@
+kind: text
+summary: Wpłata: kwota się nie zgadza
+---
+Dzień dobry,
+
+dziękujemy za wpłatę.

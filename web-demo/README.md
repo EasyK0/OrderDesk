@@ -4,7 +4,7 @@ The real OrderDesk code running in the browser with [Pyodide](https://pyodide.or
 
 ```bash
 npm pack pyodide@0.26.4 && tar xzf pyodide-0.26.4.tgz      # Pyodide files, once
-python web-demo/build.py . package                          # bundle.json + py/
+python web-demo/build.py . package                          # bundle.json, library.js, py/
 cp web-demo/py/python_stdlib.zip web-demo/py/python_stdlib.wasm
 cd web-demo && python -m http.server                        # open http://localhost:8000
 ```

@@ -1,0 +1,6 @@
+kind: text
+summary: Payment: the amount does not match
+---
+Hello,
+
+thank you for your payment.

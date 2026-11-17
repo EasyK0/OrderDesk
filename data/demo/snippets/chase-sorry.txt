@@ -1,0 +1,6 @@
+kind: text
+summary: Sorry for the wait
+---
+Hello,
+
+we are sorry you had to wait for an answer. We are looking into it and will get back to you by tomorrow at the latest.

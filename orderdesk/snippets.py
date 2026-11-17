@@ -110,6 +110,15 @@ def validate(shop: Shop) -> list[str]:
         for colour in snippet.colours:
             if colour not in canonical:
                 problems.append(f"{where}: colour `{colour}` is not defined in shop.toml")
+    for situation, line in shop.settings.get("proposals", {}).items():
+        for command in str(line).split():
+            if command not in shop.snippets:
+                problems.append(
+                    f"replies.toml: proposal `{situation}` uses `{command}`, which does not exist"
+                )
+    for key, text in shop.settings.get("replies", {}).items():
+        if not isinstance(text, str) or not text.strip():
+            problems.append(f"replies.toml: reply `{key}` is empty")
     return problems
 
 
@@ -122,6 +131,11 @@ def load_shop(path: Path | None = None) -> Shop:
     if not (root / "shop.toml").is_file():
         raise FileNotFoundError(f"No shop.toml in {root}. Point ORDERDESK_DATA at a shop data folder.")
     settings = tomllib.loads((root / "shop.toml").read_text(encoding="utf-8"))
+    replies = root / "replies.toml"
+    if replies.is_file():  # proposed replies, kept apart so the panel can rewrite them
+        extra = tomllib.loads(replies.read_text(encoding="utf-8"))
+        settings["proposals"] = extra.get("proposals", {})
+        settings["replies"] = extra.get("replies", {})
     snippets = {}
     for file in sorted((root / "snippets").glob("*.txt")):
         snippets[file.stem] = parse_snippet(file.stem, file.read_text(encoding="utf-8"))

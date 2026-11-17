@@ -94,6 +94,12 @@ Adres: ul. Przykładowa 3, 00-950 Testowo</textarea>
   </div>
 
   <section class="panel">
+    <h2>Formułki</h2>
+    <p class="kv" style="margin:0 0 12px">Zmień treść formułek, dodaj własne i wybierz, które formułki program proponuje w danej sytuacji. Zmiany działają od razu w tym demo i zostają w Twojej przeglądarce. <button type="button" class="ghost" id="reset">Przywróć domyślne</button></p>
+    <div id="library"><p class="empty">Ładuję…</p></div>
+  </section>
+
+  <section class="panel">
     <h2>System sprzedaży i płatności (symulacja)</h2>
     <div class="desk2">
       <div>
@@ -115,6 +121,7 @@ Adres: ul. Przykładowa 3, 00-950 Testowo</textarea>
 </div>
 
 <script src="py/pyodide.js"></script>
+<script src="library.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -215,6 +222,36 @@ function call(name, ...args) {
 
 const NO_REPLY = ["spam", "unclear", "waiting", "bounce"];
 
+// The viewer's own snippets and situations, kept in this browser only.
+const STORE = "orderdesk-demo-library";
+function loadEdits() { try { return JSON.parse(localStorage.getItem(STORE)) || { snippets: {}, deleted: [], replies: null }; } catch { return { snippets: {}, deleted: [], replies: null }; } }
+function keepEdits(e) { try { localStorage.setItem(STORE, JSON.stringify(e)); } catch { /* storage blocked: edits last for this visit */ } }
+const edits = loadEdits();
+const api = {
+  load: () => call("library", SHOP),
+  saveSnippet: (s) => {
+    const out = call("save_snippet", SHOP, JSON.stringify(s));
+    if (!out.error) { const n = s.name.trim().toLowerCase(); edits.snippets[n] = s; edits.deleted = edits.deleted.filter((x) => x !== n); keepEdits(edits); }
+    return out;
+  },
+  deleteSnippet: (name) => {
+    const out = call("delete_snippet", SHOP, name);
+    if (!out.error) { delete edits.snippets[name]; edits.deleted.push(name); keepEdits(edits); }
+    return out;
+  },
+  saveReplies: (proposals, replies) => {
+    const out = call("save_replies", SHOP, JSON.stringify({ proposals, replies }));
+    if (!out.error) { edits.replies = { proposals, replies }; keepEdits(edits); }
+    return out;
+  },
+  compose: (line, closing) => call("compose", SHOP, line, closing),
+};
+function applyEdits() {
+  for (const s of Object.values(edits.snippets)) call("save_snippet", SHOP, JSON.stringify(s));
+  for (const n of edits.deleted) call("delete_snippet", SHOP, n);
+  if (edits.replies) call("save_replies", SHOP, JSON.stringify(edits.replies));
+}
+
 function run(text) {
   current = text;
   const d = call("process", SHOP, text), t = d.triage, c = d.card;
@@ -242,9 +279,11 @@ function run(text) {
   if (d.change && d.change.summary.length) h += `<h3>Klient chce zmienić${d.change.order_no ? " (zamówienie " + esc(d.change.order_no) + ")" : ""}</h3><ul class="flags">${d.change.summary.map((x) => `<li class="miss">${esc(x)}</li>`).join("")}</ul>`;
   if (d.ask) h += `<h3>Zapytaj klienta</h3><p class="ask">${esc(d.ask)}</p>`;
   if (d.draft_html) h += `<h3>Szkic odpowiedzi <span class="kv">(formułki: ${esc(d.commands.join(" "))})</span></h3><div class="mail">${d.draft_html}</div>`;
+  else if (d.proposal_line) h += `<h3>Proponowany mail <span class="kv">(wymaga człowieka: przeczytaj i popraw przed wysłaniem)</span></h3><div id="proposal"></div>`;
   else if (!NO_REPLY.includes(t.category)) h += `<h3>Szkic odpowiedzi</h3><p class="empty">Brak szkicu: ten mail wymaga człowieka${flags.length ? " (powód w kontrolach wyżej)" : ""}.</p>`;
   if (c && d.draft_html) h += `<div class="row" style="margin-top:14px"><button type="button" id="enter">Wpisz do systemu sprzedaży</button><span class="kv" id="enterMsg"></span></div>`;
   $("result").innerHTML = h;
+  if ($("proposal")) OD.proposal($("proposal"), { line: d.proposal_line, closing: d.proposal_closing, api, lang: "pl" });
   if ($("enter")) $("enter").addEventListener("click", enter);
   refresh();
 }
@@ -283,6 +322,8 @@ async function boot() {
 sys.path.insert(0, "/home/pyodide/od")
 os.environ["ORDERDESK_DATA"] = "/home/pyodide/od/data/demo-pl"
 exec(open("/home/pyodide/od/demo.py", encoding="utf-8").read())`);
+    applyEdits();
+    OD.library($("library"), api);
     $("status").textContent = "Gotowe. Wybierz mail z listy albo wklej własny.";
     ["check", "plus6", "plus24"].forEach((id) => { $(id).disabled = false; });
     document.querySelector(".scn").click();
@@ -291,6 +332,7 @@ exec(open("/home/pyodide/od/demo.py", encoding="utf-8").read())`);
   }
 }
 
+$("reset").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch { /* nothing stored */ } location.reload(); });
 $("check").addEventListener("click", () => { document.querySelectorAll(".scn").forEach((b) => b.classList.remove("sel")); run($("own").value); });
 $("plus6").addEventListener("click", () => refresh(call("advance", 6)));
 $("plus24").addEventListener("click", () => refresh(call("advance", 24)));
