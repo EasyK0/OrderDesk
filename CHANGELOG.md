@@ -15,6 +15,9 @@
 - Desk pipeline (`orderdesk.desk`): sort the message, read and check the order, and draft a reply from snippets only when nothing needs a person.
 - Simulated inbox page (`/inbox`): demo and generated fictional messages with their category, order card, checks and the draft; "Edit in the composer" opens the draft's commands.
 - Order case generator (`mailgen.OrderCases`) that plants known mistakes; tests check every planted mistake is caught and no wrong reply is drafted.
+- Connection read from how customers describe their pipes ("5 cm od siebie", "z obu stron", "50mm apart"); 10 held-out descriptions: 5/10 before tuning, 10/10 after, never a wrong connection.
+- "Ask the customer" line: one sentence listing only what this order is missing (size, colour, connection, payment, pipe type for valve fittings, phone and address for email orders). It is added to the draft after the greeting.
+- Valve offer: when an order has no valves, the sets that fit the connection and colour are suggested (budget sets only under the budget limit), with a link to a draft that includes the offer.
 - 20 hand-written held-out orders (`tests/data/realistic_orders.toml`): 14/20 read right before tuning, 20/20 after, no wrong suggestion at any point.
 
 

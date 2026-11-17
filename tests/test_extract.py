@@ -129,3 +129,47 @@ def test_generated_order_fields(reader, seed):
         right += got == [(want["name"], want["size"], want["colour"], want["connection"], want["qty"])]
     # Typos planted by the generator (e.g. "18006x00") are allowed to cost a field.
     assert right / 300 > 0.98
+
+
+DESCRIPTIONS = tomllib.loads((DATA / "connection_descriptions.toml").read_text(encoding="utf-8"))["case"]
+
+
+@pytest.mark.parametrize("case", DESCRIPTIONS, ids=[c["text"][:30] for c in DESCRIPTIONS])
+def test_connection_from_the_customers_description(reader, case):
+    card = reader.card(case["text"])
+    assert (card.radiators[0].connection or "") == case["connection"]
+    if not case["connection"]:
+        assert any("connection" in a for a in card.ask)
+
+
+def test_ask_line_lists_only_what_is_missing(reader):
+    card = reader.card(
+        "Zamawiam Vega 1800x600, boczne, przelew. Tel. 555 123 456, adres: ul. Testowa 1, Testowo"
+    )
+    assert card.ask_sentence == "Please also let us know the colour."
+
+
+def test_ask_line_for_valves_with_fittings(reader):
+    card = reader.card("Orion 1200x500 white, SX, Aqua Trio white, bank transfer")
+    assert any("PEX-AL" in a for a in card.ask)
+    stated = reader.card("Orion 1200x500 white, SX, Aqua Trio white, bank transfer, pipes are copper")
+    assert not any("PEX-AL" in a for a in stated.ask)
+
+
+def test_shop_notifications_do_not_ask_for_phone_or_address(reader):
+    card = reader.card(
+        "Order number: 17310\n1 x Vega radiator 1140x500, white, side connection\n"
+        "Payment method: Bank transfer"
+    )
+    assert card.ask == []
+
+
+def test_valve_offer_matches_connection_colour_and_budget(reader):
+    assert reader.card("Polar 900x400 white, bottom 50 mm, bank transfer, total 600 PLN").offer == [
+        "duo",
+        "lumoangle",
+    ]
+    assert reader.card("Polar 900x400 white, bottom 50 mm, bank transfer, total 3000 PLN").offer == ["duo"]
+    assert reader.card("Polar 900x400 black gloss, bottom 50 mm, bank transfer").offer == ["duo"]
+    assert reader.card("Nova 900x400 white, side, bank transfer").offer == []  # no set for side connections
+    assert reader.card("Polar 900x400 white, bottom 50 mm, Aqua Duo white, bank transfer").offer == []

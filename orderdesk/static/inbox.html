@@ -41,6 +41,7 @@ li.note{color:var(--ok);padding:2px 0}
 .empty{color:var(--muted);font-size:13px}
 .kv{font-size:13px;color:var(--muted)}
 .kv b{color:var(--fg);font-weight:600}
+.ask{background:var(--sel);border-radius:8px;padding:8px 10px;margin:0;font-size:14px}
 </style>
 </head>
 <body>
@@ -111,6 +112,8 @@ async function open(i) {
     d.blocked.forEach((s) => flags.push(`<li class="miss">${esc(s)}</li>`));
   }
   if (flags.length) html += `<h2>Checks</h2><ul class="flags">${flags.join("")}</ul>`;
+  if (d.ask) html += `<h2>Ask the customer</h2><p class="ask">${esc(d.ask)}</p>`;
+  if (d.offer_line) html += `<p class="kv">No valves in the order. <a href="/?line=${encodeURIComponent(d.offer_line)}">Draft with a valve offer (${esc(d.offer_line)})</a></p>`;
   if (d.draft_html) {
     html += `<h2>Draft reply <span class="kv">(commands: ${esc(d.commands.join(" "))})</span></h2>
       <div id="mail">${d.draft_html}</div>

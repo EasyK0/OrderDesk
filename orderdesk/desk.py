@@ -29,6 +29,8 @@ class Result:
     draft_text: str = ""
     warnings: list[str] = field(default_factory=list)
     blocked: list[str] = field(default_factory=list)
+    ask: str = ""
+    offer_line: str = ""
 
     def to_dict(self) -> dict:
         card = None
@@ -51,6 +53,8 @@ class Result:
             "draft_text": self.draft_text,
             "warnings": self.warnings,
             "blocked": self.blocked,
+            "ask": self.ask,
+            "offer_line": self.offer_line,
         }
 
 
@@ -70,17 +74,22 @@ class Desk:
         if triage.category in ORDER_CATEGORIES:
             card = self.reader.card(message)
             result.card = card
+            result.ask = card.ask_sentence
             if card.issues or card.missing:
                 result.blocked += card.issues + [f"Missing: {m}" for m in card.missing]
                 return result
             commands = card.commands
+            if card.offer:
+                colour = card.radiators[0].colour if card.radiators else None
+                extra = [card.offer[0]] + ([colour.lower()] if colour else [])
+                result.offer_line = " ".join(commands[:-1] + extra + commands[-1:])
         if triage.confidence == "low":
             result.blocked.append("The message type is not certain. Read it before answering.")
             return result
         if not commands:
             return result
 
-        email = compose(" ".join(commands), self.shop)
+        email = compose(" ".join(commands), self.shop, custom=result.ask)
         result.commands = commands
         result.draft_html = to_html(email, self.shop.settings["style"])
         result.draft_text = to_text(email)

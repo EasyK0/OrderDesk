@@ -1,0 +1,42 @@
+# Customers describing their pipes instead of naming the connection. Written
+# before the hint rules were tuned. connection = "" means a person must ask.
+
+[[case]]
+text = "Orion 1200x500 biały. Rurki wychodzą z podłogi, są 5 cm od siebie, na środku pod grzejnikiem. Płatność przelewem."
+connection = "bottom50"
+
+[[case]]
+text = "Vega 1800x600 white. The pipes come out of the wall at both sides of the old radiator. Bank transfer."
+connection = "side"
+
+[[case]]
+text = "Atlas 1800x600 czarny mat, stary grzejnik miał zasilanie z boku, z lewej i prawej strony. Za pobraniem."
+connection = "side"
+
+[[case]]
+text = "Polar 900x400 chrom, rurki obok siebie, rozstaw 50mm. Przelewy24."
+connection = "bottom50"
+
+[[case]]
+text = "Lyra 1500x500 black matt, the two pipes are about 5 cm apart in the middle. Card payment."
+connection = "bottom50"
+
+[[case]]
+text = "Vega 1140x500 biały, nie wiem jakie mam podłączenie, wyślę zdjęcie. Przelew."
+connection = ""
+
+[[case]]
+text = "Atlas 1200x500 white, pipes in the floor, no idea about the distance. Cash on delivery."
+connection = ""
+
+[[case]]
+text = "Polar 1800x600 biały, rurki ze ściany, odległość między nimi 5cm. Przelew bankowy."
+connection = "bottom50"
+
+[[case]]
+text = "Vega 1800x600 chrom, podłączenie po obu stronach grzejnika. Pobranie."
+connection = "side"
+
+[[case]]
+text = "Orion 1380x430 white, the pipes are 50mm apart. Paid online."
+connection = "bottom50"

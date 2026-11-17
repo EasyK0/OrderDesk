@@ -57,6 +57,9 @@ class Card:
     has_phone: bool = False
     has_address: bool = False
     mentions_valves: bool = False
+    fittings_stated: bool = False
+    ask: list[str] = field(default_factory=list)
+    offer: list[str] = field(default_factory=list)
     issues: list[str] = field(default_factory=list)
     codes: list[str] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)
@@ -67,6 +70,14 @@ class Card:
         if sentence not in self.issues:
             self.issues.append(sentence)
             self.codes.append(code)
+
+    @property
+    def ask_sentence(self) -> str:
+        """One sentence the operator can paste: "Please also let us know: ..."."""
+        if not self.ask:
+            return ""
+        items = self.ask if len(self.ask) == 1 else [", ".join(self.ask[:-1]), self.ask[-1]]
+        return "Please also let us know " + " and ".join(items) + "."
 
     @property
     def radiators(self) -> list[Item]:
@@ -122,6 +133,10 @@ class Reader:
         vocab += [w for ws in (rules or {}).get("payment_words", {}).values() for w in ws]
         self.name_words = sorted({w for n in vocab for w in fold(n).split() if len(w) >= 5 and w.isalpha()})
         self.name_set = set(self.name_words)
+        self.hint_re = {c: _inflected_re(w) for c, w in catalog.get("connection_hints", {}).items()}
+        self.fittings_re = re.compile(
+            r"(?<!\w)(?:alupex\w*|pex\w*|miedz\w*|miedzian\w*|copper|multilayer)(?!\w)"
+        )
         self.valve_word_re = re.compile(r"(?<!\w)(?:zawor\w*|valves?|zestaw\w*)(?!\w)")
         self.payment_re = {
             command: _inflected_re(words) for command, words in (rules or {}).get("payment_words", {}).items()
@@ -196,6 +211,7 @@ class Reader:
         message, _ = strip_quoted(message)
         card = Card()
         text = self._fix_typos(fold(message), card)
+        text = re.sub(r"(\d)(mm|cm)\b", r"\1 \2", text)  # "50mm" -> "50 mm"
 
         match = ORDER_NO_RE.search(message)
         card.order_no = match.group(1) if match else None
@@ -239,6 +255,12 @@ class Reader:
                     card.items.append(Item("valves", valve, colour=self._colour(piece), qty=self._qty(piece)))
         if not card.valves and self.valve_word_re.search(text):
             card.mentions_valves = True
+        card.fittings_stated = bool(self.fittings_re.search(text))
+        hinted = [c for c, rx in self.hint_re.items() if rx.search(text)]
+        for rad in card.radiators:
+            if not rad.connection and len(hinted) == 1:
+                rad.connection = hinted[0]
+                card.notes.append(f"{rad.name}: connection {hinted[0]} read from the customer's description.")
         return card
 
     # -- checking -------------------------------------------------------------
@@ -316,7 +338,39 @@ class Reader:
                 commands.append(colour.lower())
             commands.append(self.lead_time(card))
             card.commands = commands
+        self._ask_and_offer(card)
         return card
+
+    def _ask_and_offer(self, card: Card) -> None:
+        questions = self.catalog.get("questions", {})
+        cat_valves = self.catalog.get("valves", {})
+        wanted = []
+        for missing in card.missing:
+            key = missing.split(": ")[-1].split(" ")[0]
+            wanted.append({"method": "payment"}.get(key, key))
+        if any(cat_valves.get(v.name, {}).get("fittings") for v in card.valves) and not card.fittings_stated:
+            wanted.append("fittings")
+        if card.items and not card.order_no:  # the customer's own email, not a shop notification
+            if not card.has_phone:
+                wanted.append("phone")
+            if not card.has_address:
+                wanted.append("address")
+        card.ask = list(dict.fromkeys(questions[k] for k in wanted if k in questions))
+
+        # Valve offer: the order has no valves and the connection takes a set we sell.
+        if card.valves or card.issues:
+            return
+        limit = self.shop.settings.get("rules", {}).get("budget_limit")
+        for rad in card.radiators:
+            for spec in cat_valves.values():
+                if rad.connection not in spec.get("fits", []):
+                    continue
+                if spec.get("budget") and limit and card.total and card.total > limit:
+                    continue
+                if rad.colour and rad.colour not in spec.get("colours", []):
+                    continue
+                if spec["command"] not in card.offer:
+                    card.offer.append(spec["command"])
 
     def lead_time(self, card: Card) -> str:
         times = self.catalog.get("lead_times", {})
