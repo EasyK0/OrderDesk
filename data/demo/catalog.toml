@@ -34,7 +34,7 @@ electric = ["electric", "elektryczny", "elektryczna", "elektryczne"]
 "Black Matt" = ["czarny matowy", "matowy czarny"]
 "Black Gloss" = ["czarny błyszczący"]
 "Chrome" = ["chromowany"]
-"Anthracite" = ["anthracite", "antracyt"]
+"Anthracite" = ["anthracite", "antracyt", "antracycie"]
 
 # How customers describe a connection when they do not know its name.
 [connection_hints]

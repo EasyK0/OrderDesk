@@ -37,3 +37,4 @@ testpaths = ["tests"]
 [tool.ruff.lint.per-file-ignores]
 # Message templates read better as one line each.
 "orderdesk/mailgen.py" = ["E501"]
+"tests/test_answers.py" = ["E501"]
