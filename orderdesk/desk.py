@@ -103,6 +103,13 @@ class Desk:
         if not commands:
             return result
 
+        if result.card and any(
+            self.shop.snippets.get(c) and self.shop.snippets[c].kind == "valves" for c in commands
+        ):
+            # The valve snippet already asks for the fittings; do not ask twice.
+            fittings = self.reader.catalog.get("questions", {}).get("fittings")
+            result.card.ask = [a for a in result.card.ask if a != fittings]
+            result.ask = result.card.ask_sentence
         email = compose(" ".join(commands), self.shop, custom=result.ask)
         result.commands = commands
         result.draft_html = to_html(email, self.shop.settings["style"])

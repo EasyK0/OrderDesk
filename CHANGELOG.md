@@ -5,6 +5,8 @@
 ### Fixed
 - A typo in the total ("Rzaem wychodzi 3044 zł") let a budget valve set through on a large order. The largest amount with a currency is now used when no total word is found, and a budget set with no total at all is flagged as missing information. Found by the day simulation.
 
+- The ask line repeated the fitting question that the valve snippet already asks.
+
 ### Changed
 - The mail generator's typos only swap letters; order numbers and sizes are copied by customers, not typed.
 
