@@ -1,0 +1,298 @@
+<title>OrderDesk demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a work desk. Scenario tray on the left, the checked message on the right, the sales book and clock underneath. */
+:root {
+  --bg: #eef1f4; --panel: #ffffff; --fg: #18212b; --muted: #5a6776; --line: #d6dde5;
+  --accent: #1f5c8f; --accent-fg: #ffffff; --accent-soft: #e2edf7;
+  --ok: #1b7046; --ok-soft: #e1f3e8; --warn: #8a5200; --warn-soft: #fdf0dc; --bad: #a3261f; --bad-soft: #fbe5e3;
+  --mail-bg: #ffffff; --mail-fg: #111111;
+  --display: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12171d; --panel: #1a2129; --fg: #e3e9ef; --muted: #98a5b3; --line: #2b3540;
+  --accent: #79b3e6; --accent-fg: #0b1620; --accent-soft: #1f3245;
+  --ok: #6fd39b; --ok-soft: #173326; --warn: #f3c46e; --warn-soft: #3a2c13; --bad: #ff9c94; --bad-soft: #3c1d1b;
+  --mail-bg: #f7f8fa; --mail-fg: #111111; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12171d; --panel: #1a2129; --fg: #e3e9ef; --muted: #98a5b3; --line: #2b3540;
+  --accent: #79b3e6; --accent-fg: #0b1620; --accent-soft: #1f3245;
+  --ok: #6fd39b; --ok-soft: #173326; --warn: #f3c46e; --warn-soft: #3a2c13; --bad: #ff9c94; --bad-soft: #3c1d1b;
+  --mail-bg: #f7f8fa; --mail-fg: #111111; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); margin: 0;
+  padding-block: 24px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 16px }
+header { display: grid; gap: 6px }
+h1 { font: 700 26px/1.2 var(--display); margin: 0; letter-spacing: -0.01em }
+.lead { margin: 0; color: var(--muted); max-width: 75ch }
+.status { font: 500 13px var(--mono); color: var(--accent) }
+.grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: start }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0 }
+h2 { font: 600 13px var(--display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 8px }
+h3 { font: 600 15px var(--display); margin: 18px 0 6px }
+.tray { display: grid; gap: 14px }
+.group { display: grid; gap: 4px }
+.scn { all: unset; cursor: pointer; padding: 7px 10px; border-radius: 7px; font-size: 14px; display: flex; gap: 8px; align-items: baseline }
+.scn:hover { background: var(--accent-soft) }
+.scn:focus-visible, button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.scn.sel { background: var(--accent-soft); font-weight: 600 }
+.scn small { color: var(--muted); font-size: 12px }
+textarea { width: 100%; min-height: 130px; font: 13px/1.5 var(--mono); padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); resize: vertical }
+button { font: 600 14px var(--body); border: 0; border-radius: 8px; padding: 8px 14px; background: var(--accent); color: var(--accent-fg); cursor: pointer }
+button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line) }
+button:disabled { opacity: 0.5; cursor: default }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+pre.msg { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 var(--mono); background: var(--bg); border-radius: 8px; padding: 12px; margin: 0; max-height: 240px; overflow: auto }
+.verdict { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.pill { font: 600 12px var(--body); border-radius: 999px; padding: 2px 10px }
+.p-ok { background: var(--ok-soft); color: var(--ok) } .p-warn { background: var(--warn-soft); color: var(--warn) } .p-skip { background: var(--line); color: var(--muted) }
+.cat { font: 700 18px var(--display) }
+.kv { color: var(--muted); font-size: 13px }
+ul.flags { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px }
+ul.flags li { border-radius: 8px; padding: 7px 10px; font-size: 14px }
+li.bad { background: var(--bad-soft); color: var(--bad) } li.miss { background: var(--warn-soft); color: var(--warn) }
+li.note { color: var(--ok); padding: 2px 0 } li.fact { border: 1px solid var(--line) }
+.ask { background: var(--accent-soft); border-radius: 8px; padding: 9px 12px; margin: 0 }
+.mail { background: var(--mail-bg); color: var(--mail-fg); border: 1px solid var(--line); border-radius: 8px; padding: 18px; overflow-wrap: anywhere }
+.tablebox { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line) }
+th { color: var(--muted); font-weight: 600 }
+.clock { font: 500 20px var(--mono) }
+.empty { color: var(--muted); font-size: 14px }
+.desk2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px }
+.desk2 > div { min-width: 0 }
+@media (max-width: 900px) { .desk2 { grid-template-columns: 1fr } }
+code { font: 12px var(--mono); background: var(--bg); padding: 1px 4px; border-radius: 4px }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>OrderDesk demo</h1>
+    <p class="lead">Symulacja działu zamówień sklepu z grzejnikami, oparta na mojej dawnej pracy. Kliknij przykładowy mail albo wklej własny: program go posortuje, przeczyta zamówienie, sprawdzi je z katalogiem i, jeśli nic nie wymaga człowieka, przygotuje szkic odpowiedzi. Wszystko działa w Twojej przeglądarce na prawdziwym kodzie z repozytorium. Sklep „Grzejniki Zorza”, produkty, ceny i klienci są fikcyjne. Nic nie jest wysyłane. Komunikaty kontroli są po angielsku, tak jak w kodzie.</p>
+    <div class="status" id="status">Uruchamiam Pythona w przeglądarce (ok. 15 MB, pierwszy raz kilka sekund)…</div>
+  </header>
+
+  <div class="grid">
+    <section class="panel tray" aria-label="Przykładowe maile">
+      <div id="groups"></div>
+      <div class="group">
+        <h2>Twój mail</h2>
+        <textarea id="own" aria-label="Wklej treść maila">Dzień dobry, chcę zamówić grzejnik Vega 1800x600 biały, podłączenie boczne, płatność przelewem.
+Tel. 600 123 456
+Adres: ul. Przykładowa 3, 00-950 Testowo</textarea>
+        <div class="row"><button type="button" id="check" disabled>Sprawdź mail</button></div>
+      </div>
+    </section>
+
+    <section class="panel" id="result" aria-live="polite"><p class="empty">Wybierz mail z listy po lewej.</p></section>
+  </div>
+
+  <section class="panel">
+    <h2>System sprzedaży i płatności (symulacja)</h2>
+    <div class="desk2">
+      <div>
+        <div class="row"><span class="kv">Czas w symulacji</span><span class="clock" id="clock">-</span></div>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="ghost" id="plus6" disabled>+6 godzin</button>
+          <button type="button" class="ghost" id="plus24" disabled>+24 godziny</button>
+        </div>
+        <h3>Dokumenty sprzedaży</h3>
+        <div id="docs" class="tablebox"><p class="empty">Pusto. Otwórz poprawne zamówienie i kliknij „Wpisz do systemu”.</p></div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Nieopłacone po 24 godzinach</h3>
+        <p class="kv" style="margin:0 0 8px">Zamówienie na przelew bez wpłaty po 24 godzinach dostaje gotowy mail z pytaniem. Wpłata z numerem zamówienia i właściwą kwotą zamyka sprawę.</p>
+        <div id="reminders"><p class="empty">Nic do przypomnienia.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="py/pyodide.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const SHOP = "demo-pl";
+
+const ORDER_OK = `Nowe zamówienie nr 18400
+1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.
+Sposób płatności: przelew tradycyjny
+Telefon: 600 123 456
+Adres dostawy: ul. Testowa 5, 00-001 Testowo`;
+
+const GROUPS = [
+  ["Zamówienia", [
+    ["Poprawne zamówienie (przelew)", "szkic gotowy", ORDER_OK],
+    ["Poprawne z zaworami Aqua Duo", "szkic z zaworami", `Nowe zamówienie nr 18401
+1. Grzejnik Lyra 1500x500 biały, podłączenie dolne środkowe 50 mm - 1 szt.
+2. Zestaw zaworów Aqua Duo biały - 1 szt.
+Sposób płatności: przelew tradycyjny
+Telefon: 601 234 567`],
+    ["Zamówienie mailem, bez koloru", "pytanie do klienta", `Dzień dobry, chciałbym zamówić grzejnik Orion 1200x500, rurki mam z podłogi 5 cm od siebie. Zapłacę za pobraniem.
+Tel. 602 345 678, adres: ul. Polna 2, 00-950 Testowo`],
+  ]],
+  ["Błędy klienta", [
+    ["Zawór nie pasuje do grzejnika", "Aqua Trio do Nova", `Nowe zamówienie nr 18502
+1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.
+2. Zestaw zaworów Aqua Trio biały - 1 szt.
+Sposób płatności: przelew tradycyjny`],
+    ["Zawory w innym kolorze", "chrom do białego", `Nowe zamówienie nr 18503
+1. Grzejnik Orion 1800x600 biały, podłączenie dolne sx - 1 szt.
+2. Zestaw zaworów Aqua Trio chrom - 1 szt.
+Sposób płatności: przelew tradycyjny`],
+    ["Za mocna grzałka", "1200 W do Sigma 800x500", `Nowe zamówienie nr 18504
+1. Grzejnik Sigma 800x500 biały, elektryczny - 1 szt.
+2. Grzałka 1200 W - 1 szt.
+Sposób płatności: przelew tradycyjny`],
+    ["Grzałka do grzejnika wodnego", "Nova nie jest elektryczna", `Dzień dobry, chcę zamówić grzejnik Nova 780x500 biały z grzałką 600W, płatność przelewem.
+Tel. 600 123 456, adres: ul. Testowa 1, 00-950 Testowo`],
+    ["Telefon ma 8 cyfr", "600 12 345", `Nowe zamówienie nr 18501
+1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.
+Sposób płatności: przelew tradycyjny
+Telefon: 600 12 345`],
+    ["Literówka w adresie e-mail", "wp.p zamiast wp.pl", `Nowe zamówienie nr 18507
+1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.
+Sposób płatności: przelew tradycyjny
+E-mail: jan.kowalski@wp.p
+Telefon: +48 600 123 456`],
+    ["Zły kod pocztowy", "00-95", `Dzień dobry, chcę zamówić Nova 780x500 biały, podłączenie boczne, płatność przelewem.
+Tel. 600 123 456
+Adres: ul. Testowa 1, 00-95 Testowo`],
+    ["Dwa kolory jednego grzejnika", "„biała, a właściwie…”", `Dzień dobry, chcę zamówić Vega 1800x600 białą, a właściwie czarny mat, podłączenie boczne, płatność przelewem.
+Tel. 600 123 456, adres: ul. Testowa 1, 00-950 Testowo`],
+    ["Dwie metody płatności", "przelew albo pobranie", `Chcę zamówić Nova 780x500 biały, boczne, zapłacę przelewem albo za pobraniem.
+Tel. 600 123 456, adres: ul. Testowa 1, 00-950 Testowo`],
+    ["Nietypowa ilość", "40 sztuk", `Nowe zamówienie nr 18515
+1. Grzejnik Nova 780x500 biały, podłączenie boczne - 40 szt.
+Sposób płatności: przelew tradycyjny`],
+  ]],
+  ["Inne maile", [
+    ["Prośba o wycenę", "szkic z cenami", "Dzień dobry, proszę o wycenę grzejnika Vega 1800x600 w kolorze antracyt."],
+    ["Wycena bez koloru", "pytanie do klienta", "Ile kosztuje Orion 1800x600? Dziękuję, Marek"],
+    ["Zwrot maila (zły adres)", "gmial.com", `Wiadomość nie została dostarczona do jan.kowalsky@gmial.com
+Adres nie istnieje lub nie może odbierać poczty.
+Mail Delivery Subsystem`],
+    ["Faktura ze złym NIP", "cyfra kontrolna", "Proszę o fakturę na firmę Testowa Sp. z o.o., NIP 123-456-78-90, do zamówienia 18420."],
+    ["Zmiana koloru", "do człowieka", "Dzień dobry, w zamówieniu 18400 pomyliłem się, proszę zmienić kolor na czarny mat."],
+    ["Reklamacja", "do człowieka", "Dzień dobry, grzejnik przyszedł z wgnieceniem na boku, w paczce brakowało też maskownic."],
+    ["Spam", "bez odpowiedzi", "Pozycjonowanie stron! Kliknij tutaj i zwiększ sprzedaż o 300%. Darmowy audyt."],
+  ]],
+  ["Płatności (najpierw wpisz zamówienie 18400)", [
+    ["Wpłata za 18400, dobra kwota", "księguje wpłatę", "Dzień dobry, w załączniku potwierdzenie przelewu za zamówienie 18400, kwota 519,99 zł."],
+    ["Wpłata za 18400, zła kwota", "nie księguje", "Dzień dobry, w załączniku potwierdzenie przelewu za zamówienie 18400, kwota 159,99 zł."],
+  ]],
+];
+
+let py = null, current = null;
+
+function renderTray() {
+  let i = 0;
+  $("groups").innerHTML = GROUPS.map(([title, items]) =>
+    `<div class="group"><h2>${esc(title)}</h2>` +
+    items.map(([name, hint]) => `<button type="button" class="scn" data-i="${i++}">${esc(name)} <small>${esc(hint)}</small></button>`).join("") +
+    "</div>").join("");
+  const flat = GROUPS.flatMap(([, items]) => items);
+  document.querySelectorAll(".scn").forEach((el) => el.addEventListener("click", () => {
+    if (!py) return;
+    document.querySelectorAll(".scn").forEach((b) => b.classList.toggle("sel", b === el));
+    run(flat[+el.dataset.i][2]);
+    if (window.innerWidth < 900) $("result").scrollIntoView({ behavior: "smooth" });
+  }));
+}
+
+function call(name, ...args) {
+  const fn = py.globals.get(name);
+  const out = fn(...args);
+  fn.destroy();
+  return JSON.parse(out);
+}
+
+const NO_REPLY = ["spam", "unclear", "waiting", "bounce"];
+
+function run(text) {
+  current = text;
+  const d = call("process", SHOP, text), t = d.triage, c = d.card;
+  const pill = d.draft_html ? '<span class="pill p-ok">szkic gotowy</span>'
+    : NO_REPLY.includes(t.category) ? '<span class="pill p-skip">bez odpowiedzi</span>'
+    : '<span class="pill p-warn">do człowieka</span>';
+  let h = `<div class="verdict">${pill}<span class="cat">${esc(t.label)}</span><span class="kv">pewność: ${t.confidence === "high" ? "wysoka" : "niska"}</span></div>
+    <p style="margin:6px 0 0">${esc(t.action)}</p>
+    <h3>Mail</h3><pre class="msg">${esc(text)}</pre>`;
+  if (c && c.items.length) {
+    h += `<h3>Odczytane zamówienie</h3><div class="tablebox"><table><tr><th>Produkt</th><th>Rozmiar / moc</th><th>Kolor</th><th>Podłączenie</th><th>Ilość</th></tr>` +
+      c.items.map((it) => `<tr><td>${esc(it.name)}</td><td>${esc(it.size || (it.power ? it.power + " W" : "-"))}</td><td>${esc(it.colour || "-")}</td><td>${esc(it.connection || "-")}</td><td>${esc(it.qty)}</td></tr>`).join("") +
+      `</table></div><p class="kv">Płatność <b>${esc(c.payment || "-")}</b> · nr zamówienia <b>${esc(c.order_no || "-")}</b> · telefon ${c.has_phone ? "jest" : "brak"} · adres ${c.has_address ? "jest" : "brak"}</p>`;
+  }
+  const flags = [];
+  if (c) {
+    c.issues.forEach((s) => flags.push(`<li class="bad">${esc(s)}</li>`));
+    // A drafted quote does not need the payment or connection yet; those come with the order.
+    if (!(t.category === "quote" && d.draft_html)) c.missing.forEach((s) => flags.push(`<li class="miss">Brakuje: ${esc(s)}</li>`));
+    c.notes.forEach((s) => flags.push(`<li class="note">${esc(s)}</li>`));
+  }
+  d.blocked.filter((s) => !c || (!c.issues.includes(s) && !s.startsWith("Missing:"))).forEach((s) => flags.push(`<li class="miss">${esc(s)}</li>`));
+  if (flags.length) h += `<h3>Kontrole</h3><ul class="flags">${flags.join("")}</ul>`;
+  if (d.facts.length) h += `<h3>Z katalogu i systemu</h3><ul class="flags">${d.facts.map((f) => `<li class="fact">${esc(f).replace(/`([^`]+)`/g, "<code>$1</code>")}</li>`).join("")}</ul>`;
+  if (d.change && d.change.summary.length) h += `<h3>Klient chce zmienić${d.change.order_no ? " (zamówienie " + esc(d.change.order_no) + ")" : ""}</h3><ul class="flags">${d.change.summary.map((x) => `<li class="miss">${esc(x)}</li>`).join("")}</ul>`;
+  if (d.ask) h += `<h3>Zapytaj klienta</h3><p class="ask">${esc(d.ask)}</p>`;
+  if (d.draft_html) h += `<h3>Szkic odpowiedzi <span class="kv">(formułki: ${esc(d.commands.join(" "))})</span></h3><div class="mail">${d.draft_html}</div>`;
+  else if (!NO_REPLY.includes(t.category)) h += `<h3>Szkic odpowiedzi</h3><p class="empty">Brak szkicu: ten mail wymaga człowieka${flags.length ? " (powód w kontrolach wyżej)" : ""}.</p>`;
+  if (c && d.draft_html) h += `<div class="row" style="margin-top:14px"><button type="button" id="enter">Wpisz do systemu sprzedaży</button><span class="kv" id="enterMsg"></span></div>`;
+  $("result").innerHTML = h;
+  if ($("enter")) $("enter").addEventListener("click", enter);
+  refresh();
+}
+
+function enter() {
+  const doc = call("enter", SHOP, current);
+  $("enterMsg").textContent = doc.error ? doc.error : (doc.existing ? doc.warnings.join(" ") : `Wpisano jako ${doc.number}, ${doc.total.toFixed(2)} zł.`);
+  $("enter").disabled = true;
+  refresh();
+}
+
+function refresh(s) {
+  s = s || call("state");
+  $("clock").textContent = s.now;
+  $("docs").innerHTML = s.docs.length ? `<table><tr><th>Dokument</th><th>Zamówienie</th><th>Wpisano</th><th>Płatność</th><th>Kwota</th><th>Wpłata</th></tr>` +
+    s.docs.map((d) => `<tr><td>${esc(d.number)}</td><td>${esc(d.order_no || "-")}</td><td>${esc(d.at)}</td><td>${esc(d.payment)}</td><td>${d.total.toFixed(2)}</td><td>${d.paid ? "zaksięgowana" : "brak"}</td></tr>`).join("") + "</table>"
+    : '<p class="empty">Pusto. Otwórz poprawne zamówienie i kliknij „Wpisz do systemu sprzedaży”.</p>';
+  const rows = call("reminders", SHOP);
+  $("reminders").innerHTML = rows.length ? rows.map((r) => `<p class="kv"><b>${esc(r.number)}</b> · zamówienie ${esc(r.order_no || "-")} · ${esc(r.hours)} h bez wpłaty · ${Number(r.total).toFixed(2)} zł</p><div class="mail">${r.draft_html}</div>`).join("")
+    : '<p class="empty">Nic do przypomnienia. Wpisz zamówienie na przelew i przesuń czas o 24 godziny.</p>';
+}
+
+async function boot() {
+  renderTray();
+  try {
+    const base = new URL("py/", location.href).href;
+    // The standard library is a zip; it is published under a .wasm name because artifacts do not serve .zip files.
+    py = await loadPyodide({ indexURL: base, stdLibURL: base + "python_stdlib.wasm" });
+    const files = await (await fetch("bundle.json")).json();
+    for (const [path, text] of Object.entries(files)) {
+      const full = "/home/pyodide/od/" + path;
+      py.FS.mkdirTree(full.slice(0, full.lastIndexOf("/")));
+      py.FS.writeFile(full, text);
+    }
+    py.runPython(`import sys, os
+sys.path.insert(0, "/home/pyodide/od")
+os.environ["ORDERDESK_DATA"] = "/home/pyodide/od/data/demo-pl"
+exec(open("/home/pyodide/od/demo.py", encoding="utf-8").read())`);
+    $("status").textContent = "Gotowe. Wybierz mail z listy albo wklej własny.";
+    ["check", "plus6", "plus24"].forEach((id) => { $(id).disabled = false; });
+    document.querySelector(".scn").click();
+  } catch (err) {
+    $("status").textContent = "Nie udało się uruchomić Pythona w tej przeglądarce: " + err.message;
+  }
+}
+
+$("check").addEventListener("click", () => { document.querySelectorAll(".scn").forEach((b) => b.classList.remove("sel")); run($("own").value); });
+$("plus6").addEventListener("click", () => refresh(call("advance", 6)));
+$("plus24").addEventListener("click", () => refresh(call("advance", 24)));
+boot();
+</script>

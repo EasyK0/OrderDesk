@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Browser demo (`web-demo/`): the package runs in Pyodide with clickable example mails for every check, the sales book, a simulated clock and the 24-hour payment reminder.
 - Customer mistakes the order desk has to catch, each with a plain sentence for the operator and no draft:
   - a phone number with the wrong number of digits (`phone_digits`), a mistyped mail provider in the customer's e-mail ("gmial.com", "wp.p"), a malformed postcode (`postcode`);
   - a quantity of 0 or 10 and more of one product (`unusual_qty`), two colours for one radiator, two payment methods in one message, a mistyped finish ("white mtat") is asked for instead of read as White;
