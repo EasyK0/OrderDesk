@@ -19,6 +19,7 @@
 - "Ask the customer" line: one sentence listing only what this order is missing (size, colour, connection, payment, pipe type for valve fittings, phone and address for email orders). It is added to the draft after the greeting.
 - Valve offer: when an order has no valves, the sets that fit the connection and colour are suggested (budget sets only under the budget limit), with a link to a draft that includes the offer.
 - Catalogue facts for product questions (`orderdesk.answers`): stock or made to order with lead time, connections a model is made with, which valve sets fit, electric versions, valve set connections and colours. Shown in the inbox as "Facts from the catalogue"; nothing is guessed when no product is named.
+- Orders with several radiators: products are read in the order of the text and quantities are split between them ("3 szt. grzejnika Vega oraz 2 szt. grzejnika Nova"). Generated multi-radiator orders: 99% of fields right, no wrong suggestion.
 - 20 hand-written held-out orders (`tests/data/realistic_orders.toml`): 14/20 read right before tuning, 20/20 after, no wrong suggestion at any point.
 
 

@@ -600,3 +600,47 @@ class OrderCases:
                 body += f" I will pay by {pay}."
             body += f" Total {total:.0f} PLN."
         return g.wrap(body, lang)
+
+    def make_multi(self) -> OrderCase:
+        """Two or three radiators in one order, sometimes one with a connection it is not made with."""
+        lang = self.r.choice(["pl", "en"])
+        wrong = self.r.random() < 0.3
+        rads = [self._radiator("ok") for _ in range(self.r.choice([2, 2, 3]))]
+        if wrong:
+            rads[-1] = self._radiator("connection")
+        payment = self.r.choice(list(PAYMENTS))
+        g, no = self.g, self.g.order_no()
+        pay = self.r.choice(PAYMENTS[payment])
+        style = self.r.choice(["notification", "list", "sentence"])
+        lines = []
+        for i, rad in enumerate(rads, 1):
+            colour, conn = self._words(rad, lang)
+            if style == "notification":
+                lines.append(
+                    f"{i}. Grzejnik {rad['name']} {rad['size']} {colour}, podłączenie {conn} - {rad['qty']} szt."
+                    if lang == "pl"
+                    else f"{rad['qty']} x {rad['name']} radiator {rad['size']}, {colour}, {conn}"
+                )
+            elif style == "list":
+                lines.append(f"- {rad['name']} {rad['size']} {colour}, {conn}, {rad['qty']} szt.")
+            else:
+                rad["qty"] = 1  # no quantity in running text
+                lines.append(f"{rad['name']} {rad['size']} w kolorze {colour}, podłączenie {conn}"
+                             if lang == "pl" else f"{rad['name']} {rad['size']} in {colour}, {conn}")  # fmt: skip
+        if style == "notification":
+            head = f"Numer zamówienia: {no}" if lang == "pl" else f"Order number: {no}"
+            tail = f"Sposób płatności: {pay}" if lang == "pl" else f"Payment method: {pay}"
+            text = "\n".join([head, *lines, tail])
+        elif style == "list":
+            text = g.wrap("Zamawiam:\n" + "\n".join(lines) + f"\nPłatność: {pay}.", "pl")
+        else:
+            joiner = " oraz " if lang == "pl" else " and "
+            intro = "Chciałbym zamówić " if lang == "pl" else "I would like to order "
+            outro = f". Płatność: {pay}." if lang == "pl" else f". Payment: {pay}."
+            text = g.wrap(intro + joiner.join(lines) + outro, lang)
+        codes = {"connection"} if wrong else set()
+        commands = []
+        if not wrong:
+            stock = all(r["colour"] in IN_STOCK.get(r["name"], []) for r in rads)
+            commands = [payment, "2-4 days" if stock else "5-7 weeks"]
+        return OrderCase(text, "multi", rads, payment, 0.0, codes, commands, lang)

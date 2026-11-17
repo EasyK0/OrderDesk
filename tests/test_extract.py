@@ -173,3 +173,28 @@ def test_valve_offer_matches_connection_colour_and_budget(reader):
     assert reader.card("Polar 900x400 black gloss, bottom 50 mm, bank transfer").offer == ["duo"]
     assert reader.card("Nova 900x400 white, side, bank transfer").offer == []  # no set for side connections
     assert reader.card("Polar 900x400 white, bottom 50 mm, Aqua Duo white, bank transfer").offer == []
+
+
+def test_quantities_are_split_between_products(reader):
+    card = reader.read(
+        "Chciałbym zamówić 3 szt. grzejnika Vega 1800x600 biały oraz 2 szt. grzejnika Nova 780x500 biały."
+    )
+    assert [(r.name, r.qty) for r in card.radiators] == [("Vega", 3), ("Nova", 2)]
+
+
+def test_products_keep_the_order_of_the_text(reader):
+    card = reader.read("Delta Line 1500x180 white, side and Atlas 1200x500 white, side")
+    assert [r.name for r in card.radiators] == ["Delta Line", "Atlas"]
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_generated_multi_radiator_orders(reader, seed):
+    cases, right = mailgen.OrderCases(seed), 0
+    for _ in range(300):
+        case = cases.make_multi()
+        card = reader.card(case.text)
+        assert not card.commands or card.commands == case.expect_commands, case.text
+        assert case.expect_codes <= set(card.codes), case.text
+        got = [(r.name, r.size, r.colour, r.connection, r.qty) for r in card.radiators]
+        right += got == [(r["name"], r["size"], r["colour"], r["connection"], r["qty"]) for r in case.items]
+    assert right / 300 > 0.97

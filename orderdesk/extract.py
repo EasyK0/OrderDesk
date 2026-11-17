@@ -29,6 +29,7 @@ TOTAL_RE = re.compile(
     r"(\d[\d ]*(?:[.,]\d{2})?)\s*(?:pln|zł|zl)",
     re.I,
 )
+QTY_PREFIX_RE = re.compile(r"(?<!\w)\d{1,2}\s*(?:x|szt\.?|sztuk\w*|pcs?)(?:\s+[a-z]+){0,2}\s*$")
 HW_RE = re.compile(
     r"(?:wysoko\w*|height|wys\.?)\s*:?\s*(\d{3,4})\s*(?:mm)?\W{1,3}"
     r"(?:szeroko\w*|width|szer\.?)\s*:?\s*(\d{3,4})"
@@ -226,33 +227,39 @@ class Reader:
                 break
 
         for segment in self._segments(text):
-            for model, rx in self.model_re.items():
-                last_end = 0
-                for hit in rx.finditer(segment):
-                    rest = segment[hit.end() :]
-                    nxt = min(
-                        [
-                            m.start()
-                            for r in [*self.model_re.values(), *self.valve_re.values()]
-                            for m in r.finditer(rest)
-                        ]
-                        or [len(rest)]
+            hits = sorted(
+                [
+                    (m.start(), m.end(), "radiator", name)
+                    for name, rx in self.model_re.items()
+                    for m in rx.finditer(segment)
+                ]
+                + [
+                    (m.start(), m.end(), "valves", name)
+                    for name, rx in self.valve_re.items()
+                    for m in rx.finditer(segment)
+                ]
+            )
+            lead = segment[: hits[0][0]] if hits else ""
+            for i, (begin, _end, kind, name) in enumerate(hits):
+                piece = segment[begin : hits[i + 1][0] if i + 1 < len(hits) else len(segment)]
+                # "... oraz 2 szt. grzejnika" at the end belongs to the next product.
+                tail = QTY_PREFIX_RE.search(piece) if i + 1 < len(hits) else None
+                if tail:
+                    piece = piece[: tail.start()]
+                qty = self._qty(piece, lead)
+                lead = tail.group() if tail else ""
+                if kind == "radiator":
+                    item = Item(
+                        "radiator",
+                        name,
+                        size=self._size(piece),
+                        colour=self._colour(piece),
+                        connection=self._connection(piece),
+                        qty=qty,
                     )
-                    piece = segment[hit.start() : hit.end() + nxt]
-                    card.items.append(
-                        Item(
-                            "radiator",
-                            model,
-                            size=self._size(piece),
-                            colour=self._colour(piece),
-                            connection=self._connection(piece),
-                            qty=self._qty(piece, segment[last_end : hit.start()]),
-                        )
-                    )
-            for valve, rx in self.valve_re.items():
-                for hit in rx.finditer(segment):
-                    piece = segment[hit.start() :]
-                    card.items.append(Item("valves", valve, colour=self._colour(piece), qty=self._qty(piece)))
+                else:
+                    item = Item("valves", name, colour=self._colour(piece), qty=qty)
+                card.items.append(item)
         if not card.valves and self.valve_word_re.search(text):
             card.mentions_valves = True
         card.fittings_stated = bool(self.fittings_re.search(text))
