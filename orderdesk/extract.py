@@ -64,6 +64,7 @@ class Card:
     fittings_stated: bool = False
     ask: list[str] = field(default_factory=list)
     offer: list[str] = field(default_factory=list)
+    ask_words: tuple[str, str] = ("Please also let us know", "and")
     issues: list[str] = field(default_factory=list)
     codes: list[str] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)
@@ -80,8 +81,9 @@ class Card:
         """One sentence the operator can paste: "Please also let us know: ..."."""
         if not self.ask:
             return ""
+        prefix, conj = self.ask_words
         items = self.ask if len(self.ask) == 1 else [", ".join(self.ask[:-1]), self.ask[-1]]
-        return "Please also let us know " + " and ".join(items) + "."
+        return f"{prefix} " + f" {conj} ".join(items) + "."
 
     @property
     def radiators(self) -> list[Item]:
@@ -214,6 +216,8 @@ class Reader:
     def read(self, message: str) -> Card:
         message, _ = strip_quoted(message)
         card = Card()
+        texts = self.shop.settings.get("texts", {})
+        card.ask_words = (texts.get("ask_prefix", card.ask_words[0]), texts.get("ask_and", card.ask_words[1]))
         text = self._fix_typos(fold(message), card)
         text = re.sub(r"(\d)(mm|cm)\b", r"\1 \2", text)  # "50mm" -> "50 mm"
 

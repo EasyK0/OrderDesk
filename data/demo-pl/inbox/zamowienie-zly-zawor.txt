@@ -1,0 +1,9 @@
+expect: order
+---
+Nowe zamówienie nr 20120
+
+Numer zamówienia: 20120
+1. Grzejnik Cirrus 1140x500 chrom, podłączenie dolne SX - 1 szt.
+2. Zestaw zaworów Aqua Duo, chrom - 1 szt.
+Sposób płatności: Przelewy24
+Suma: 1 380,00 zł

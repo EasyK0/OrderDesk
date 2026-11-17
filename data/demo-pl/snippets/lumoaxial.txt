@@ -1,0 +1,10 @@
+kind: valves
+summary: Tańszy zestaw Lumo Axial, podłączenie dolne SX
+name: LUMO AXIAL
+intro: zawory-tanie
+budget: true
+---
+@price Biały, Czarny mat, Chrom = 199
+https://grzejniki-zorza.example/zawory/lumo-axial
+
++ MASKOWNICE

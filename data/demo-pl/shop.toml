@@ -1,0 +1,29 @@
+# Polish demo shop. Everything here is fictional: the shop, its texts, prices
+# and products. It shows that the engine runs on data: same code, other language.
+[shop]
+name = "Grzejniki Zorza"
+sign_off = "Pozdrawiam"
+currency = "PLN"
+language = "pl"
+
+[style]
+font = "Arial,Helvetica,sans-serif"
+size = "12pt"
+text = "#000000"
+highlight = "#ff0000"
+link = "#1155cc"
+
+[rules]
+budget_limit = 1000
+default_time_unit = "weeks"
+
+[texts]
+ask_prefix = "Proszę jeszcze o informację:"
+ask_and = "oraz"
+
+[colours]
+"Biały" = ["bialy", "white", "biały ral 9016", "ral 9016"]
+"Biały mat" = ["bialy mat", "biały matowy", "white matt"]
+"Czarny mat" = ["czarny matowy", "black matt"]
+"Czarny połysk" = ["czarny polysk", "black gloss"]
+"Chrom" = ["chromowany", "chrome"]

@@ -32,6 +32,8 @@
 - Pasted HTML emails are turned into text (entities, `<br>`, `<blockquote>` kept as a quote so it is ignored); zero-width and direction marks, non-breaking spaces and decomposed Polish letters are cleaned; input is cut at 50,000 characters.
 - Stress tests: empty, binary, emoji, 200,000-character and repeated-word messages never crash and never get a draft. 1,000 generated messages are processed in about 4 seconds.
 - `orderdesk simulate [--seed N] [-n 200]`: a fictional working day, scored against the generator's right answers (sorted right, drafts ready, planted mistakes caught, wrong drafts). Five days of 1,000 messages: 99.4-99.9% sorted right, 26-30% get a draft, 506/506 planted mistakes caught, 0 wrong drafts.
+- Polish demo shop (`data/demo-pl`, fictional "Grzejniki Zorza"): Polish snippets, catalogue, triage labels and command names (`przelew`, `pobranie`, `oplacone`, `potwierdzone`), run with `ORDERDESK_DATA=data/demo-pl`. Same code, other data.
+- Shop language setting: Polish lead times with correct plurals (1 tydzień, 2-4 tygodnie, 5-7 tygodni), Polish price lines (`CENA`, `za komplet`, `lub`, `do wyboru`), configurable ask line and triage fallback labels.
 - 20 hand-written held-out orders (`tests/data/realistic_orders.toml`): 14/20 read right before tuning, 20/20 after, no wrong suggestion at any point.
 
 

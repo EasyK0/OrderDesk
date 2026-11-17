@@ -32,6 +32,8 @@ def create_app(shop: Shop | None = None) -> Flask:
         """Demo messages first, then fictional generated ones (same seed, same inbox)."""
         seed = request.args.get("seed", default=1, type=int)
         count = max(0, min(request.args.get("n", default=20, type=int), 200))
+        if app.config["SHOP"].settings.get("shop", {}).get("language", "en") != "en":
+            count = 0  # the generator writes for the English demo catalogue
         rows = [{"id": m["id"], "source": "demo", "text": m["text"]} for m in demo_inbox()]
         gen, cases = Generator(seed), OrderCases(seed)
         for i in range(count):

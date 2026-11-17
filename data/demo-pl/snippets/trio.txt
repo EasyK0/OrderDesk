@@ -1,0 +1,20 @@
+kind: valves
+summary: Zestaw termostatyczny Aqua Trio, podłączenie dolne SX
+name: Zestaw zaworów Aqua Trio
+intro: zawory
+---
+@price Biały, Chrom = 370
+@price Biały mat, Czarny mat = 390
+W zestawie: głowica termostatyczna, zawór trójosiowy termostatyczny, zawór powrotny, maskownice i złączki do Państwa instalacji, wszystko w jednym kolorze. Zdjęcia:
+
+https://grzejniki-zorza.example/zawory/aqua-trio
+
+Do zamówienia zaworów potrzebuję informacji:
+
+- rodzaj złączek:
+a) PEX 16x2 mm;
+b) miedź 15 mm;
+- po której stronie jest zasilanie, patrząc na ścianę:
+a) z lewej, głowica po lewej;
+b) z prawej, głowica po prawej;
+@ifnocolour - kolor zaworów.

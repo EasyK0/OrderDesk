@@ -1,0 +1,3 @@
+expect: question
+---
+Dzień dobry, czy Nova 780x500 w kolorze białym jest od ręki? Remont kończy się za dwa tygodnie.
