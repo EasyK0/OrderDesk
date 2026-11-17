@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from .answers import facts
 from .composer import compose
 from .extract import Card, Reader, load_catalog
 from .render import to_html, to_text
@@ -18,6 +19,7 @@ from .snippets import Shop, data_dir
 from .triage import Triage, classify
 
 ORDER_CATEGORIES = {"order", "order_request"}
+FACT_CATEGORIES = {"question", "quote", "change", "details", "order_request", "chase", "complaint"}
 
 
 @dataclass
@@ -31,6 +33,7 @@ class Result:
     blocked: list[str] = field(default_factory=list)
     ask: str = ""
     offer_line: str = ""
+    facts: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         card = None
@@ -55,6 +58,7 @@ class Result:
             "blocked": self.blocked,
             "ask": self.ask,
             "offer_line": self.offer_line,
+            "facts": self.facts,
         }
 
 
@@ -70,6 +74,8 @@ class Desk:
             result.blocked.append(f"{triage.label}: {triage.action}")
             return result
 
+        if triage.category in FACT_CATEGORIES:
+            result.facts = facts(message, self.reader)
         commands = list(triage.commands)
         if triage.category in ORDER_CATEGORIES:
             card = self.reader.card(message)
