@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+- Customer mistakes the order desk has to catch, each with a plain sentence for the operator and no draft:
+  - a phone number with the wrong number of digits (`phone_digits`), a mistyped mail provider in the customer's e-mail ("gmial.com", "wp.p"), a malformed postcode (`postcode`);
+  - a quantity of 0 or 10 and more of one product (`unusual_qty`), two colours for one radiator, two payment methods in one message, a mistyped finish ("white mtat") is asked for instead of read as White;
+  - heaters (`[heaters]` in the catalogue): a heater on a radiator that cannot run on electricity, a power that is not made, or too strong or too weak for the radiator's size, with the power that fits; heaters are priced in the sales system.
+- Returned emails ("bounce" category): never a reply; the address that failed is shown with a likely fix ("probably ...@gmail.com").
+- Quotes from the price list: when every product has a model, size and colour, the reply is drafted from the `quote`/`wycena` snippets with prices and lead times; with anything missing, a delivery question or another question, the prices that can be given are shown and a person writes the reply.
+- Unpaid orders: a bank-transfer order with no payment after `unpaid_days` (7) gets a "have you paid, or should we cancel?" draft (`/api/reminders`, "Unpaid orders" in the inbox). A proof of payment that names the order number books the payment; a wrong amount or an unknown order number is not booked and goes to a person.
+- Invoice requests: the tax number (NIP) check digit is verified. Change requests for an order number that is not in the sales system say so.
+- `tests/data/desk_round14.toml` (23 customer mistakes) and `tests/test_customer_mistakes.py`. The set was written the same evening as some of the checks, so it is not a before/after measurement for them; for the checks written after it (quantity, postcode, two colours, two payment methods, NIP) it was 18/23 right with 4 wrong drafts before, 23/23 after.
+- The day simulation pays for orders that were really entered, plants wrong amounts (all stopped) and checks that a drafted quote prices the radiator that was asked about. It found the "white mtat" bug.
+
 ### Fixed
 - Round 13, a new held-out set of 16 messages (`tests/data/desk_round13.toml`), 12/16 right and 0 wrong drafts before fixes, 16/16 after: a colleague's short note above a forwarded customer message now scores the forwarded body; "confirmed, and I've just paid" was unclear; "W paczce brakowało maskownic" was not read as a complaint; "Could you add … to my order 18440?" was read as a question.
 - "We'd like to order …" was unclear; chase messages without Polish letters ("czekam juz 2 tygodnie na odpowiedz") were read as questions; "czy Polar jest w kolorze chrom" gave no catalogue facts.

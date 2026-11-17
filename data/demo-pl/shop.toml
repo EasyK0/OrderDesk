@@ -15,11 +15,19 @@ link = "#1155cc"
 
 [rules]
 budget_limit = 1000
+phone_digits = 9      # Polish numbers; a different count is flagged
+unpaid_days = 7
+unusual_qty = 10       # this many of one product is checked with the customer
+postcode = "\\d{2}-\\d{3}"   # Polish postcodes; a malformed one is flagged
+unpaid_payments = ["przelew"]
+unpaid_reminder = "nieoplacone"
 default_time_unit = "weeks"
 
 [texts]
 ask_prefix = "Proszę jeszcze o informację:"
 ask_and = "oraz"
+order_ref = "Numer zamówienia: {order_no}, kwota: {total} zł."
+quote_line = "{item}: {price} zł brutto/szt., czas realizacji {lead}"
 
 [colours]
 "Biały" = ["bialy", "white", "biały ral 9016", "ral 9016"]

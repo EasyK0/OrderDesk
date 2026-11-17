@@ -1,0 +1,198 @@
+# Held-out set 5, written 2026-11-17: mistakes customers make. Some checks
+# (bounce, phone, e-mail, heater, quote) were written the same evening, so this
+# set is not "before tuning" for them. Fictional people and data.
+
+[[case]]
+id = "bounce-mistyped-provider"
+text = """Wiadomość nie została dostarczona do jan.kowalsky@gmial.com
+Adres nie istnieje lub nie może odbierać poczty.
+Mail Delivery Subsystem"""
+category = ["bounce"]
+draft = false
+facts = ["gmail.com"]
+
+[[case]]
+id = "bounce-english"
+text = "Delivery Status Notification (Failure)\nAddress not found. Your message wasn't delivered to anna@exmaple.com because the address couldn't be found."
+category = ["bounce"]
+draft = false
+
+[[case]]
+id = "phone-eight-digits"
+text = """Nowe zamówienie nr 18501
+1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.
+Sposób płatności: przelew tradycyjny
+Telefon: 600 12 345"""
+category = ["order"]
+draft = false
+flags = ["phone"]
+
+[[case]]
+id = "phone-ten-digits"
+text = """New order no. 18510
+1. Radiator Nova 780x500 White, side connection - 1 pc.
+Payment method: bank transfer
+Phone: 600 123 4567"""
+category = ["order"]
+draft = false
+flags = ["phone"]
+
+[[case]]
+id = "phone-with-country-code-ok"
+text = """New order no. 18511
+1. Radiator Nova 780x500 White, side connection - 1 pc.
+Payment method: bank transfer
+Phone: +48 600 123 456"""
+category = ["order"]
+draft = true
+commands = ["transfer", "2-4 days"]
+
+[[case]]
+id = "email-mistyped-provider"
+text = """Nowe zamówienie nr 18507
+1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.
+Sposób płatności: przelew tradycyjny
+E-mail: jan.kowalski@wp.p"""
+category = ["order"]
+draft = false
+flags = ["email"]
+
+[[case]]
+id = "valve-does-not-fit"
+text = """Nowe zamówienie nr 18502
+1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.
+2. Zestaw zaworów Aqua Trio biały - 1 szt.
+Sposób płatności: przelew tradycyjny"""
+category = ["order"]
+draft = false
+flags = ["valve_fit"]
+
+[[case]]
+id = "valve-colour-differs"
+text = """New order no. 18503
+1. Radiator Orion 1800x600 White, bottom SX connection - 1 pc.
+2. Aqua Trio valve set Chrome - 1 pc.
+Payment method: bank transfer"""
+category = ["order"]
+draft = false
+flags = ["colour_mismatch"]
+
+[[case]]
+id = "heater-too-strong"
+text = """Nowe zamówienie nr 18504
+1. Grzejnik Sigma 800x500 biały, elektryczny - 1 szt.
+2. Grzałka 1200 W - 1 szt.
+Sposób płatności: przelew tradycyjny"""
+category = ["order"]
+draft = false
+flags = ["heater_power"]
+
+[[case]]
+id = "heater-too-weak"
+text = """New order no. 18512
+1. Radiator Fjord 1800x600 White, electric - 1 pc.
+2. Heating element 300 W - 1 pc.
+Payment method: bank transfer"""
+category = ["order"]
+draft = false
+flags = ["heater_power"]
+
+[[case]]
+id = "heater-on-water-radiator"
+text = "Dzień dobry, chcę zamówić grzejnik Nova 780x500 biały z grzałką 600W, płatność przelewem. Tel. 600 123 456, adres: ul. Testowa 1, 00-950 Testowo"
+category = ["order_request"]
+draft = false
+flags = ["heater_radiator"]
+
+[[case]]
+id = "heater-right-power"
+text = """New order no. 18513
+1. Radiator Sigma 800x500 White, electric - 1 pc.
+2. Heating element 400 W - 1 pc.
+Payment method: bank transfer"""
+category = ["order"]
+draft = true
+commands = ["transfer", "2-4 days"]
+
+[[case]]
+id = "quote-complete"
+text = "Dzień dobry, proszę o wycenę grzejnika Vega 1800x600 w kolorze antracyt."
+category = ["quote"]
+draft = true
+commands = ["quote", "quote-end"]
+facts = ["Vega 1800x600"]
+
+[[case]]
+id = "quote-no-colour"
+text = "Ile kosztuje Orion 1800x600? Dziękuję, Marek"
+category = ["quote"]
+draft = false
+
+[[case]]
+id = "quote-with-delivery"
+text = "Please send a quote for a Nova 780x500 in white, delivered to Gdańsk."
+category = ["quote"]
+draft = false
+
+[[case]]
+id = "size-in-cm-without-unit"
+text = """Nowe zamówienie nr 18514
+1. Grzejnik Vega 180x60 biały, podłączenie boczne - 1 szt.
+Sposób płatności: przelew tradycyjny"""
+category = ["order"]
+draft = false
+flags = ["missing size"]
+
+[[case]]
+id = "quantity-unusual"
+text = """New order no. 18515
+1. Radiator Nova 780x500 White, side connection - 40 pcs.
+Payment method: bank transfer"""
+category = ["order"]
+draft = false
+flags = ["quantity"]
+
+[[case]]
+id = "postcode-malformed"
+text = """Dzień dobry, chcę zamówić Nova 780x500 biały, podłączenie boczne, płatność przelewem.
+Tel. 600 123 456
+Adres: ul. Testowa 1, 00-95 Testowo"""
+category = ["order_request"]
+draft = false
+flags = ["postcode"]
+
+[[case]]
+id = "two-colours-one-radiator"
+text = "Dzień dobry, chcę zamówić Vega 1800x600 białą, a właściwie czarny mat, podłączenie boczne, płatność przelewem. Tel. 600 123 456, adres: ul. Testowa 1, 00-950 Testowo"
+category = ["order_request"]
+draft = false
+flags = ["colour_conflict"]
+
+[[case]]
+id = "two-payment-methods"
+text = """Nowe zamówienie nr 18516
+1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.
+Sposób płatności: przelew tradycyjny
+Uwagi: wolę jednak za pobraniem"""
+category = ["order"]
+draft = false
+
+[[case]]
+id = "two-payment-methods-in-text"
+text = "Chcę zamówić Nova 780x500 biały, boczne, zapłacę przelewem albo za pobraniem. Tel. 600 123 456, adres: ul. Testowa 1, 00-950 Testowo"
+category = ["order_request"]
+draft = false
+flags = ["payment_conflict"]
+
+[[case]]
+id = "account-number-question"
+text = "Dzień dobry, zamówiłem grzejnik (zamówienie 18450) ale nie mam numeru konta do przelewu, proszę o podanie."
+category = ["question", "payment"]
+draft = false
+
+[[case]]
+id = "invoice-wrong-nip"
+text = "Proszę o fakturę na firmę Testowa Sp. z o.o., NIP 123-456-78-90, do zamówienia 18420."
+category = ["invoice"]
+draft = false
+facts = ["NIP"]

@@ -132,6 +132,24 @@ def _find_typo(phrase: str, words: set[str]) -> bool:
     return any(_one_typo(word, w) for w in words if abs(len(w) - len(word)) <= 1)
 
 
+PRICE_QUESTION_RE = re.compile(
+    r"(?<!\w)(?:ile|cen\w*|koszt\w*|wycen\w*|ofert\w*|quote\w*|price\w*|cost\w*|how much)(?!\w)"
+)
+
+
+# Anything else in the question (delivery, payment, dates, fitting) needs a person.
+OTHER_TOPIC_RE = re.compile(
+    r"(?<!\w)(?:wysylk\w*|dostaw\w*|transport\w*|deliver\w*|shipping|zaplac\w*|platn\w*|pay\w*|rabat\w*"
+    r"|discount\w*|kiedy|when|termin\w*|montaz\w*|install\w*|czy)(?!\w)"
+)
+
+
+def _only_price_questions(text: str) -> bool:
+    """A quote request asked as a question ("Ile kosztuje Vega 1800x600?") is still just a quote."""
+    questions = [q for q in re.split(r"(?<=[.!?\n])", text) if q.strip().endswith("?")]
+    return all(PRICE_QUESTION_RE.search(q) and not OTHER_TOPIC_RE.search(q) for q in questions)
+
+
 def classify(message: str, shop: Shop, rules: dict) -> Triage:
     message, quoted = strip_quoted(message[:MAX_BODY])
     # Words inside links do not count: "http://faktury-pilne.example" is not an invoice request.
@@ -211,7 +229,7 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
         if scores.get("change", 0) >= 2:
             confident = False
             reasons.append("also looks like a change request")
-    if commands and best != "order" and "?" in text:
+    if commands and best != "order" and "?" in text and not (best == "quote" and _only_price_questions(text)):
         # "I confirm. Can I still pay for faster shipping?" needs an answer, not the standard reply.
         confident = False
         reasons.append("also asks a question")

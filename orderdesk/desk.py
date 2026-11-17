@@ -8,17 +8,20 @@ card, fixes what is flagged and copies the draft.
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
+from datetime import date
 from pathlib import Path
 
 from .answers import facts
 from .changes import read_change
 from .composer import compose
-from .extract import Card, Reader, load_catalog
+from .extract import AMOUNT_RE, EMAIL_RE, MAIL_DOMAINS, Card, Reader, load_catalog
 from .plain import plain_text
 from .render import to_html, to_text
+from .sales import price_lines
 from .snippets import Shop, data_dir
-from .triage import Triage, classify
+from .triage import Triage, _one_typo, classify, fold
 
 ORDER_CATEGORIES = {"order", "order_request"}
 FACT_CATEGORIES = {"question", "quote", "change", "details", "order_request", "chase", "complaint"}
@@ -72,20 +75,147 @@ class Desk:
         self.shop, self.rules = shop, rules
         self.reader = Reader(shop, catalog if catalog is not None else load_catalog(), rules)
 
+    def _quote(self, message: str, result: Result, commands: list[str]) -> tuple[list[str], str]:
+        """Price every product the customer asks about from the price list.
+
+        A draft is made only when every product has a model, size and colour
+        and nothing is wrong with it; otherwise the prices that can be given and
+        what to ask for are shown, and a person writes the reply.
+        """
+        card = self.reader.card(message)
+        if not card.items:
+            return [], ""
+        result.card = card
+        catalog = self.reader.catalog
+        lines, warnings = price_lines(card, self.shop, catalog)
+        texts = self.shop.settings.get("texts", {})
+        template = texts.get("quote_line", "{item}: {price} PLN incl. VAT each, lead time {lead}")
+        language = self.shop.settings.get("shop", {}).get("language", "en")
+        times = catalog.get("lead_times", {})
+        cat_rads = catalog.get("radiators", {})
+        rows = []
+        for line in lines:
+            rad = next((r for r in card.radiators if line.description.startswith(r.name)), None)
+            if rad:
+                stock = rad.colour in cat_rads.get(rad.name, {}).get("in_stock", [])
+                lead = times.get("in_stock" if stock else "made_to_order", "")
+            else:
+                lead = times.get("valves", "")
+            item = f"{rad.name} {rad.size}, {(rad.colour or '').lower()}" if rad else line.description
+            rows.append(template.format(item=item, price=_money(line.unit_price, language), lead=lead))
+        result.facts += [f"Price list: {row}" for row in rows]
+        wanted = [m.split(": ")[-1].split(" ")[0] for m in card.missing]
+        questions = catalog.get("questions", {})
+        ask = [questions[k] for k in dict.fromkeys(wanted) if k in QUOTE_ASK and k in questions]
+        prefix, conj = card.ask_words
+        items = ask if len(ask) <= 1 else [", ".join(ask[:-1]), ask[-1]]
+        result.ask = (f"{prefix} " + f" {conj} ".join(items) + ".") if ask else ""
+        blocking = (
+            card.issues
+            or warnings
+            or any(k in ("size", "colour", "power", "product", "valve") for k in wanted)
+        )
+        if DELIVERY_RE.search(fold(message)):
+            result.blocked.append("Asks about delivery: add the delivery cost by hand.")
+            blocking = True
+        if blocking:
+            result.blocked += (
+                card.issues + warnings + [f"Missing: {m}" for m in card.missing if "payment" not in m]
+            )
+            return [], ""
+        return commands, "\n".join(rows) + ("\n\n" + result.ask if result.ask else "")
+
+    def _book_payment(self, message: str, result: Result) -> None:
+        """Match a proof of payment to its order: book it, or say why it cannot be booked."""
+        numbers = list(dict.fromkeys(ORDER_NUMBER_RE.findall(message)))
+        known = [(n, self.book.by_order(n)) for n in numbers]
+        known = [(n, doc) for n, doc in known if doc]
+        if not known:
+            result.facts.append(
+                "No order in the sales system matches this payment"
+                + (f" (numbers in the message: {', '.join(numbers)})" if numbers else " (no order number)")
+                + ": find it by name or amount before confirming."
+            )
+            result.blocked.append("Payment not matched to an order.")
+            return
+        amounts = [float(m.group(1).replace(" ", "").replace(",", ".")) for m in AMOUNT_RE.finditer(message)]
+        for order_no, doc in known:
+            if amounts and all(abs(a - doc.total) > 1 for a in amounts):
+                result.blocked.append(
+                    f"Paid {max(amounts):.2f}, but order {order_no} ({doc.number}) is {doc.total:.2f}. "
+                    "Check the payment before confirming; nothing was booked."
+                )
+                continue
+            self.book.mark_paid(order_no)
+            result.facts.append(
+                f"Payment booked for order {order_no} ({doc.number}): no reminder will be sent."
+            )
+
+    @staticmethod
+    def _check_nip(message: str, result: Result) -> None:
+        """A Polish tax number (NIP) has 10 digits and a check digit; a typo means a wrong invoice."""
+        for match in NIP_RE.finditer(message):
+            digits = re.sub(r"\D", "", match.group(1))
+            ok = len(digits) == 10 and sum(
+                int(d) * w for d, w in zip(digits, NIP_WEIGHTS, strict=False)
+            ) % 11 == int(digits[9])
+            if ok:
+                result.facts.append(f"NIP {digits} is valid (check digit matches).")
+            else:
+                result.facts.append(
+                    f"NIP {match.group(1).strip()} is not valid: ask the customer to check it."
+                )
+                result.blocked.append("The tax number (NIP) is not valid.")
+
+    def reminders(self, today: date | None = None) -> list[dict]:
+        """Unpaid transfer orders past the shop's limit, each with a reminder draft ("pay or cancel?")."""
+        rules = self.shop.settings.get("rules", {})
+        command = rules.get("unpaid_reminder")
+        if not self.book or not command or command not in self.shop.snippets:
+            return []
+        rows = self.book.unpaid(rules.get("unpaid_payments", []), int(rules.get("unpaid_days", 7)), today)
+        template = self.shop.settings.get("texts", {}).get(
+            "order_ref", "Order number: {order_no}, amount: {total} PLN."
+        )
+        language = self.shop.settings.get("shop", {}).get("language", "en")
+        for row in rows:
+            ref = template.format(
+                order_no=row["order_no"] or row["number"], total=_money(row["total"], language)
+            )
+            email = compose(command, self.shop, closing=ref)
+            row["draft_html"] = to_html(email, self.shop.settings["style"])
+            row["draft_text"] = to_text(email)
+        return rows
+
     def process(self, message: str) -> Result:
         message = plain_text(message)
         triage = classify(message, self.shop, self.rules)
         result = Result(triage)
         if not triage.reply_allowed:
             result.blocked.append(f"{triage.label}: {triage.action}")
+            if triage.category == "bounce":
+                result.facts = bounced_addresses(message)
             return result
 
         if triage.category == "change":
             change = read_change(message, self.reader)
             result.change = {"order_no": change.order_no, "summary": change.summary()}
+            if self.book and change.order_no and not self.book.by_order(change.order_no):
+                result.facts.append(
+                    f"Order {change.order_no} is not in the sales system: check the number with the customer."
+                )
         if triage.category in FACT_CATEGORIES:
-            result.facts = facts(message, self.reader)
+            result.facts += facts(message, self.reader)
         commands = list(triage.commands)
+        closing = None
+        if triage.category == "quote":
+            commands, closing = self._quote(message, result, commands)
+        if triage.category == "payment" and self.book:
+            self._book_payment(message, result)
+        if triage.category == "invoice":
+            self._check_nip(message, result)
+        if result.blocked:
+            return result
         if triage.category in ORDER_CATEGORIES:
             card = self.reader.card(message)
             result.card = card
@@ -118,12 +248,38 @@ class Desk:
             fittings = self.reader.catalog.get("questions", {}).get("fittings")
             result.card.ask = [a for a in result.card.ask if a != fittings]
             result.ask = result.card.ask_sentence
-        email = compose(" ".join(commands), self.shop, closing=result.ask)
+        email = compose(" ".join(commands), self.shop, closing=closing if closing is not None else result.ask)
         result.commands = commands
         result.draft_html = to_html(email, self.shop.settings["style"])
         result.draft_text = to_text(email)
         result.warnings = email.warnings
         return result
+
+
+DELIVERY_RE = re.compile(r"(?<!\w)(?:dostaw\w*|wysylk\w*|transport\w*|deliver\w*|shipping)(?!\w)")
+ORDER_NUMBER_RE = re.compile(r"(?<![\d-])(\d{5,6})(?![\d-])")
+NIP_RE = re.compile(r"(?i)\bnip\s*:?\s*(?:pl)?\s*(\d[\d\- ]{8,14}\d)")
+NIP_WEIGHTS = (6, 5, 7, 2, 3, 4, 5, 6, 7)
+QUOTE_ASK = ("size", "colour", "connection", "power")
+
+
+def _money(value: float, language: str) -> str:
+    text = f"{value:,.2f}"
+    return text.replace(",", " ").replace(".", ",") if language == "pl" else text
+
+
+def bounced_addresses(message: str) -> list[str]:
+    """The addresses a returned email names, with a guess when the provider looks mistyped."""
+    out = []
+    for email in dict.fromkeys(m.group(0).rstrip(".") for m in EMAIL_RE.finditer(message)):
+        domain = email.rsplit("@", 1)[1].lower()
+        if "mailer-daemon" in email.lower() or "postmaster" in email.lower():
+            continue
+        near = [d for d in MAIL_DOMAINS if d != domain and _one_typo(domain, d)]
+        out.append(
+            f"Returned: `{email}`" + (f" (probably `{email.rsplit('@', 1)[0]}@{near[0]}`)" if near else "")
+        )
+    return out
 
 
 def demo_inbox(root: Path | None = None) -> list[dict]:
