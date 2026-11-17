@@ -114,7 +114,8 @@ class Generator:
             w = words[i]
             if len(w) > 4:
                 j = self.r.randrange(1, len(w) - 2)
-                words[i] = w[:j] + w[j + 1] + w[j] + w[j + 2 :]
+                if w[j].isalpha() and w[j + 1].isalpha():  # people mistype words, numbers are pasted
+                    words[i] = w[:j] + w[j + 1] + w[j] + w[j + 2 :]
             text = " ".join(words)
         return text
 

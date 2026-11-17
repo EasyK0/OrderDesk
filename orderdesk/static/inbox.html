@@ -113,6 +113,8 @@ async function open(i) {
     d.blocked.forEach((s) => flags.push(`<li class="miss">${esc(s)}</li>`));
   }
   if (flags.length) html += `<h2>Checks</h2><ul class="flags">${flags.join("")}</ul>`;
+  if (d.change) html += `<h2>Customer wants changed${d.change.order_no ? " (order " + esc(d.change.order_no) + ")" : ""}</h2>` +
+    (d.change.summary.length ? `<ul class="flags">${d.change.summary.map((x) => `<li class="miss">${esc(x)}</li>`).join("")}</ul>` : '<p class="empty">Not clear what: read the message.</p>');
   if (d.facts.length) html += `<h2>Facts from the catalogue</h2><ul class="flags">${d.facts.map((f) => `<li class="fact">${esc(f).replace(/`([^`]+)`/g, "<code>$1</code>")}</li>`).join("")}</ul>`;
   if (d.ask) html += `<h2>Ask the customer</h2><p class="ask">${esc(d.ask)}</p>`;
   if (d.offer_line) html += `<p class="kv">No valves in the order. <a href="/?line=${encodeURIComponent(d.offer_line)}">Draft with a valve offer (${esc(d.offer_line)})</a></p>`;
