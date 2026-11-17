@@ -182,7 +182,8 @@ def _valve_paragraphs(
     return ["\n".join(lines), *body_paragraphs]
 
 
-def compose(line: str, shop: Shop, custom: str = "") -> Email:
+def compose(line: str, shop: Shop, custom: str = "", closing: str = "") -> Email:
+    """`custom` goes after the greeting, `closing` (e.g. what to ask the customer) before the footer."""
     request = parse_request(line, shop)
     warnings: list[str] = list(request.problems)
     notes: list[str] = list(request.notes)
@@ -249,6 +250,8 @@ def compose(line: str, shop: Shop, custom: str = "") -> Email:
     if custom.strip():
         position = 1 if paragraphs and paragraphs[0].rstrip().endswith(",") else 0
         paragraphs.insert(position, custom.strip())
+    if closing.strip():
+        paragraphs.append(closing.strip())
     if footer:
         paragraphs += _paragraphs(footer.body)
     paragraphs.append(shop.settings.get("shop", {}).get("sign_off", "Kind regards"))

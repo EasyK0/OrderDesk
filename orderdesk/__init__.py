@@ -1,3 +1,3 @@
 """OrderDesk: compose order-desk emails from snippet commands."""
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

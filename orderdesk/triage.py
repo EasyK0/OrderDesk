@@ -160,7 +160,9 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
 
     ranked = sorted(scores.items(), key=lambda item: -item[1])
     (best, best_score), (_, second_score) = ranked[0], (ranked[1] if len(ranked) > 1 else ("", 0.0))
-    reasons = [f'"{p}"' for p in hits.get(best, [])] + extra.get(best, [])
+    reasons = [f'"{p[:-1]}…"' if p.endswith("*") else f'"{p}"' for p in hits.get(best, [])] + extra.get(
+        best, []
+    )
     if quoted:
         reasons.append("quoted earlier messages ignored")
 

@@ -2,12 +2,17 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-17
+
 ### Fixed
 - A typo in the total ("Rzaem wychodzi 3044 zł") let a budget valve set through on a large order. The largest amount with a currency is now used when no total word is found, and a budget set with no total at all is flagged as missing information. Found by the day simulation.
-
 - The ask line repeated the fitting question that the valve snippet already asks.
 
 ### Changed
+- The "ask the customer" line goes before the footer, after the order text, instead of after the greeting.
+- Triage reasons show word stems as `"uszkodz…"` instead of the raw `uszkodz*` pattern.
+- The inbox hides "New batch of fictional mail" when the shop has no generator (Polish demo).
+- README rewritten around the simulated inbox, with measured results.
 - The mail generator's typos only swap letters; order numbers and sizes are copied by customers, not typed.
 
 ### Added
