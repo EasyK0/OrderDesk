@@ -72,3 +72,73 @@ def test_order_mentioning_a_change_is_not_auto_answered(ctx):
 def test_real_customer_writing_urgent_is_not_spam(ctx):
     result = classify("Urgent: is the Vega radiator available in white? I need delivery this week.", *ctx)
     assert result.category == "question"
+
+
+def _rows(name):
+    path = ROOT / "tests" / "data" / name
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            allowed, message = line.split(" | ", 1)
+            rows.append((allowed.split(","), message.replace("\\n", "\n")))
+    return rows
+
+
+REALISTIC = _rows("realistic_messages.txt") + _rows("realistic_messages_2.txt")
+
+
+@pytest.mark.parametrize(("allowed", "message"), REALISTIC, ids=[str(i) for i in range(len(REALISTIC))])
+def test_realistic_message_is_acceptable_or_unclear(allowed, message, ctx):
+    result = classify(message, *ctx)
+    assert result.category in {*allowed, "unclear"}
+
+
+def test_realistic_accuracy(ctx):
+    right = sum(classify(message, *ctx).category in allowed for allowed, message in REALISTIC)
+    assert right / len(REALISTIC) >= 0.9
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_generated_mail(seed, ctx):
+    from orderdesk.mailgen import Generator
+
+    mails = Generator(seed).batch(1000)
+    results = [(m, classify(m.text, *ctx)) for m in mails]
+    right = sum(t.category == m.category for m, t in results)
+    wrong = [(m.category, t.category) for m, t in results if t.category not in {m.category, "unclear"}]
+    assert right / len(mails) >= 0.97
+    assert len(wrong) <= len(mails) * 0.005, wrong[:10]
+    for mail, result in results:
+        # The one thing that must never happen: a suggested reply that does not fit.
+        assert not result.commands or result.commands == mail.commands, (mail.text, result)
+
+
+def test_quoted_shop_text_is_ignored(ctx):
+    message = (
+        "Dzień dobry, rurka zasilająca lewa, złączki alupex 16x2.\n\n"
+        "W dniu 14.10.2026 o 13:43 Northwind Radiators <orders@northwind-radiators.example> napisał:\n"
+        "> Nowe zamówienie, numer zamówienia 10482. Sposób płatności: przelew. Proszę o wycenę."
+    )
+    result = classify(message, *ctx)
+    assert result.category == "details"
+    assert "quoted earlier messages ignored" in result.reasons
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Dzien dobry, chcialabym zamowic grzejnik Vega bialy.",
+        "DZIEŃ DOBRY, CHCIAŁABYM ZAMÓWIĆ GRZEJNIK VEGA.",
+    ],
+)
+def test_polish_letters_and_case_do_not_matter(message, ctx):
+    assert classify(message, *ctx).category == "order_request"
+
+
+def test_typo_is_tolerated(ctx):
+    assert classify("Zawór ciekine po montażu.", *ctx).category == "complaint"
+
+
+def test_waiting_gets_no_reply(ctx):
+    result = classify("Dziękuję, porozmawiam z hydraulikiem i odezwę się w przyszłym tygodniu.", *ctx)
+    assert result.category == "waiting" and not result.reply_allowed and result.commands == []

@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Triage ignores quoted earlier messages (Polish, English and German reply headers, `>` quotes, forwarded headers).
+- Matching ignores Polish letters and case, and `word*` matches any ending (Polish cases).
+- One-letter typos are tolerated for long words (not for spam phrases).
+- New categories: order by email, order details from the customer, invoice request, customer will get back (no reply), reminder from the customer, discount request.
+- `orderdesk.mailgen`: fictional, labelled email generator with noise (no Polish letters, lower case, typos, signatures, quoted replies).
+- Two realistic held-out sets (66 messages) paraphrased from real order-desk mail shapes with fictional details.
+
+
 ## [0.2.0] - 2026-11-17
 
 ### Added

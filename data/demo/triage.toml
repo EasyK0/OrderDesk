@@ -1,6 +1,8 @@
 # Rules for sorting incoming messages. Phrases are matched as whole words,
 # case-insensitive. Each hit adds its weight to the category score.
 # English and Polish phrases, because the modelled workflow was run in Polish.
+# Matching ignores case and Polish letters. A word ending in * matches any
+# ending, which covers Polish cases: "uszkodz*" finds uszkodzony, uszkodzona...
 
 [settings]
 min_score = 2.0      # below this the message is "unclear" and goes to a human
@@ -9,9 +11,9 @@ min_margin = 1.0     # the winner must beat the runner-up by this much
 # Words that show a message is about the shop at all. Used to tell a real
 # question from an unrelated one, and as a counterweight to spam signals.
 vocabulary = [
-  "radiator", "radiators", "valve", "valves", "heater", "heating element", "thermostat",
-  "connection", "towel rail", "lead time", "delivery", "order", "invoice", "bracket", "brackets",
-  "grzejnik", "grzejniki", "zawór", "zawory", "grzałka", "podłączenie", "zamówienie", "dostawa",
+  "radiator*", "valve*", "heater*", "heating element", "thermostat*",
+  "connection", "towel rail", "lead time", "delivery", "order", "invoice", "bracket*",
+  "grzejnik*", "zawór", "zawor*", "grzał*", "podłącz*", "zamówien*", "dostaw*", "zawies*",
 ]
 
 [categories.order]
@@ -21,6 +23,40 @@ phrases = [
   ["new order", 3], ["order number", 2], ["order no", 2], ["order #", 2], ["your shop received", 2],
   ["payment method", 2], ["items ordered", 2], ["shipping address", 1], ["subtotal", 1],
   ["nowe zamówienie", 3], ["numer zamówienia", 2], ["sposób płatności", 2], ["adres dostawy", 1],
+  ["metoda płatności", 2], ["płatność:", 1], ["produkty:", 1], ["zamówienie #", 2], ["zamówienie nr", 1],
+  ["złożone", 1], ["razem:", 1],
+]
+
+[categories.order_request]
+label = "Order by email"
+action = "The customer wants to buy. Enter the order in the sales system, then send the order email."
+phrases = [
+  ["i would like to order", 3], ["i want to order", 3], ["i'd like to order", 3], ["please prepare an order", 3],
+  ["i would like to buy", 3], ["we would like to order", 3], ["can i order", 2], ["place an order", 2],
+  ["chciał* zakupić", 3], ["chciał* kupić", 2], ["poproszę", 1], ["proszę o zamówienie", 3], ["zamawiamy", 3],
+  ["chciałbym zamówić", 3], ["chciałabym zamówić", 3], ["chcę zamówić", 3], ["chce zamówić", 3],
+  ["chcielibyśmy zamówić", 3], ["proszę o przygotowanie zamówienia", 3], ["zamawiam", 3],
+  ["decyduję się na", 2], ["zdecydowałem się na", 2], ["zdecydowałam się na", 2], ["biorę", 1],
+]
+
+[categories.details]
+label = "Order details from the customer"
+action = "Add the details to the order (supply side, fittings), then confirm."
+phrases = [
+  ["supply pipe", 2], ["supply is on the", 3], ["supply on the", 2], ["fittings", 1], ["pex", 2],
+  ["copper 15", 2], ["16x2", 2], ["the left pipe", 2], ["the right pipe", 2], ["pipes come out of the", 1],
+  ["rurka zasilająca", 3], ["zasilanie z lewej", 3], ["zasilanie z prawej", 3], ["zasilanie jest po", 3],
+  ["złączki", 2], ["alupex", 2], ["miedź 15", 2], ["ciepła woda", 2], ["rurki wychodzą z", 1],
+]
+
+[categories.invoice]
+label = "Invoice request"
+action = "Check the company details and issue or correct the invoice."
+phrases = [
+  ["vat invoice", 3], ["invoice for the company", 3], ["company invoice", 3], ["invoice to", 2],
+  ["tax id", 2], ["vat number", 2], ["correct the invoice", 3], ["issue an invoice", 3],
+  ["faktura", 2], ["fakturę", 3], ["faktury", 2], ["fakture", 3], ["nip", 2], ["na firmę", 2],
+  ["korekta faktury", 3], ["fakturę vat", 3], ["proforma", 1],
 ]
 
 [categories.confirmation]
@@ -38,17 +74,20 @@ action = "Check the payment and confirm it."
 commands = ["confirmed"]
 phrases = [
   ["proof of transfer", 3], ["proof of payment", 3], ["transfer confirmation", 3], ["i have paid", 2],
-  ["payment has been made", 2], ["i made the transfer", 2], ["payment sent", 2], ["i paid", 2], ["potwierdzenie przelewu", 3],
-  ["zapłaciłem", 2], ["zapłaciłam", 2], ["wykonałem przelew", 2],
+  ["payment has been made", 2], ["i made the transfer", 2], ["payment sent", 2], ["i paid", 2], ["made a payment", 3], ["i have transferred", 3], ["potwierdzenie przelewu", 3],
+  ["zapłaci*", 2], ["wykonał* przelew", 2], ["przelew poszedł", 3], ["przelew wysłany", 3],
+  ["wysłał* przelew", 3], ["potwierdzenie z banku", 3], ["opłaci*", 1], ["wpłat*", 1],
 ]
 
 [categories.quote]
 label = "Quote request"
 action = "Prepare a quote from the price list. No snippet covers this, write the reply."
 phrases = [
-  ["quote", 3], ["quotation", 3], ["price for", 2], ["how much", 2], ["how much would", 1], ["offer for", 2],
+  ["quote", 3], ["quotation", 3], ["send an offer", 2], ["price for", 2], ["how much", 2], ["how much would", 1], ["offer for", 2],
   ["what is the price", 3], ["cost of", 2], ["pricing", 2], ["wycena", 3], ["wycenę", 3],
-  ["ile kosztuje", 3], ["jaka cena", 2], ["oferta na", 2], ["proszę o ofertę", 3],
+  ["ile kosztuje", 3], ["jaka cena", 2], ["oferta na", 2], ["proszę o ofertę", 3], ["ofert*", 1],
+  ["najtańsz* opcj*", 3], ["jaka byłaby", 2], ["chcieli* kupić", 2], ["chciał* kupić", 2], ["podanie ceny", 3],
+  ["cen*", 1], ["koszt*", 1],
 ]
 
 [categories.question]
@@ -58,7 +97,12 @@ phrases = [
   ["which valve", 3], ["which valves", 3], ["fit", 2], ["compatible", 2], ["pasuje", 2], ["is it possible", 1],
   ["can i", 1], ["do you have", 1], ["what is the lead time", 3], ["how long", 2], ["when will", 2],
   ["is it available", 2], ["do you ship", 3], ["do you deliver", 3], ["what colour", 2], ["what power", 2], ["technical drawing", 2],
-  ["jakie zawory", 3], ["jaki czas", 2], ["kiedy będzie", 2], ["czy jest dostępny", 2],
+  ["jakie zawory", 3], ["od ręki", 2], ["na stanie", 2], ["in stock", 2], ["czy mają państwo", 2],
+  ["czy jest możliwość", 2], ["czym się różni", 3], ["czym się różnią", 3], ["jaki kolor", 2],
+  ["rysunek techniczny", 3], ["karta techniczna", 2], ["czy wystarczy", 2], ["what is the difference", 3],
+  ["jaką moc", 3], ["jaka moc", 3], ["jaka jest różnica", 3], ["różnica między", 3], ["mam pytanie", 2],
+  ["czy nadaje się", 2], ["nadaje się do", 2], ["is it suitable", 3], ["suitable for", 2], ["can it be", 1],
+  ["wzornik*", 2], ["próbnik*", 2], ["czy można", 2], ["czy da się", 1], ["czy są", 1], ["czy jest", 1], ["jaki czas", 2], ["kiedy będzie", 2], ["czy jest dostępny", 2],
 ]
 
 [categories.change]
@@ -67,22 +111,59 @@ action = "Do not send the order email. Check what the customer wants changed."
 phrases = [
   ["cancel", 3], ["cancellation", 3], ["i would like to change", 3], ["please change", 3],
   ["change the colour", 3], ["change the order", 3], ["wrong", 1], ["by mistake", 2], ["refund", 2],
-  ["return", 2], ["wrong delivery address", 3], ["wrong address", 3], ["anuluj", 3], ["anulować", 3], ["rezygnuję", 3], ["zmienić", 2], ["pomyłka", 2], ["zwrot", 2],
+  ["return", 2], ["wrong delivery address", 3], ["wrong address", 3], ["anul*", 3], ["rezygn*", 3], ["proszę zmienić", 3], ["zmienić zamówienie", 3],
+  ["dopisze mi pan", 3], ["dopisać do zamówienia", 3], ["dodać do zamówienia", 3], ["dodatkowo do zamówienia", 3],
+  ["zł* kolor", 2], ["złe podłączenie", 2], ["zł* rozmiar", 2], ["wpisał* zł*", 2], ["poprawić", 1], ["pomyłk*", 2], ["rezygnuję", 3], ["zmienić", 2], ["pomyłka", 2], ["zwrot", 2],
 ]
 
 [categories.complaint]
 label = "Complaint or damage"
 action = "Do not use a snippet. Apologise, ask for photos and pass it to the order desk."
 phrases = [
-  ["damaged", 3], ["broken", 3], ["bent", 2], ["scratched", 2], ["missing", 2], ["complaint", 3],
+  ["damaged", 3], ["broken", 3], ["bent", 2], ["scratched", 2], ["missing", 2], ["complaint", 3], ["scratch*", 2],
+  ["uszkodz*", 3], ["rys*", 2], ["zarysow*", 3], ["rozdart*", 2], ["wgniec*", 3], ["zgnio*", 3], ["zgniec*", 3],
+  ["przestał* grzać", 3], ["nie grzeje", 3], ["zniszcz*", 3], ["pęknięt*", 3], ["stopped working", 3],
   ["does not work", 3], ["leaking", 3], ["leaks", 3], ["faulty", 3],
-  ["uszkodzony", 3], ["uszkodzona", 3], ["reklamacja", 3], ["reklamację", 3], ["cieknie", 3], ["brakuje", 2],
+  ["reklamac*", 3], ["ciekn*", 3], ["cieknie", 3], ["przeciek*", 3], ["brakuje", 2],
+]
+
+[categories.waiting]
+label = "Customer will get back"
+action = "No reply needed now. Keep the thread open and wait."
+no_reply = true
+phrases = [
+  ["i will get back", 3], ["i'll get back", 3], ["i will let you know", 3], ["i'll let you know", 3],
+  ["let me think", 2], ["i need to check with", 2], ["after i talk to", 2],
+  ["wrócę do", 3], ["odezwę się", 3], ["odezwe sie", 3], ["dam znać", 3], ["przemyślę", 2],
+  ["muszę potwierdzić", 2], ["muszę skonsultować", 2], ["dać mi jeszcze chwilę", 3], ["dajcie mi chwilę", 3],
+  ["będę widział* się z", 2], ["po rozmowie z", 1], ["jak tylko będę", 2],
+]
+
+[categories.chase]
+label = "Reminder from the customer"
+action = "Answer this first: the customer is waiting for a reply or for the shipment."
+phrases = [
+  ["still waiting", 3], ["no reply", 3], ["haven't heard", 3], ["any update", 3], ["did you get my", 2],
+  ["proszę o odpowiedź", 3], ["prosić o odpowiedź", 3], ["nie dostał* odpowiedzi", 3], ["piszę ponownie", 3],
+  ["nadal czekam", 3], ["wciąż czekam", 3], ["nie mam informacji", 3], ["kiedy zostanie wysłan*", 2],
+  ["kiedy grzejnik zostanie", 2], ["minął tydzień", 2], ["minęły", 1], ["jakaś informacja", 2],
+  ["kiedy wysyłka", 2], ["status zamówienia", 2],
+]
+
+[categories.discount]
+label = "Discount request"
+action = "Decide on the price. The no-discount snippet fits most cases."
+phrases = [
+  ["discount", 3], ["better price", 3], ["cheaper", 2], ["any reduction", 3], ["coupon", 2],
+  ["rabat*", 3], ["zniżk*", 3], ["upust*", 3], ["taniej", 2], ["kod rabatowy", 3], ["promocj*", 1],
+  ["zamknął*bym się w cenie", 3], ["zamkn* się w cenie", 3], ["liczyć na", 1],
 ]
 
 [categories.spam]
 label = "Spam"
 action = "Ignore. Never reply and never open links or attachments."
 no_reply = true
+typos = false   # spam words are deliberate; a near miss is more likely a customer's word
 phrases = [
   ["seo", 3], ["backlinks", 3], ["first page of google", 3], ["increase your traffic", 3],
   ["guaranteed", 1], ["click here", 2], ["unsubscribe", 2], ["limited time", 2], ["act now", 2],
@@ -92,6 +173,8 @@ phrases = [
   ["urgent", 1], ["wire transfer of usd", 3], ["inheritance", 3], ["free trial", 2],
   ["web design services", 3], ["we are a manufacturer", 2], ["we are a factory", 2], ["whatsapp", 2], ["lowest price", 2], ["boost your sales", 3], ["free demo", 2], ["legal action", 2], ["overdue", 1], ["best deals", 2], ["darmowa wycena strony", 3],
   ["pozycjonowanie", 3], ["wygrałeś", 3], ["kliknij tutaj", 2], ["pożyczka", 2],
+  ["nie mogła zostać doręczona", 3], ["dopłać", 3], ["darmowy audyt", 3], ["agencj* marketingow*", 3],
+  ["google ads", 2], ["finansowanie", 2], ["leasing*", 2], ["bez zaświadczeń", 3], ["decyzja w", 2], ["oem", 2], ["free samples", 2], ["zwiększyć sprzedaż", 2],
 ]
 
 # Words in an order notification that pick the payment snippet.
