@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
 ### Security
 - The local panel answers only requests addressed to 127.0.0.1, localhost or ::1 and refuses requests sent by other websites (Origin check), so a web page cannot read or change the snippets through DNS rebinding. Pages also may not be shown in a frame.
 
