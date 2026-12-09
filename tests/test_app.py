@@ -34,3 +34,24 @@ def test_endpoints_survive_bad_input():
     assert client.post("/api/compose", json={"line": ["a", 1], "custom": None}).status_code == 200
     assert client.post("/api/triage", json={"message": 12345}).status_code == 200
     assert client.post("/api/compose", json={"line": "paid " * 100000}).status_code in (200, 413)
+
+
+def test_panel_answers_only_local_host_names():
+    client = create_app().test_client()
+    for host in ("127.0.0.1:8765", "localhost:8765", "[::1]:8765", "localhost"):
+        assert client.get("/api/snippets", headers={"Host": host}).status_code == 200
+    for host in ("evil.example:8765", "127.0.0.1.evil.example", "192.168.1.5:8765"):
+        assert client.get("/api/snippets", headers={"Host": host}).status_code == 403
+
+
+def test_other_sites_cannot_change_snippets():
+    client = create_app().test_client()
+    body = {"name": "x-test", "kind": "text", "summary": "s", "body": "b"}
+    for origin in ("https://evil.example", "http://127.0.0.1.evil.example", "null"):
+        res = client.post("/api/snippets", json=body, headers={"Origin": origin})
+        assert res.status_code == 403
+        res = client.delete("/api/snippets/greeting", headers={"Origin": origin})
+        assert res.status_code == 403
+    res = client.post("/api/process", json={"message": "hi"}, headers={"Origin": "http://127.0.0.1:8765"})
+    assert res.status_code == 200
+    assert res.headers["X-Frame-Options"] == "DENY"
