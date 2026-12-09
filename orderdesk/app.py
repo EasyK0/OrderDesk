@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from flask import Flask, jsonify, request, send_from_directory
+from urllib.parse import urlsplit
+
+from flask import Flask, abort, jsonify, request, send_from_directory
 
 from .composer import compose
 from .desk import Desk, demo_inbox
@@ -12,6 +14,16 @@ from .render import to_html, to_text
 from .sales import NotReady, SalesBook
 from .snippets import Shop, data_dir, load_shop
 from .triage import classify, load_rules
+
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _local(netloc: str) -> bool:
+    """True for 127.0.0.1, localhost or ::1, with or without a port."""
+    try:
+        return urlsplit("//" + netloc).hostname in LOCAL_HOSTS
+    except ValueError:
+        return False
 
 
 def create_app(shop: Shop | None = None, root=None) -> Flask:
@@ -23,6 +35,24 @@ def create_app(shop: Shop | None = None, root=None) -> Flask:
     app.config["MAX_CONTENT_LENGTH"] = 256 * 1024
     app.config["SALES"] = SalesBook()
     app.config["DESK"] = Desk(app.config["SHOP"], app.config["RULES"], book=app.config["SALES"])
+
+    @app.before_request
+    def local_only():
+        """The panel runs on this computer only. A web page must not reach it through a DNS
+        name that points at 127.0.0.1 (DNS rebinding) or post to it from another site."""
+        if not _local(request.host):
+            abort(403)
+        origin = request.headers.get("Origin")
+        if origin and origin != "null" and not _local(urlsplit(origin).netloc):
+            abort(403)
+        if origin == "null" and request.method not in ("GET", "HEAD", "OPTIONS"):
+            abort(403)
+
+    @app.after_request
+    def no_framing(response):
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        return response
 
     @app.get("/")
     def index():

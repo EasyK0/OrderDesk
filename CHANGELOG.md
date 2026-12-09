@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Security
+- The local panel answers only requests addressed to 127.0.0.1, localhost or ::1 and refuses requests sent by other websites (Origin check), so a web page cannot read or change the snippets through DNS rebinding. Pages also may not be shown in a frame.
+
 ### Added
 - Proposed replies: a message that needs a person gets a proposed email built from the shop's own texts, never sent or counted as a draft. Orders with a problem (valve set that does not fit, with the sets that do; other colours; heater power, with the power that fits; phone number; postcode; two colours or payment methods; quantity) explain the problem and ask the question; also quotes that need details, complaints (apology and photos), an invalid NIP, a payment with the wrong amount, change requests and chasers. A wrong e-mail address, a customer note or an order already entered get no proposal. The valve-set question lists the sets that fit and asks to swap them in the same colour; the colour question asks whether the valves should stay as ordered.
 - The operator's own snippets: `/library` in the panel (and "Formułki" in the browser demo) changes snippet texts, adds new snippets, and sets which snippets answer which situation and the sentence for each problem. Snippets are saved as files in `snippets/`, situations and sentences in the new `replies.toml`; `orderdesk check` validates both. In a proposed reply, snippets can be added or removed by hand with a live preview.
