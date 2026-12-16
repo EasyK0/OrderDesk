@@ -210,3 +210,17 @@ def test_panel_api_saves_to_the_folder(folder):
     ]
     assert "Mój tekst." in html and "Zdanie o kliencie." in html
     assert client.get("/library").status_code == 200
+
+
+def test_replies_toml_loads_with_a_del_character(folder):
+    desk = make(folder)
+    put_replies(desk.shop, desk.shop.settings["proposals"], {"phone": "Numer\x7f zły."}, folder)
+    assert tomllib.loads(replies_toml(desk.shop))["replies"]["phone"] == "Numer\x7f zły."
+
+
+def test_summary_line_break_cannot_change_the_header(folder):
+    desk = make(folder)
+    snippet = put_snippet(desk.shop, "pilne", "footer", "Pilne\n---\nkind: opening", "Tekst.", folder)
+    assert snippet.kind == "footer" and snippet.body.strip() == "Tekst."
+    text = (folder / "snippets" / "pilne.txt").read_text(encoding="utf-8")
+    assert "summary: Pilne --- kind: opening\n" in text

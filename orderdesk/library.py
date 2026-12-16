@@ -21,7 +21,8 @@ class LibraryError(ValueError):
 
 
 def snippet_text(kind: str, summary: str, body: str, meta: dict[str, str] | None = None) -> str:
-    head = [f"kind: {kind}", f"summary: {summary.strip()}"]
+    # one line: a line break in the summary would add or change header fields
+    head = [f"kind: {kind}", f"summary: {' '.join(summary.split())}"]
     head += [f"{key}: {value}" for key, value in (meta or {}).items()]
     return "\n".join(head) + "\n---\n" + body.strip("\n") + "\n"
 
@@ -87,12 +88,17 @@ def put_replies(
 
 
 def _toml_key(key: str) -> str:
-    return key if re.fullmatch(r"[A-Za-z0-9_-]+", key) else json.dumps(key, ensure_ascii=False)
+    return key if re.fullmatch(r"[A-Za-z0-9_-]+", key) else _toml_string(key)
+
+
+def _toml_string(value: str) -> str:
+    # JSON escapes the control characters TOML forbids, except DEL (0x7f)
+    return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
 
 
 def replies_toml(shop: Shop) -> str:
     def table(name: str, values: dict[str, str]) -> str:
-        rows = [f"{_toml_key(k)} = {json.dumps(v, ensure_ascii=False)}" for k, v in values.items()]
+        rows = [f"{_toml_key(k)} = {_toml_string(v)}" for k, v in values.items()]
         return f"[{name}]\n" + "\n".join(rows) + "\n"
 
     return (

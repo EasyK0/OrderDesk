@@ -148,3 +148,23 @@ def test_simulation_counts_resent_orders():
     report = simulate(Desk(load_shop(DEMO), load_rules(DEMO), load_catalog(DEMO)), seed=2, n=400)
     assert report.resent and report.duplicates_stopped >= report.resent
     assert report.wrong_drafts == 0
+
+
+def test_double_click_enters_the_order_once(desk):
+    from concurrent.futures import ThreadPoolExecutor
+
+    book = SalesBook(":memory:")
+    card = desk.process(ORDER).card
+    with ThreadPoolExecutor(8) as pool:
+        docs = list(pool.map(lambda _: book.create(ORDER, card, desk.shop, desk.reader.catalog), range(8)))
+    assert {d.number for d in docs} == {"SO 0001/" + docs[0].created[:4]}
+    assert len(book.list()) == 1
+
+
+def test_number_after_a_removed_document_is_not_reused(desk):
+    book = SalesBook(":memory:")
+    first = enter(book, desk, ORDER, today=date(2026, 11, 17))
+    second = enter(book, desk, ORDER.replace("18802", "18803"), today=date(2026, 11, 17))
+    book.db.execute("DELETE FROM documents WHERE number = ?", (first.number,))
+    third = enter(book, desk, ORDER.replace("18802", "18804"), today=date(2026, 11, 17))
+    assert (second.number, third.number) == ("SO 0002/2026", "SO 0003/2026")

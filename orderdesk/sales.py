@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import os
 import sqlite3
+import threading
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -155,6 +156,9 @@ class SalesBook:
         if str(path) != ":memory:":
             path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(str(path), check_same_thread=False)
+        # The panel serves requests on several threads; a double click on "Enter the order"
+        # must not create the order twice or give two documents the same number.
+        self._lock = threading.Lock()
         self.db.executescript(SCHEMA)
         columns = {row[1] for row in self.db.execute("PRAGMA table_info(documents)")}
         for column in ("paid_on", "created_at"):  # a book made before payments were tracked
@@ -193,6 +197,10 @@ class SalesBook:
     ) -> Document:
         if card.issues or card.missing or not card.items:
             raise NotReady("The order card has problems or missing information; fix them first.")
+        with self._lock:
+            return self._create(message, card, shop, catalog, today, now)
+
+    def _create(self, message, card, shop, catalog, today, now) -> Document:
         digest = _digest(message)
         found = self._find(card.order_no, digest)
         if found:
@@ -204,10 +212,13 @@ class SalesBook:
         if now is None:
             now = datetime.combine(today, datetime.now().time()) if today else datetime.now()
         today = now.date()
-        count = self.db.execute(
-            "SELECT COUNT(*) FROM documents WHERE created LIKE ?", (f"{today.year}-%",)
+        # the highest number this year, not the count: numbers stay unique if a row is ever removed
+        last = self.db.execute(
+            "SELECT COALESCE(MAX(CAST(substr(number, 4, instr(number, '/') - 4) AS INTEGER)), 0) "
+            "FROM documents WHERE created LIKE ?",
+            (f"{today.year}-%",),
         ).fetchone()
-        number = f"SO {count[0] + 1:04d}/{today.year}"
+        number = f"SO {last[0] + 1:04d}/{today.year}"
         doc = Document(number, today.isoformat(), card.order_no, card.payment, lines, card.total)
         if card.total is not None and abs(card.total - doc.total) > 1:
             doc.warnings.append(
