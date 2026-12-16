@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-16
+
+### Fixed
+- A double click on "Enter the order" could enter the order twice or fail with an error: creating a document now runs one at a time. Document numbers continue from the highest number of the year, so a removed document never makes two documents share a number.
+- A reply sentence containing the DEL character wrote a `replies.toml` that would not load at the next start; it is now written as `\u007f`.
+- A line break in a snippet summary could add or change fields in the snippet file's header; the summary is saved on one line.
+
 ## [0.4.0] - 2026-12-09
 
 ### Security
