@@ -10,14 +10,13 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from .money import AMOUNT_RE
+from .money import amounts as read_amounts
 from .snippets import Shop, Snippet
 
 UNITS = r"days?|dni|dzie[nń]|d|weeks?|wks?|tyg\w*|tyd\w*|w"
 TIME_RE = re.compile(rf"(?<![\w.,-])(?P<span>\d+(?:-\d+)?)\s*(?P<unit>{UNITS})\b")
 BARE_RANGE_RE = re.compile(r"(?<![\w.,-])(?P<span>\d+-\d+)(?![\w-])")
-AMOUNT_RE = re.compile(
-    r"(?<![\w.,-])(?P<value>\d{1,3}(?: \d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(?:pln|zł|zl)\b"
-)
 UNIT_DAYS = {"day", "days", "dni", "d", "dzien", "dzień"}
 MAX_LINE = 2000
 
@@ -73,7 +72,7 @@ def parse_request(line: str, shop: Shop) -> Request:
     # Amounts first, so "1 200 pln" is not read as a lead time or a stray number.
     amounts = list(AMOUNT_RE.finditer(text))
     if amounts:
-        req.amount = float(amounts[0]["value"].replace(" ", "").replace(",", "."))
+        req.amount = read_amounts(text)[0]
         if len(amounts) > 1:
             req.problems.append("More than one amount given; used the first one.")
         for match in reversed(amounts):

@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from .extract import Card
+from .extract import Card, Item
 from .snippets import Shop
 
 SCHEMA = """
@@ -50,6 +50,7 @@ class Line:
     description: str
     qty: int
     unit_price: float
+    item: Item | None = None  # the card item this price is for
 
     @property
     def amount(self) -> float:
@@ -124,13 +125,13 @@ def price_lines(card: Card, shop: Shop, catalog: dict) -> tuple[list[Line], list
                 continue
             price = radiator_price(spec, item.size, item.colour, standard, surcharge)
             desc = f"{item.name} {item.size} {item.colour or ''} {item.connection or ''}".split()
-            lines.append(Line(" ".join(desc), item.qty, round(price, 2)))
+            lines.append(Line(" ".join(desc), item.qty, round(price, 2), item))
         elif item.kind == "heater":
             price = catalog.get("heaters", {}).get("prices", {}).get(str(item.power))
             if price is None:
                 warnings.append(f"No price for a {item.power} W heater.")
                 continue
-            lines.append(Line(f"Heater {item.power} W", item.qty, float(price)))
+            lines.append(Line(f"Heater {item.power} W", item.qty, float(price), item))
         else:
             snippet = next(
                 (s for s in shop.snippets.values() if s.meta.get("name", "").startswith(item.name)), None
@@ -142,7 +143,7 @@ def price_lines(card: Card, shop: Shop, catalog: dict) -> tuple[list[Line], list
                 warnings.append(f"No price for {item.name} {item.colour or ''}".strip() + ".")
                 continue
             name = snippet.meta.get("name", f"{item.name} valve set")
-            lines.append(Line(f"{name} {item.colour}", item.qty, float(price)))
+            lines.append(Line(f"{name} {item.colour}", item.qty, float(price), item))
     return lines, warnings
 
 

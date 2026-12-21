@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-22
+
+### Fixed
+- A payment is booked only when the message names exactly one amount in PLN and it matches the order. A message with no amount, several amounts or a foreign currency goes to a person.
+- "I do not confirm the order" and "I have not paid yet" no longer get the confirmation or payment reply; a person reads them.
+- Amounts such as `1,458.99`, `1.458,99` and `1 458,99` are read correctly everywhere; before, some were read as 1.46 or 458.99.
+- Quantities: "2 radiators", "two pieces", "dwa grzejniki" and "2 Vega" are read; a size such as "180 x 60 cm" is not a quantity, and the number of the next product no longer goes to the one before it.
+- A quote with two radiators of the same model gives each its own lead time.
+- "order 1800x600" is a size, not order number 1800.
+- `/api/reminders` accepts a time with a time zone.
+- A snippet that a situation, payment method, valve, reminder or another snippet uses cannot be deleted; before, the shop did not load after that. The library asks before deleting.
+- The inbox and the browser demo show the warnings of a draft.
+
 ## [0.4.1] - 2026-12-16
 
 ### Fixed

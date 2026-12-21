@@ -45,6 +45,7 @@ class Triage:
     commands: list[str] = field(default_factory=list)
     reasons: list[str] = field(default_factory=list)
     scores: dict[str, float] = field(default_factory=dict)
+    negated: bool = False  # "I do not confirm", "I have not paid"
 
 
 def load_rules(path: Path | None = None) -> dict:
@@ -130,6 +131,14 @@ def _find_typo(phrase: str, words: set[str]) -> bool:
             if len(w) >= len(stem) - 1
         )
     return any(_one_typo(word, w) for w in words if abs(len(w) - len(word)) <= 1)
+
+
+# A "no" up to two words before the phrase, with no comma or line end between them.
+NEGATION = r"(?<!\w)(?:nie|not|never|cannot|\w+n['’]t|unable to|refuse to)[^\S\n]+(?:\w+[^\S\n]+){0,2}"
+
+
+def _negated(phrases: list[str], text: str) -> bool:
+    return any(re.search(NEGATION + _pattern(p.lstrip("~")).pattern, text) for p in phrases)
 
 
 PRICE_QUESTION_RE = re.compile(
@@ -233,6 +242,11 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
         # "I confirm. Can I still pay for faster shipping?" needs an answer, not the standard reply.
         confident = False
         reasons.append("also asks a question")
+    # "I do not confirm the order" must not get the confirmation.
+    negated = best in ("confirmation", "payment") and _negated(hits[best], fold(URL_RE.sub(" ", message)))
+    if negated:
+        confident = False
+        reasons.append('a "not" before it')
     commands = [c for c in commands if c in shop.snippets]
     reply_allowed = not spec.get("no_reply", False)
     if not confident:
@@ -247,6 +261,7 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
         commands if reply_allowed else [],
         reasons,
         scores,
+        negated,
     )
 
 

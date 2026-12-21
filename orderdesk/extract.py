@@ -14,25 +14,35 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .money import NUMBER, ZLOTY, amounts, to_number
 from .snippets import Shop, data_dir
 from .triage import _one_typo, fold, strip_quoted
 
 SIZE_RE = re.compile(r"(?<!\d)(\d{3,4})\s*[x×*/]\s*(\d{2,4})(?!\d)")
-QTY_RE = re.compile(
-    r"(?:(?<![\d.,])(\d{1,2})\s*(?:x|szt\.?|pcs?|pc|sztuk[ia]?)\b|\bx\s*(\d{1,2})\b|^\s*(\d{1,2})\s*x\b)",
-    re.M,
+RADIATOR_WORDS = r"(?:[a-z]+\s+)?(?:grzejniki|grzejnikow|radiators)|grzejnik\w*|radiator"
+VALVE_WORDS = r"(?:[a-z]+\s+)?(?:zawor\w*|zestaw\w*|valves?|sets?)"
+UNITS = r"x|szt\.?|pcs?|pieces?|sztuk\w*"
+QTY_RE = re.compile(rf"(?<![\d.,])(\d{{1,2}})\s*(?:{UNITS}|{RADIATOR_WORDS})\b|\bx\s*(\d{{1,2}})\b")
+# The number of the next product: "2 x", "2 szt. grzejnika", "2 zestawy", or a bare "2" before the name.
+QTY_PREFIX_RE = re.compile(
+    rf"(?<![\w.,-])(\d{{1,2}})\s*(?:(?:{UNITS}|{RADIATOR_WORDS}|{VALVE_WORDS})(?!\w)(?:\s+[a-z]+){{0,2}}\s*|\s)$"
 )
+NOT_QTY_RE = re.compile(r"(?:\d|(?<!\w)(?:nr|no|poz|lp|item|pozycja|number)\.?)\s*$")
+NUMBER_WORDS = {
+    **{"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10},
+    **{"dwa": 2, "dwie": 2, "trzy": 3, "cztery": 4, "piec": 5, "szesc": 6, "siedem": 7, "osiem": 8},
+    **{"dziewiec": 9, "dziesiec": 10},
+}
+NUMBER_WORDS_RE = re.compile(rf"\b(?:{'|'.join(NUMBER_WORDS)})\b")
 ORDER_NO_RE = re.compile(
-    r"(?:order|zamówieni[ae]|zamowieni[ae])\s*(?:no\.?|nr\.?|number|numer|#)?\s*:?\s*#?(\d{4,6})", re.I
+    r"(?:order|zamówieni[ae]|zamowieni[ae])\s*(?:no\.?|nr\.?|number|numer|#)?\s*:?\s*#?(\d{4,6})"
+    r"(?!\d|\s*[x×*]\s*\d|/\d{3}\b)",  # "order 1800x600" is a size
+    re.I,
 )
 TOTAL_RE = re.compile(
     r"(?:subtotal|total|suma|razem(?: wychodzi)?|do zapłaty|łącznie)\s*:?\s*"
-    r"(\d[\d ]*(?:[.,]\d{2})?)\s*(?:pln|zł|zl)",
+    rf"({NUMBER})\s*{ZLOTY}",
     re.I,
-)
-QTY_PREFIX_RE = re.compile(r"(?<!\w)\d{1,2}\s*(?:x|szt\.?|sztuk\w*|pcs?)(?:\s+[a-z]+){0,2}\s*$")
-AMOUNT_RE = re.compile(
-    r"(?<![\d,.])(\d{1,3}(?: \d{3})*(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?)\s*(?:pln|zł|zl)\b", re.I
 )
 NOTE_RE = re.compile(
     r"^\s*(?:uwagi(?: klienta| do zamówienia)?|komentarz(?: klienta)?|customer notes?|notes?|comments?)"
@@ -143,6 +153,12 @@ class Card:
 def load_catalog(path: Path | None = None) -> dict:
     root = Path(path) if path else data_dir()
     return tomllib.loads((root / "catalog.toml").read_text(encoding="utf-8"))
+
+
+def _qty_prefix(text: str) -> re.Match | None:
+    """The quantity right before a product name; not "item 2" or the end of a phone number."""
+    match = QTY_PREFIX_RE.search(text)
+    return None if match and NOT_QTY_RE.search(text[: match.start()]) else match
 
 
 def _word_re(words: list[str]) -> re.Pattern:
@@ -264,7 +280,8 @@ class Reader:
     @staticmethod
     def _qty(text: str, before: str = "") -> int:
         """Quantity after the product ("Vega ... - 2 szt.") or just before it ("3 szt. grzejnika Vega")."""
-        match = QTY_RE.search(text)
+        text = SIZE_RE.sub(" ", CM_RE.sub(" ", text))  # "180 x 60 cm" is not "x 60"
+        match = QTY_RE.search(text) or _qty_prefix(before)
         if not match:
             matches = list(QTY_RE.finditer(before[-30:]))
             match = matches[-1] if matches else None
@@ -322,17 +339,15 @@ class Reader:
         card.ask_words = (texts.get("ask_prefix", card.ask_words[0]), texts.get("ask_and", card.ask_words[1]))
         text = self._fix_typos(fold(message), card)
         text = re.sub(r"(\d)(mm|cm)\b", r"\1 \2", text)  # "50mm" -> "50 mm"
+        text = NUMBER_WORDS_RE.sub(lambda m: str(NUMBER_WORDS[m.group()]), text)
 
         match = ORDER_NO_RE.search(message)
         card.order_no = match.group(1) if match else None
         match = TOTAL_RE.search(message)
         if match:
-            card.total = float(match.group(1).replace(" ", "").replace(",", "."))
+            card.total = to_number(match.group(1))
         else:  # no "total" word (or a typo in it): take the largest amount with a currency
-            amounts = [
-                float(m.group(1).replace(" ", "").replace(",", ".")) for m in AMOUNT_RE.finditer(message)
-            ]
-            card.total = max(amounts) if amounts else None
+            card.total = max(amounts(message), default=None)
         phone = PHONE_RE.search(message)
         card.has_phone = bool(phone)
         card.phone = phone.group(1).strip() if phone else ""
@@ -372,7 +387,7 @@ class Reader:
             for i, (begin, _end, kind, name) in enumerate(hits):
                 piece = segment[begin : hits[i + 1][0] if i + 1 < len(hits) else len(segment)]
                 # "... oraz 2 szt. grzejnika" at the end belongs to the next product.
-                tail = QTY_PREFIX_RE.search(piece) if i + 1 < len(hits) else None
+                tail = _qty_prefix(piece) if i + 1 < len(hits) else None
                 if tail:
                     piece = piece[: tail.start()]
                 qty = self._qty(piece, lead)

@@ -111,6 +111,8 @@ def create_app(shop: Shop | None = None, root=None) -> Flask:
             at = datetime.fromisoformat(request.args["at"]) if request.args.get("at") else None
         except ValueError:
             return jsonify(error="at must be YYYY-MM-DDTHH:MM"), 400
+        if at and at.tzinfo:
+            at = at.astimezone().replace(tzinfo=None)  # the book keeps local time
         desk: Desk = app.config["DESK"]
         hours = desk.shop.settings.get("rules", {}).get("unpaid_hours", 24)
         return jsonify(hours=hours, orders=desk.reminders(at))
@@ -158,7 +160,8 @@ def create_app(shop: Shop | None = None, root=None) -> Flask:
     @app.delete("/api/snippets/<name>")
     def snippet_delete(name: str):
         try:
-            remove_snippet(app.config["SHOP"], name, app.config["ROOT"])
+            catalog = app.config["DESK"].reader.catalog
+            remove_snippet(app.config["SHOP"], name, app.config["ROOT"], app.config["RULES"], catalog)
         except LibraryError as exc:
             return jsonify(error=str(exc)), 400
         return jsonify(describe(app.config["SHOP"], app.config["RULES"]))
