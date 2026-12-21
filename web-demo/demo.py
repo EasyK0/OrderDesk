@@ -185,7 +185,8 @@ def save_snippet(shop, payload):
 
 
 def delete_snippet(shop, name):
-    return _guard(shop, lambda sh: remove_snippet(sh, name))
+    d = desk_for(shop)
+    return _guard(shop, lambda sh: remove_snippet(sh, name, rules=d.rules, catalog=d.reader.catalog))
 
 
 def save_replies(shop, payload):

@@ -18,7 +18,7 @@
       inMail: "Snippets in this email", add: "Add a snippet…", about: "About this message (edit freely)",
       copy: "Copy text", copied: "Copied", select: "Select the text and copy it",
       snippets: "Snippets", newSnippet: "New snippet", name: "Name (command)", kind: "Kind", summary: "What it is for",
-      body: "Text", save: "Save", del: "Delete", saved: "Saved", deleted: "Deleted",
+      body: "Text", save: "Save", del: "Delete", delAsk: "Delete the snippet {name}?", saved: "Saved", deleted: "Deleted",
       when: "Which snippets answer which situation", whenHelp: "Snippet names, like a composer line. Empty: no proposal for that situation.",
       sentences: "Sentences about problems", sentencesHelp: "Filled from the order. Placeholders you can use:",
       saveReplies: "Save situations and sentences", filter: "Filter snippets", prices: "Price lines (kept as they are)",
@@ -29,7 +29,7 @@
       inMail: "Formułki w tym mailu", add: "Dodaj formułkę…", about: "O tej wiadomości (możesz zmienić)",
       copy: "Kopiuj tekst", copied: "Skopiowano", select: "Zaznacz tekst i skopiuj",
       snippets: "Formułki", newSnippet: "Nowa formułka", name: "Nazwa (komenda)", kind: "Rodzaj", summary: "Do czego służy",
-      body: "Treść", save: "Zapisz", del: "Usuń", saved: "Zapisano", deleted: "Usunięto",
+      body: "Treść", save: "Zapisz", del: "Usuń", delAsk: "Usunąć formułkę {name}?", saved: "Zapisano", deleted: "Usunięto",
       when: "Jakie formułki w jakiej sytuacji", whenHelp: "Nazwy formułek, jak w kompozytorze. Puste pole: brak propozycji w tej sytuacji.",
       sentences: "Zdania o problemach", sentencesHelp: "Uzupełniane danymi z zamówienia. Możesz użyć:",
       saveReplies: "Zapisz sytuacje i zdania", filter: "Szukaj formułki", prices: "Linie cen (zostają bez zmian)",
@@ -179,6 +179,7 @@
       refresh(out); fill(lib.snippets.find((s) => s.name === name)); say("msg", t.saved, true);
     });
     q("del").addEventListener("click", async () => {
+      if (!confirm(t.delAsk.replace("{name}", () => current))) return;
       const out = await api.deleteSnippet(current);
       if (out.error) return say("msg", out.error, false);
       refresh(out); fill(null); say("msg", t.deleted, true);

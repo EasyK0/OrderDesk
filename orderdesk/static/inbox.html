@@ -122,6 +122,7 @@ async function open(i) {
   } else {
     d.blocked.forEach((s) => flags.push(`<li class="miss">${esc(s)}</li>`));
   }
+  d.warnings.forEach((s) => flags.push(`<li class="miss">${esc(s)}</li>`));
   if (flags.length) html += `<h2>Checks</h2><ul class="flags">${flags.join("")}</ul>`;
   if (d.change) html += `<h2>Customer wants changed${d.change.order_no ? " (order " + esc(d.change.order_no) + ")" : ""}</h2>` +
     (d.change.summary.length ? `<ul class="flags">${d.change.summary.map((x) => `<li class="miss">${esc(x)}</li>`).join("")}</ul>` : '<p class="empty">Not clear what: read the message.</p>');

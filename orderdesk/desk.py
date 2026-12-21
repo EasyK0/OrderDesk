@@ -16,7 +16,8 @@ from pathlib import Path
 from .answers import facts
 from .changes import read_change
 from .composer import compose
-from .extract import AMOUNT_RE, EMAIL_RE, MAIL_DOMAINS, Card, Reader, load_catalog
+from .extract import EMAIL_RE, MAIL_DOMAINS, Card, Reader, load_catalog
+from .money import FOREIGN_RE, amounts
 from .plain import plain_text
 from .render import to_html, to_text
 from .sales import price_lines
@@ -104,7 +105,7 @@ class Desk:
         cat_rads = catalog.get("radiators", {})
         rows = []
         for line in lines:
-            rad = next((r for r in card.radiators if line.description.startswith(r.name)), None)
+            rad = line.item if line.item.kind == "radiator" else None
             if rad:
                 stock = rad.colour in cat_rads.get(rad.name, {}).get("in_stock", [])
                 lead = times.get("in_stock" if stock else "made_to_order", "")
@@ -147,21 +148,28 @@ class Desk:
             )
             result.blocked.append("Payment not matched to an order.")
             return
-        amounts = [float(m.group(1).replace(" ", "").replace(",", ".")) for m in AMOUNT_RE.finditer(message)]
+        named = set(amounts(message))
+        if len(named) != 1 or FOREIGN_RE.search(message):
+            result.blocked.append(
+                f"The amount paid for order {', '.join(n for n, _ in known)} is not clear from the message. "
+                "Check the payment before confirming; nothing was booked."
+            )
+            return
+        paid = named.pop()
         for order_no, doc in known:
-            if amounts and all(abs(a - doc.total) > 1 for a in amounts):
+            if abs(paid - doc.total) > 1:
                 result.blocked.append(
-                    f"Paid {max(amounts):.2f}, but order {order_no} ({doc.number}) is {doc.total:.2f}. "
+                    f"Paid {paid:.2f}, but order {order_no} ({doc.number}) is {doc.total:.2f}. "
                     "Check the payment before confirming; nothing was booked."
                 )
                 language = self.shop.settings.get("shop", {}).get("language", "en")
                 result.details.append(
                     {
                         "key": "amount",
-                        "paid": _money(max(amounts), language),
+                        "paid": _money(paid, language),
                         "order_no": order_no,
                         "total": _money(doc.total, language),
-                        "rest": _money(doc.total - max(amounts), language),
+                        "rest": _money(doc.total - paid, language),
                     }
                 )
                 continue
@@ -282,7 +290,7 @@ class Desk:
         closing = None
         if triage.category == "quote":
             commands, closing = self._quote(message, result, commands)
-        if triage.category == "payment" and self.book:
+        if triage.category == "payment" and self.book and not triage.negated:
             self._book_payment(message, result)
         if triage.category == "invoice":
             self._check_nip(message, result)

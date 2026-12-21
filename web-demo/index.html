@@ -248,8 +248,9 @@ const api = {
 };
 function applyEdits() {
   for (const s of Object.values(edits.snippets)) call("save_snippet", SHOP, JSON.stringify(s));
-  for (const n of edits.deleted) call("delete_snippet", SHOP, n);
+  // Replies before deletions: a snippet can be deleted only when no reply uses it any more.
   if (edits.replies) call("save_replies", SHOP, JSON.stringify(edits.replies));
+  for (const n of edits.deleted) call("delete_snippet", SHOP, n);
 }
 
 function run(text) {
@@ -274,6 +275,7 @@ function run(text) {
     c.notes.forEach((s) => flags.push(`<li class="note">${esc(s)}</li>`));
   }
   d.blocked.filter((s) => !c || (!c.issues.includes(s) && !s.startsWith("Missing:"))).forEach((s) => flags.push(`<li class="miss">${esc(s)}</li>`));
+  d.warnings.forEach((s) => flags.push(`<li class="miss">${esc(s)}</li>`));
   if (flags.length) h += `<h3>Kontrole</h3><ul class="flags">${flags.join("")}</ul>`;
   if (d.facts.length) h += `<h3>Z katalogu i systemu</h3><ul class="flags">${d.facts.map((f) => `<li class="fact">${esc(f).replace(/`([^`]+)`/g, "<code>$1</code>")}</li>`).join("")}</ul>`;
   if (d.change && d.change.summary.length) h += `<h3>Klient chce zmienić${d.change.order_no ? " (zamówienie " + esc(d.change.order_no) + ")" : ""}</h3><ul class="flags">${d.change.summary.map((x) => `<li class="miss">${esc(x)}</li>`).join("")}</ul>`;

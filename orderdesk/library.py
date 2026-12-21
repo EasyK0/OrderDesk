@@ -60,12 +60,37 @@ def put_snippet(
     return snippet
 
 
-def remove_snippet(shop: Shop, name: str, root: Path | None = None) -> None:
+def _uses(shop: Shop, name: str, rules: dict, catalog: dict) -> list[str]:
+    """Where the shop's rules, catalogue and other snippets name this snippet."""
+    uses = [
+        spec.get("label", key)
+        for key, spec in rules.get("categories", {}).items()
+        if name in spec.get("commands", [])
+    ]
+    if name in rules.get("payment_words", {}) or name == rules.get("settings", {}).get("payment_unknown"):
+        uses.append("payment methods")
+    uses += [valve for valve, spec in catalog.get("valves", {}).items() if spec.get("command") == name]
+    if name == shop.settings.get("rules", {}).get("unpaid_reminder"):
+        uses.append("payment reminder")
+    uses += [
+        f"snippet {s.name}"
+        for s in shop.snippets.values()
+        if name in (s.meta.get("intro"), s.meta.get("footer"))
+    ]
+    return uses
+
+
+def remove_snippet(
+    shop: Shop, name: str, root: Path | None = None, rules: dict | None = None, catalog: dict | None = None
+) -> None:
     used = [s for s, line in shop.settings.get("proposals", {}).items() if name in str(line).split()]
     if used:
         raise LibraryError(
             f"`{name}` is used in the proposed reply for: {', '.join(used)}. Change that first."
         )
+    uses = _uses(shop, name, rules or {}, catalog or {})
+    if uses:
+        raise LibraryError(f"`{name}` is used by: {', '.join(uses)}. It can be edited, but not deleted.")
     if name not in shop.snippets:
         raise LibraryError(f"There is no snippet `{name}`.")
     del shop.snippets[name]
