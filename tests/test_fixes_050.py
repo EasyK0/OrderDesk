@@ -197,7 +197,7 @@ def test_json_that_is_not_an_object_is_not_a_server_error(client, path, body):
     assert send(f"/api/{path}", json=body).status_code < 500
 
 
-@pytest.mark.parametrize("at", ["0001-01-01T00:00", "9999-12-31T23:59%2B01:00"])
+@pytest.mark.parametrize("at", ["0001-01-01T00:00", "9999-12-31T23:59-23:00"])
 def test_a_date_out_of_range_is_a_bad_request(client, at):
     assert client.get(f"/api/reminders?at={at}").status_code == 400
 
