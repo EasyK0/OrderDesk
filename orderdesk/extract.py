@@ -76,7 +76,7 @@ LABEL_RE = re.compile(
     r"quantity|sztuk\w*|szt|moc|power)(?!\w)"
 )
 # A label at the start of a line: "Model - Vega", "Qty.... 2", or with the value on the next line.
-_LABEL_WORD = (
+LABEL_WORD = (
     r"(?:model|item|products?|produkt|grzejnik\w*|radiators?|sizes?|dimensions?|rozmiar|wymiary?|height|width|"
     r"wysokość|szerokość|wys\.?|szer\.?|colou?r|kolor|finish|wykończenie|connection|fittings?|podłączenie|"
     r"przyłącze|rozstaw|quantity|qty|amount|how many|ilość|liczba|ile|sztuk|szt\.?|valves?|sets?|zaw[oó]r\w*|"
@@ -84,8 +84,8 @@ _LABEL_WORD = (
     r"ship|dostaw[ay]|wysyłka|adres|na|dane|odbiorca|recipient|phone|mobile|contact|number|telefon|tel\.?|nr|numer)(?!\w)"
 )
 SET_OFF_RE = re.compile(
-    rf"^(\W{{0,3}}(?:\d{{1,2}}[.)] ?)?{_LABEL_WORD}(?: {_LABEL_WORD}){{0,3}}(?: \([^()\n]{{1,20}}\))?)"
-    rf"(?: ?(?:\.{{2,}}|…+|=|[-–—] ) ?|:?\n(?!\d{{1,2}}[.)]|[-*•\n]|{_LABEL_WORD}))(?=\S)",
+    rf"^(\W{{0,3}}(?:\d{{1,2}}[.)] ?)?{LABEL_WORD}(?: {LABEL_WORD}){{0,3}}(?: \([^()\n]{{1,20}}\))?)"
+    rf"(?: ?(?:\.{{2,}}|…+|=|\||[-–—] ) ?|:?\n(?!\d{{1,2}}[.)]|[-*•\n]|{LABEL_WORD}))(?=\S)",
     re.I | re.M,
 )
 HXW_RE = re.compile(
@@ -564,6 +564,8 @@ class Reader:
                 + [(m.start(), m.end(), "heater", "Heater") for m in self._heater_hits(segment)]
             )
             lines.append((block, segment, []))
+            if not hits and re.match(r"model: ", segment):
+                card.flag("line", f'Not clear which product "{segment.strip()}" is.')
             lead = segment[: hits[0][0]] if hits else ""
             for i, (begin, _end, kind, name) in enumerate(hits):
                 piece = segment[begin : hits[i + 1][0] if i + 1 < len(hits) else len(segment)]

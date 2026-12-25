@@ -268,6 +268,8 @@ order = [
   "rurki", "wychodzą", "podłogi", "ściany", "złączki", "uwagi klienta: brak", "uwagi: brak", "rur*", "pipe",
   "takie", "następujące", "poniższe", "realizację", "realizacja", "w tym samym kolorze", "in the same colour",
   "finish", "fitting", "kpl", "wykończenie", "amount", "contact", "name", "form", "forma", "formularz",
+  "table", "tabel*", "below", "please find", "according to", "flat", "apartment", "house",
+  "poniżej", "jak niżej", "według", "mieszkani*", "domu",
 ]
 confirmation = [
   "order", "orders", "correct", "everything", "all", "fine", "good", "right", "go ahead", "proceed", "confirm", "confirmed",
