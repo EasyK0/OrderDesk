@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-25
+
+### Fixed
+- The Polish browser demo showed its checks, catalogue facts, change requests, composer warnings and snippet editor errors in English, and connections as codes ("side"). They are in Polish now. The texts are in `web-demo/notes-pl.toml`; a test checks that every note has a translation and that every translation is still used. The English demo and the program itself are unchanged.
+
 ## [0.5.4] - 2026-12-25
 
 ### Fixed

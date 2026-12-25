@@ -6,7 +6,9 @@ is in the repository.
 """
 
 import json
+import re
 import sys
+import tomllib
 import types
 from dataclasses import asdict
 from datetime import datetime, timedelta
@@ -42,6 +44,63 @@ TEXT = {
 
 def text(shop):
     return TEXT[shop.settings["shop"].get("language", "en")]
+
+
+# -- the notes in Polish -----------------------------------------------------------
+POLISH = tomllib.loads(Path(__file__).with_name("notes-pl.toml").read_text(encoding="utf-8"))
+
+
+def any_of(words):
+    longest_first = sorted(words, key=len, reverse=True)
+    return "|".join(rf"(?<!\w){re.escape(word)}(?!\w)" for word in longest_first)
+
+
+WORDS = re.compile(any_of(POLISH["words"]))
+CONNECTION = rf"(?:{WORDS.pattern}|, | )+"
+
+
+def pattern(note):
+    """The English note as a pattern: a {connection} is one the catalogue has, the rest is any text."""
+    parts = re.split(r"\{(\w+)\}", note)
+    for i, name in enumerate(parts):
+        rx = CONNECTION if name.endswith("connection") else ".+?"
+        parts[i] = rf"(?P<{name}>{rx})" if i % 2 else re.escape(name)
+    return re.compile("".join(parts), re.S)
+
+
+NOTES = [(pattern(note), polish) for note, polish in POLISH["notes"].items()]
+
+
+def in_polish(note):
+    for rx, polish in NOTES:
+        if match := rx.fullmatch(note):
+            return polish.format_map({name: value(name, text) for name, text in match.groupdict().items()})
+    return note  # the shop's own text
+
+
+def value(name, text):
+    if name == "missing":
+        return in_polish(text)
+    if name.endswith("amount"):
+        return text.replace(".", ",")
+    if name == "quote":  # the customer's words stay as they are, the program's own labels do not
+        for label, polish in POLISH["labels"].items():
+            if label.startswith("(") or text.startswith("model: "):  # a row of a table
+                text = text.replace(label, polish)
+        return text
+    return words(text) if name.endswith(("connection", "item", "valves", "uses")) else text
+
+
+def words(text):
+    return WORDS.sub(lambda m: POLISH["words"][m.group()], text)
+
+
+def is_polish(shop):
+    return shop.settings["shop"].get("language") == "pl"
+
+
+def say(shop, note):
+    return in_polish(note) if is_polish(shop) else note
 
 
 class MemoryBook:
@@ -81,7 +140,7 @@ class MemoryBook:
             return found
         lines, warnings = sales.price_lines(card, shop, catalog)
         if warnings:
-            raise sales.NotReady(" ".join(warnings))
+            raise sales.NotReady(" ".join(say(shop, w) for w in warnings))
         now = now or datetime.now()
         number = f"SO {len(self.docs) + 1:04d}/{now.year}"
         doc = sales.Document(number, now.date().isoformat(), card.order_no, card.payment, lines, card.total)
@@ -152,9 +211,22 @@ def desk_for(shop):
 
 
 def process(shop, message):
-    r = desk_for(shop).process(message)
+    d = desk_for(shop)
+    r = d.process(message)
     out = r.to_dict()
     out["card"] = asdict(r.card) if r.card else None
+    out["entered"] = any(note.startswith("Already entered") for note in r.blocked)
+    card, change = out["card"] or {}, out["change"] or {}
+    for part, keys in (
+        (out, ("blocked", "warnings", "facts")),
+        (card, ("issues", "missing", "notes")),
+        (change, ("summary",)),
+    ):
+        for key in keys:
+            part[key] = [say(d.shop, note) for note in part.get(key, [])]
+    if is_polish(d.shop):
+        for item in card.get("items", []):
+            item["name"], item["connection"] = words(item["name"]), words(item["connection"] or "")
     return json.dumps(out)
 
 
@@ -196,10 +268,11 @@ def library(shop):
 
 
 def _guard(shop, fn):
+    sh = desk_for(shop).shop
     try:
-        fn(desk_for(shop).shop)
+        fn(sh)
     except LibraryError as exc:
-        return json.dumps({"error": str(exc)})
+        return json.dumps({"error": say(sh, str(exc))})
     return library(shop)
 
 
@@ -221,6 +294,7 @@ def save_replies(shop, payload):
 def compose(shop, line, closing):
     d = desk_for(shop)
     email = _compose(line, d.shop, closing=closing)
+    warnings = [say(d.shop, note) for note in email.warnings]
     return json.dumps(
-        {"html": to_html(email, d.shop.settings["style"]), "text": to_text(email), "warnings": email.warnings}
+        {"html": to_html(email, d.shop.settings["style"]), "text": to_text(email), "warnings": warnings}
     )
