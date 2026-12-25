@@ -36,3 +36,4 @@ payment_conflict = "Your message names two payment methods. Which do you prefer:
 quantity = "The order has {qty} x {name}. Please confirm the quantity."
 nip = "The tax number (NIP) {nip} is not valid (the check digit does not match). Please check it and send the right number."
 amount = "We received {paid} PLN, and order {order_no} is {total} PLN. Please pay the remaining {rest} PLN, or let us know if something is not right."
+overpaid = "We received {paid} PLN, and order {order_no} is {total} PLN, so {rest} PLN is too much. Shall we return it to the account the transfer came from?"

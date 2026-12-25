@@ -21,18 +21,19 @@ MAX_BODY = 20000
 # Where an earlier message starts inside a reply. Everything from there down is
 # the shop's own text or older history and must not be scored.
 QUOTE_MARKERS = [
-    r"^\s*>",
-    r"^\s*(w dniu|dnia) .{0,80}(napisał|napisała|napisal|napisala|pisze)",
-    r"^\s*on .{0,120} wrote:?\s*$",
+    r"^[^\S\n]*>",
+    r"^[^\S\n]*(w dniu|dnia) .{0,80}(napisał|napisała|napisal|napisala|pisze)",
+    r"^[^\S\n]*on .{0,120} wrote:?[^\S\n]*$",
     r"schrieb am",
-    r"^\s*-{2,}\s*(original message|oryginalna wiadomość|wiadomość oryginalna"
+    r"^[^\S\n]*-{2,}[^\S\n]*(original message|oryginalna wiadomość|wiadomość oryginalna"
     r"|forwarded message|wiadomość przekazana|przekazana wiadomość)",
-    r"^\s*(from|od|wysłano|sent|data|date):\s.*$\n^\s*(sent|to|do|wysłano|date|data|subject|temat):",
-    r"^\s*wiadomość napisana przez",
-    r"^\s*-- ?$",
+    r"^[^\S\n]*(from|od|wysłano|sent|data|date):\s.*$\n\s{0,20}(sent|to|do|wysłano|date|data|subject|temat):",
+    r"^[^\S\n]*wiadomość napisana przez",
+    r"^[^\S\n]*-- ?$",
 ]
 QUOTE_RE = re.compile("|".join(f"(?:{m})" for m in QUOTE_MARKERS), re.I | re.M)
 FOLD = str.maketrans({"ł": "l", "Ł": "l"})
+FOLD_CASE = str.maketrans({"ł": "l", "Ł": "L"})
 
 
 @dataclass
@@ -60,9 +61,12 @@ def fold(text: str) -> str:
 
 
 FORWARD_RE = re.compile(
-    r"^\s*-{2,}\s*(forwarded message|wiadomość przekazana|przekazana wiadomość)\s*-*\s*$", re.I | re.M
+    r"^[^\S\n]*-{2,}[^\S\n]*(forwarded message|wiadomość przekazana|przekazana wiadomość)[^\S\n]*-*[^\S\n]*$",
+    re.I | re.M,
 )
-HEADER_RE = re.compile(r"^\s*(from|od|to|do|cc|subject|temat|date|data|sent|wysłano):.*$\n?", re.I | re.M)
+HEADER_RE = re.compile(
+    r"^[^\S\n]*(from|od|to|do|cc|subject|temat|date|data|sent|wysłano):.*$\n?", re.I | re.M
+)
 FORWARD_NOTE_WORDS = 12
 
 
@@ -74,8 +78,8 @@ def strip_quoted(message: str) -> tuple[str, bool]:
     """
     forward = FORWARD_RE.search(message)
     if forward and len(message[: forward.start()].split()) <= FORWARD_NOTE_WORDS:
-        body = HEADER_RE.sub("", message[forward.end() :])
-        if body.strip():
+        body = HEADER_RE.sub("", message[forward.end() :]).strip()
+        if body:
             return strip_quoted(body)[0], True
     match = QUOTE_RE.search(message)
     if match and message[: match.start()].strip():

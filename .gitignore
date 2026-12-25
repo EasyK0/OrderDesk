@@ -6,6 +6,10 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+# The built browser demo and the Pyodide package it is made from.
+/site/
+/package/
+pyodide-*.tgz
 # Real shop data never goes into the repository.
 data/private/
 .env

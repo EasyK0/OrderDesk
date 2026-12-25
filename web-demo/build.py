@@ -1,29 +1,27 @@
-"""Pack the OrderDesk package, the two demo shops and the demo glue into bundle.json."""
+"""Build the browser demo: python web-demo/build.py <unpacked pyodide package> <output folder>."""
 
 import json
 import shutil
 import sys
 from pathlib import Path
 
-repo = Path(sys.argv[1])
 here = Path(__file__).parent
-files = {}
+repo = here.parent
+pyodide, site = Path(sys.argv[1]), Path(sys.argv[2])
+files = {"demo.py": here / "demo.py"}
 for path in sorted((repo / "orderdesk").glob("*.py")):
-    if path.name in ("app.py", "__main__.py"):
-        continue
-    files[f"orderdesk/{path.name}"] = path.read_text(encoding="utf-8")
+    if path.name not in ("app.py", "__main__.py"):
+        files[f"orderdesk/{path.name}"] = path
 for shop in ("demo", "demo-pl"):
     for path in sorted((repo / "data" / shop).rglob("*")):
-        if path.is_file() and path.suffix in (".toml", ".txt"):
-            files[f"data/{shop}/{path.relative_to(repo / 'data' / shop).as_posix()}"] = path.read_text(
-                encoding="utf-8"
-            )
-files["demo.py"] = (here / "demo.py").read_text(encoding="utf-8")
-shutil.copy(repo / "orderdesk" / "static" / "library.js", here / "library.js")  # the shared snippet editor
-(here / "bundle.json").write_text(json.dumps(files, ensure_ascii=False), encoding="utf-8")
+        if path.suffix in (".toml", ".txt"):
+            files[f"data/{path.relative_to(repo / 'data').as_posix()}"] = path
+bundle = {name: path.read_text(encoding="utf-8") for name, path in files.items()}
 
-pyo = Path(sys.argv[2])
-(here / "py").mkdir(exist_ok=True)
-for name in ("pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"):
-    shutil.copy(pyo / name, here / "py" / name)
-print(len(files), "files,", sum(len(v) for v in files.values()), "chars")
+(site / "py").mkdir(parents=True, exist_ok=True)
+(site / "bundle.json").write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+for path in (here / "index.html", here / "samples.json", repo / "orderdesk" / "static" / "library.js"):
+    shutil.copy(path, site)
+for name in ("pyodide.js", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"):
+    shutil.copy(pyodide / name, site / "py")
+print(len(bundle), "files packed into", site)

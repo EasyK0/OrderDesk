@@ -11,7 +11,8 @@ import json
 import re
 from pathlib import Path
 
-from .snippets import KINDS, Shop, Snippet, parse_snippet
+from .composer import parse_request
+from .snippets import KINDS, PRICE_RE, Shop, Snippet, parse_snippet
 
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 
@@ -34,6 +35,9 @@ def check_snippet(shop: Shop, name: str, kind: str, body: str) -> None:
         )
     if name in shop.colour_aliases:
         raise LibraryError(f"`{name}` is a colour word; pick another name.")
+    probe = Shop(shop.settings, {name: Snippet(name, kind, "", body)})
+    if parse_request(name, probe).commands != [name]:
+        raise LibraryError(f"`{name}` reads as a lead time or an amount; pick another name.")
     if kind not in KINDS:
         raise LibraryError(f"Unknown kind `{kind}` (use one of: {', '.join(sorted(KINDS))}).")
     if not body.strip():
@@ -49,11 +53,19 @@ def put_snippet(
     name = name.strip().lower()
     check_snippet(shop, name, kind, body)
     old = shop.snippets.get(name)
+    if old and old.kind != kind:
+        raise LibraryError(f"The kind of `{name}` cannot be changed; add a new snippet instead.")
     text = snippet_text(kind, summary, body, old.meta if old else None)
-    if old and old.prices:  # keep a valve set's price lines
+    new_prices = any(PRICE_RE.match(line.strip()) for line in body.splitlines())
+    if old and old.prices and not new_prices:  # keep a valve set's price lines
         prices = "\n".join(f"@price {', '.join(g.colours)} = {g.price}" for g in old.prices)
         text = snippet_text(kind, summary, prices + "\n" + body, old.meta)
     snippet = parse_snippet(name, text)
+    if kind == "valves" and not snippet.prices:
+        raise LibraryError("A valve set needs a price line, e.g. `@price White, Chrome = 470`.")
+    unknown = [c for c in snippet.colours if c not in shop.settings.get("colours", {})]
+    if unknown:
+        raise LibraryError(f"Unknown colour in a price line: {', '.join(unknown)}.")
     shop.snippets[name] = snippet
     if root:
         (Path(root) / "snippets" / f"{name}.txt").write_text(text, encoding="utf-8")
@@ -178,7 +190,8 @@ REPLY_KEYS: dict[str, tuple[str, str, str]] = {
     "payment_conflict": ("Two payment methods", "Dwie metody płatności", ""),
     "quantity": ("Unusual quantity", "Nietypowa ilość", "name qty"),
     "nip": ("Invoice: tax number (NIP) not valid", "Faktura: zły NIP", "nip"),
-    "amount": ("Payment: amount does not match", "Wpłata: zła kwota", "paid order_no total rest"),
+    "amount": ("Payment: too little was paid", "Wpłata: za mała kwota", "paid order_no total rest"),
+    "overpaid": ("Payment: too much was paid", "Wpłata: nadpłata", "paid order_no total rest"),
 }
 
 SITUATIONS: dict[str, tuple[str, str]] = {

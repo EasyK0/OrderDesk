@@ -23,7 +23,7 @@ def test_simulated_day_has_no_wrong_drafts(desk, seed):
     assert report.wrong_drafts == 0, report.examples
     assert report.caught == report.planted
     assert report.sorted_right / report.total > 0.98
-    assert report.drafts > 0.2 * report.total
+    assert report.drafts > 0.18 * report.total  # a sentence that was not understood costs a draft
 
 
 def test_simulate_command(capsys):

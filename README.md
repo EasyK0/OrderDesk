@@ -2,6 +2,8 @@
 
 OrderDesk is a simulation of a web shop's order desk: it sorts incoming email, reads and checks orders against the catalogue, and drafts the routine replies from fixed snippets. Nothing is sent: every draft waits for a person.
 
+**Try it in your browser: [easyk0.github.io/OrderDesk](https://easyk0.github.io/OrderDesk/)** (English and Polish; the same Python code, nothing to install).
+
 ![Simulated inbox: an order with a budget valve set on a large order is stopped](docs/inbox-check.png)
 
 ## Why
@@ -41,11 +43,12 @@ All covered by tests:
 
 - Spam, empty, unclear and "will get back" messages never get a draft.
 - An order with any problem or missing information never gets a draft.
+- A draft is made only when every sentence was understood. An order with "can the courier carry it upstairs?" at the end, or a confirmation with "but in black, please", goes to a person, with that sentence quoted.
 - A message that matches nothing well goes to "unclear" for a person instead of a wrong guess.
 - Unknown input (binary, emoji, 200,000 characters, a repeated word) never crashes and never gets a draft.
 - A typo is only corrected in words of five letters or more and is always shown as a note ("nowa" is not read as the model "Nova").
 - A mistyped colour finish ("white mtat") is asked for, never read as the shorter colour.
-- A payment is booked only when the order number and the amount both match.
+- A payment is booked only when the order number (the shop's or our document number) and the amount both match.
 
 ## Measured results
 
@@ -54,19 +57,19 @@ The generator in `orderdesk/mailgen.py` writes fictional messages with their rig
 ```text
 $ python -m orderdesk simulate --seed 1 -n 1000
 Messages:            1000
-Sorted right:        996 (99.6%)
-Draft ready:         265 (26.5%)
-Needs a person:      605
-No reply (spam etc): 130
+Sorted right:        997 (99.7%)
+Draft ready:         247 (24.7%)
+Needs a person:      624
+No reply (spam etc): 129
 Planted order mistakes caught: 94/94
 Wrong drafts:        0
-Entered in sales:    135 (customers resent 25, duplicates stopped 26)
-Payments booked:     44 (wrong amounts stopped 6/6)
+Entered in sales:    123 (customers resent 25, duplicates stopped 26)
+Payments booked:     43 (wrong amounts stopped 6/6)
 ```
 
-Over five simulated days of 1,000 messages: 99.4-99.9% sorted right, 495/495 planted mistakes caught, no wrong draft, and every resent order stopped before a second order email. The simulation also found a real bug (a typo in the word "total" let a budget set through), which is now fixed and tested.
+Over five simulated days of 1,000 messages: 99.6-99.9% sorted right, 21-25% with a draft ready, 495/495 planted mistakes caught, no wrong draft, and every resent order stopped before a second order email. The simulation also found a real bug (a typo in the word "total" let a budget set through), which is now fixed and tested.
 
-Generated messages share the generator's habits, so the more honest numbers come from hand-written sets that were written before the rules were tuned on them:
+Generated messages share the generator's habits, so the more honest numbers come from separate sets, each scored once before the rules were tuned on it:
 
 | Held-out set | Before tuning | After |
 | --- | --- | --- |
@@ -74,8 +77,12 @@ Generated messages share the generator's habits, so the more honest numbers come
 | Connection descriptions (10) | 5/10 right, 0 wrong | 10/10 |
 | Change requests (12) | 11/12 | 12/12 |
 | Realistic messages, set 2 (30) | 15/30 sorted, 1 wrong | 30/30 |
+| Customers who add something (`desk_round15.toml`, 40) | 17/40 sorted, 7 wrong drafts | 40/40, 0 wrong drafts |
+| Everyday mail, written without seeing the rules (`desk_round16.toml`, 50) | 31/50 sorted, 0 wrong drafts, 4 of 20 possible drafts made | 48/50, 0 wrong drafts, 15 of 20 made |
 
-Misses before tuning went to "missing" or "unclear", not to a wrong answer. These sets are small and written by me, so they show the method rather than a guarantee.
+The set of 40 found the seven wrong drafts of version 0.4.2: standard replies to customers who had also asked for something else. That led to the rule that every sentence must be understood. On the 50 new messages version 0.4.2 made 4 wrong drafts and the new rule none, but it also stopped 16 of the 20 replies that would have been fine; adding everyday words brought back 11 of them. That is the intended trade: a reply that was not drafted takes a minute to write, a wrong one has to be explained to the customer.
+
+These sets are small and made up, so they show the method rather than a guarantee.
 
 ## Run it
 
@@ -108,7 +115,7 @@ A shop is a folder:
 - `shop.toml`: name, language, email style, rule limits, colour aliases.
 - `snippets/*.txt`: one command per file (kinds: `opening`, `intro`, `valves`, `text`, `footer`).
 - `catalog.toml`: models and their connections and stock colours, valve sets (what they fit, colours, budget), connection words and descriptions, questions to ask, lead times.
-- `triage.toml`: categories, weighted phrases, payment words.
+- `triage.toml`: categories, weighted phrases, payment words, and under `[understood]` the everyday words a message may contain and still get the standard reply. Without that table the every-sentence check is off.
 - `replies.toml`: proposed replies, which snippets answer which situation and one sentence per problem with `{placeholders}`.
 - `inbox/*.txt`: labelled demo messages.
 
@@ -130,7 +137,8 @@ In a snippet body `**bold**` is bold and `!!text!!` is red bold.
 
 1. Snippet composer (v0.1) and message triage (v0.2). Done.
 2. Order reading and checks, simulated inbox, day simulation, Polish demo shop (v0.3). Done.
-3. Simulated sales system: the order card becomes a sales document, so the hand retyping step is modelled too. Done (unreleased).
+3. Simulated sales system: the order card becomes a sales document, so the hand retyping step is modelled too (v0.4). Done.
+4. Drafts only when every sentence was understood, demo in the browser (v0.5). Done.
 
 ## Development
 
@@ -138,7 +146,7 @@ In a snippet body `**bold**` is bold and `!!text!!` is red bold.
 ruff check . && ruff format --check . && pytest -q
 ```
 
-About 510 tests run in about 20 seconds; CI runs them on Python 3.11 and 3.13.
+About 790 tests run in about a minute; CI runs them on Python 3.11, 3.13 and 3.15.
 
 ## License
 

@@ -21,7 +21,7 @@ from .triage import _one_typo, fold, strip_quoted
 SIZE_RE = re.compile(r"(?<!\d)(\d{3,4})\s*[x×*/]\s*(\d{2,4})(?!\d)")
 RADIATOR_WORDS = r"(?:[a-z]+\s+)?(?:grzejniki|grzejnikow|radiators)|grzejnik\w*|radiator"
 VALVE_WORDS = r"(?:[a-z]+\s+)?(?:zawor\w*|zestaw\w*|valves?|sets?)"
-UNITS = r"x|szt\.?|pcs?|pieces?|sztuk\w*"
+UNITS = r"x|szt\.?|pcs?|pieces?|sztuk\w*|kpl\.?|komplet\w*"
 QTY_RE = re.compile(rf"(?<![\d.,])(\d{{1,2}})\s*(?:{UNITS}|{RADIATOR_WORDS})\b|\bx\s*(\d{{1,2}})\b")
 # The number of the next product: "2 x", "2 szt. grzejnika", "2 zestawy", or a bare "2" before the name.
 QTY_PREFIX_RE = re.compile(

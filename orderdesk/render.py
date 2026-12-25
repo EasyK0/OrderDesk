@@ -7,7 +7,8 @@ import re
 
 from .composer import Email
 
-URL_RE = re.compile(r"https?://[^\s<]+")
+# Without the text markup (**, !!, [[) and the punctuation of the sentence around it.
+URL_RE = re.compile(r"https?://[^\s<>*!\[\]]*[^\s<>*!\[\].,;:?()'\"]")
 MAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 MARK_RE = re.compile(r"\*\*(.+?)\*\*|!!(.+?)!!|\[\[(.+?)\]\]")
 
@@ -23,8 +24,7 @@ def _inline(text: str, style: dict) -> str:
 
     def plain(part: str) -> str:
         out = html.escape(part, quote=False)
-        out = MAIL_RE.sub(lambda m: f'<a href="mailto:{m[0]}" style="{link}">{m[0]}</a>', out)
-        return MARK_RE.sub(mark, out)
+        return MAIL_RE.sub(lambda m: f'<a href="mailto:{m[0]}" style="{link}">{m[0]}</a>', out)
 
     pieces, last = [], 0
     for match in URL_RE.finditer(text):
@@ -33,7 +33,7 @@ def _inline(text: str, style: dict) -> str:
         pieces.append(f'<a href="{url}" style="{link}">{url}</a>')
         last = match.end()
     pieces.append(plain(text[last:]))
-    return "".join(pieces).replace("\n", "<br>")
+    return MARK_RE.sub(mark, "".join(pieces)).replace("\n", "<br>")
 
 
 def to_html(email: Email, style: dict) -> str:

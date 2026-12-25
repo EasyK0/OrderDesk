@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OrderDesk</title>
+<link rel="icon" href="data:,">
 <style>
 :root{--bg:#eef0f3;--fg:#1d2430;--muted:#5b6575;--card:#fff;--line:#d5dae2;--accent:#1f5fbf;--warn-bg:#fff4e0;--warn:#8a5300;--note:#1d7a46}
 @media (prefers-color-scheme: dark){:root{--bg:#161a21;--fg:#e4e8ee;--muted:#9aa4b3;--card:#1f242d;--line:#2c333e;--accent:#7fb0ff;--warn-bg:#3a2c12;--warn:#ffcf7a;--note:#5fd396}}
@@ -32,7 +33,8 @@ button.ghost{background:transparent;color:var(--accent);border:1px solid var(--l
 .triage.stop{background:var(--warn-bg);color:var(--warn);border-color:transparent}
 .triage .use{margin-top:8px;padding:5px 11px;font-size:13px}
 .cmds{max-height:70vh;overflow:auto}
-.cmd{padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.cmd{display:block;width:100%;text-align:left;background:none;color:inherit;font-weight:400;border-bottom:1px solid var(--line);border-radius:0;padding:7px 0}
+.cmd:focus-visible{outline:2px solid var(--accent)}
 .cmd:last-child{border:0}
 .cmd code{font-weight:700}
 .cmd small{display:block;color:var(--muted)}
@@ -74,15 +76,17 @@ code{font-family:ui-monospace,Consolas,monospace}
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const msg = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
-let timer, lastText = "";
+let timer, lastText = "", composeTurn = 0, triageTurn = 0;  // a slow answer must not replace a newer one
 
 async function run() {
+  const mine = ++composeTurn;
   const res = await fetch("/api/compose", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({line: $("line").value, custom: $("custom").value}),
   });
   const data = await res.json();
+  if (mine !== composeTurn) return;
   $("mail").innerHTML = data.html;
   lastText = data.text;
   const p = data.parsed, chips = [];
@@ -118,7 +122,7 @@ async function copy(rich) {
   setTimeout(() => ($("status").textContent = ""), 2000);
 }
 async function triage() {
-  const box = $("triage"), message = $("incoming").value;
+  const box = $("triage"), message = $("incoming").value, mine = ++triageTurn;
   if (!message.trim()) { box.hidden = true; return; }
   const res = await fetch("/api/triage", {
     method: "POST",
@@ -126,6 +130,7 @@ async function triage() {
     body: JSON.stringify({message}),
   });
   const t = await res.json();
+  if (mine !== triageTurn) return;
   box.hidden = false;
   box.className = "triage" + (t.reply_allowed && t.confidence === "high" ? "" : " stop");
   const use = t.commands.length ? `<br><button type="button" class="use" id="use">Use: ${esc(t.commands.join(" "))}</button>` : "";
@@ -142,7 +147,7 @@ $("copytext").addEventListener("click", () => copy(false));
 fetch("/api/snippets").then((r) => r.json()).then((data) => {
   if (data.shop.name) $("shopname").textContent = data.shop.name + ": " + $("shopname").textContent;
   $("list").innerHTML = data.snippets.map((s) =>
-    `<div class="cmd" data-name="${esc(s.name)}"><code>${esc(s.name)}</code> <small>${esc(s.summary)}${s.colours.length ? " · " + esc(s.colours.join(", ")) : ""}</small></div>`
+    `<button type="button" class="cmd" data-name="${esc(s.name)}"><code>${esc(s.name)}</code> <small>${esc(s.summary)}${s.colours.length ? " · " + esc(s.colours.join(", ")) : ""}</small></button>`
   ).join("");
   document.querySelectorAll(".cmd").forEach((el) => el.addEventListener("click", () => {
     $("line").value = ($("line").value.trim() + " " + el.dataset.name).trim();

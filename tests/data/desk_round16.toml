@@ -1,0 +1,672 @@
+# Round 16: 50 messages written without looking at the rules; scored once before any tuning on them.
+# category: any of these is right. draft: a standard reply fits. held: it fits, but the desk still asks a person.
+
+[[case]]
+id = "pl-01"
+shop = "demo-pl"
+category = ["order_request"]
+draft = true
+text = '''
+Dzień dobry,
+
+zamawiam grzejnik Vega 1800x600, kolor biały, podłączenie dolne sx, 1 sztuka, oraz zestaw zaworów Aqua Trio w kolorze białym, 1 komplet. Płatność przelewem.
+
+Adres dostawy:
+Halina Mrozik
+ul. Kasztelańska 14/3
+37-418 Zalesin Dolny
+tel. 555 214 870
+
+Z poważaniem
+Halina Mrozik
+'''
+
+[[case]]
+id = "pl-02"
+shop = "demo-pl"
+category = ["order_request"]
+draft = true
+text = '''
+witam chce zamowic 2 szt atlas 1600x500 czarny mat podlaczenie boczne, za pobraniem
+wysylka na: Radoslaw Pietrucha, Polna 8, 64-233 Wierzbnica Nowa, 555381042
+pozdr
+'''
+
+[[case]]
+id = "pl-03"
+shop = "demo-pl"
+category = ["order_request"]
+draft = true
+held = true
+text = '''
+Dzień dobry! Po długich naradach z mężem padło w końcu na Lyrę :) Poprosimy dwa grzejniki Lyra w rozmiarze 1200x500, czarny mat, podłączenie dolne środkowe 50 mm, a do nich dwa zestawy zaworów Aqua Duo, też czarny mat. Zapłacimy online.
+
+Paczka niech jedzie na adres: Oliwia Szczerbak, ul. Jarzębinowa 27, 83-156 Kolibki Leśne, telefon 555 907 336.
+
+Dziękujemy i miłego dnia!
+Oliwia i Tomek
+'''
+
+[[case]]
+id = "pl-04"
+shop = "demo-pl"
+category = ["order_request"]
+draft = true
+held = true
+text = '''
+ZAMÓWIENIE
+
+Model: Delta Line
+Wymiar: 1800 x 500 mm
+Kolor: biały mat
+Podłączenie: boczne
+Ilość: 3 szt.
+Płatność: przelew
+
+Dostawa:
+Zbigniew Owczarz
+os. Słoneczne 5 m. 11
+28-907 Grabówek Stary
+kom. 555 660 219
+'''
+
+[[case]]
+id = "pl-05"
+shop = "demo-pl"
+category = ["confirmation"]
+draft = true
+text = '''
+Potwierdzam zamówienie nr 48213.
+
+Pozdrawiam
+Krystyna Walczyk
+'''
+
+[[case]]
+id = "pl-06"
+shop = "demo-pl"
+category = ["confirmation"]
+draft = true
+text = '''
+dzien dobry, sprawdzilem i w zamowieniu 51760 wszystko sie zgadza, prosze realizowac. M. Drozdek
+'''
+
+[[case]]
+id = "pl-07"
+shop = "demo-pl"
+category = ["confirmation"]
+draft = true
+text = '''
+Szanowni Państwo,
+
+dziękuję za przesłane podsumowanie. Dane w zamówieniu 39904 są poprawne i niniejszym je akceptuję.
+
+Łączę wyrazy szacunku
+Bogusław Rychter
+'''
+
+[[case]]
+id = "pl-08"
+shop = "demo-pl"
+category = ["quote"]
+draft = true
+text = '''
+Dzień dobry, ile kosztuje Nova 1600x500 w kolorze chrom?
+
+Edyta Kałużna
+'''
+
+[[case]]
+id = "pl-09"
+shop = "demo-pl"
+category = ["quote"]
+draft = true
+text = '''
+Dzień dobry,
+
+proszę o wycenę dwóch grzejników:
+- Orion 1800x600, biały
+- Cirrus 1200x500, czarny połysk
+
+Z góry dziękuję
+Artur Sobieraj
+'''
+
+[[case]]
+id = "pl-10"
+shop = "demo-pl"
+category = ["quote"]
+draft = true
+held = true
+text = '''
+Hej, po ile stoi u was Polar 1800x500 czarny mat? Potrzebuję jedną sztukę do łazienki. Dzięki, Kinga
+'''
+
+[[case]]
+id = "pl-11"
+shop = "demo-pl"
+category = ["order_request", "question"]
+draft = false
+text = '''
+Dzień dobry,
+
+chciałabym kupić jeden grzejnik Vega, 1600x500, biały, z podłączeniem dolnym środkowym 50 mm. Zapłacę przelewem. Wysyłka: Marzena Ciołek, ul. Rumiankowa 9, 52-731 Borki Zielone, tel. 555 128 447.
+
+I jeszcze jedno: czy uchwyty do ściany są w pudełku, czy muszę je dokupić osobno? Ściana jest z karton-gipsu.
+
+Pozdrawiam serdecznie
+Marzena Ciołek
+'''
+
+[[case]]
+id = "pl-12"
+shop = "demo-pl"
+category = ["order_request", "invoice"]
+draft = false
+text = '''
+Witam,
+
+w imieniu firmy zamawiam 2 szt. grzejnika Orion 1800x500, biały, podłączenie dolne sx. Forma płatności: przelew.
+
+Proszę o wystawienie faktury VAT na:
+Stolbud Kwiecień i Wspólnicy sp. j.
+ul. Tartaczna 40, 19-655 Rudnik Górny
+NIP 555-111-22-33
+
+Towar proszę dostarczyć na budowę: ul. Nowozagrodowa 2, 19-658 Rudnik Mały, odbiera Paweł Kwiecień, 555 743 091.
+
+Paweł Kwiecień
+Stolbud
+'''
+
+[[case]]
+id = "pl-13"
+shop = "demo-pl"
+category = ["order_request"]
+draft = false
+text = '''
+dzien dobry
+biore atlasa 1200x600 bialy, boczne podlaczenie, sztuk jeden, platnosc za pobraniem. adres Wieslaw Gburek ul. Mlynska 31 41-862 Podlesiec tel 555 490 118
+grzejnik musi byc u mnie najpozniej 14 stycznia bo 15-go przychodzi hydraulik i drugi raz nie przyjedzie
+W. Gburek
+'''
+
+[[case]]
+id = "pl-14"
+shop = "demo-pl"
+category = ["order_request", "discount"]
+draft = false
+text = '''
+Dzień dobry,
+
+wczoraj rozmawiałem z Państwa pracownikiem przez telefon i obiecał mi 7% rabatu przy zakupie trzech sztuk, więc zgodnie z umową składam zamówienie: 3 x Cirrus 1800x600, czarny mat, dolne sx, do tego 3 komplety Aqua Trio czarny mat. Płacę przelewem, jak tylko dostanę kwotę po rabacie.
+
+Dostawa: Eryk Panasewicz, ul. Bursztynowa 118, 76-304 Wydmy, 555 036 582
+
+Eryk Panasewicz
+'''
+
+[[case]]
+id = "pl-15"
+shop = "demo-pl"
+category = ["order_request", "question"]
+draft = false
+text = '''
+Dobry wieczór,
+
+poproszę Fjord 1600x500 w bieli, wersja z podłączeniem dolnym środkowym 50 mm, 1 szt., płatność online. Adres: Janina Trzos, ul. Szkolna 6a, 95-047 Lipniki Małe, telefon 555 271 604.
+
+Zamawiam jednak tylko pod warunkiem, że w razie czego przyjmą Państwo zwrot także po wyjęciu z kartonu. Jeśli nie ma takiej możliwości, to proszę niczego nie wysyłać.
+
+Janina Trzos
+'''
+
+[[case]]
+id = "pl-16"
+shop = "demo-pl"
+category = ["confirmation", "change"]
+draft = false
+text = '''
+Potwierdzam zamówienie 40418, ale zamiast białego poproszę jednak czarny mat. Reszta bez zmian.
+
+Dominika Suchocka
+'''
+
+[[case]]
+id = "pl-17"
+shop = "demo-pl"
+category = ["confirmation", "details"]
+draft = false
+text = '''
+Dzień dobry, zamówienie nr 62087 jak najbardziej aktualne, potwierdzam. Proszę tylko przekazać kurierowi, żeby przyjechał po 16:00 i zadzwonił z godzinę wcześniej, bo domofon nie działa, a w ciągu dnia nikogo nie ma w domu.
+
+Pozdrawiam, Leszek Barański
+'''
+
+[[case]]
+id = "pl-18"
+shop = "demo-pl"
+category = ["details", "question"]
+draft = false
+text = '''
+Dzień dobry,
+faktycznie, w zamówieniu 57302 zapomniałam o połowie rzeczy, przepraszam. Telefon: 555 819 263, podłączenie ma być boczne, a kod pocztowy to 33-290. Wystarczy to Państwu, żeby grzejnik wyjechał jeszcze w tym tygodniu?
+Anna Zięba-Kot
+'''
+
+[[case]]
+id = "pl-19"
+shop = "demo-pl"
+category = ["change"]
+draft = false
+text = '''
+Witam, mam prosbe odnosnie zamowienia 44871. Zmierzylem jeszcze raz sciane i 600 sie nie zmiesci, wiec potrzebuje 1800x500 zamiast 1800x600. Zawory z zamowienia prosze w ogole usunac, bo mam swoje.
+Dziekuje
+Hubert Maciag
+'''
+
+[[case]]
+id = "pl-20"
+shop = "demo-pl"
+category = ["complaint"]
+draft = false
+text = '''
+Dzień dobry,
+
+dziś dotarł grzejnik z zamówienia 35566 i niestety jest porysowany na przednim panelu, a jeden róg ma wgnieciony. Karton z zewnątrz wyglądał normalnie, dlatego podpisałam odbiór bez uwag. Zdjęcia mogę dosłać. Oczekuję wymiany na egzemplarz bez wad.
+
+Teresa Niewiarowska
+'''
+
+[[case]]
+id = "pl-21"
+shop = "demo-pl"
+category = ["payment"]
+draft = false
+text = '''
+Dzień dobry, za zamówienie 60125 przelałem dziś 400 zł zaliczki. Resztę dopłacę po dziesiątym, jak przyjdzie wypłata. Mam nadzieję, że to nie problem.
+Sławek Jaworek
+'''
+
+[[case]]
+id = "pl-22"
+shop = "demo-pl"
+category = ["question"]
+draft = false
+text = '''
+Dzień dobry,
+zastanawiam się nad Sigmą do małej łazienki (ok. 5 m2, bez okna). Czy ona ma wbudowany termostat i czy można ją podłączyć do zwykłego gniazdka, czy elektryk musi ciągnąć osobny kabel? I jak wysoko od podłogi powinna wisieć?
+
+Pozdrawiam
+Gosia Lenartowicz
+'''
+
+[[case]]
+id = "pl-23"
+shop = "demo-pl"
+category = ["chase", "complaint"]
+draft = false
+text = '''
+Piszę już trzeci raz. Zamówienie 29834 opłaciłem 9 grudnia, miało być w tydzień, a do dziś nie mam ani grzejnika, ani numeru przesyłki. Co się dzieje??
+
+Konrad Wiśnik
+'''
+
+[[case]]
+id = "pl-24"
+shop = "demo-pl"
+category = ["waiting"]
+draft = false
+text = '''
+Dziękuję za ofertę. Muszę to jeszcze przegadać z żoną i z instalatorem, odezwę się po Nowym Roku.
+
+Pozdrawiam, Mirek Stachura
+'''
+
+[[case]]
+id = "pl-25"
+shop = "demo-pl"
+category = ["spam"]
+draft = false
+text = '''
+Szanowni Państwo,
+
+czy Państwa sklep internetowy jest widoczny na pierwszej stronie wyników wyszukiwania? Nasza agencja Klik-Turbo pomogła już 300 firmom podwoić sprzedaż. Tylko do końca miesiąca bezpłatny audyt strony o wartości 1500 zł! Wystarczy odpisać TAK.
+
+Specjalista ds. pozycjonowania
+Klik-Turbo Media
+Aby wypisać się z listy, kliknij link w stopce.
+'''
+
+[[case]]
+id = "en-01"
+shop = "demo"
+category = ["order_request"]
+draft = true
+text = '''
+Hello,
+
+I would like to order the following:
+
+1 x Cirrus radiator, 1800x500, Black Matt, SX connection
+1 x Aqua Trio valve set, Black Matt
+
+I will pay by bank transfer.
+
+Please deliver to:
+Margaret Elsworth
+22 Quarry Lane
+31-407 Ashmere
+Phone: 555 602 184
+
+Kind regards,
+Margaret Elsworth
+'''
+
+[[case]]
+id = "en-02"
+shop = "demo"
+category = ["order_request"]
+draft = true
+text = '''
+hi, need 3 nova 1200x600 white, side connection. cash on delivery. send to Dean Hollis, 7 Tanner Row, 58-120 Lower Brickham, 555443907. cheers
+'''
+
+[[case]]
+id = "en-03"
+shop = "demo"
+category = ["order_request"]
+draft = true
+text = '''
+Dear Sir or Madam,
+
+Kindly accept my order for two Polar radiators in Chrome, size 1600x500, with the bottom 50 mm connection, together with two Aqua Duo valve sets, also in Chrome. Payment will be made online.
+
+The delivery address is: Mr Leonard Fairbrother, 3 St Alban's Court, 74-012 Kingsholme. My telephone number is 555 170 926.
+
+Yours faithfully,
+L. Fairbrother
+'''
+
+[[case]]
+id = "en-04"
+shop = "demo"
+category = ["order_request"]
+draft = true
+held = true
+text = '''
+Hi there!
+
+We've nearly finished doing up the hallway and the Orion is the one we fell for. So that's one Orion please, 1800 x 600, White Matt, the bottom SX version. I'll do a bank transfer.
+
+It should go to Priya Nandwell, Flat 4, 61 Harbour Street, 80-339 Saltby. You can reach me on 555 288 715.
+
+Thanks so much,
+Priya
+'''
+
+[[case]]
+id = "en-05"
+shop = "demo"
+category = ["confirmation"]
+draft = true
+text = '''
+I confirm order 71425. Thank you.
+
+Colin Prewitt
+'''
+
+[[case]]
+id = "en-06"
+shop = "demo"
+category = ["confirmation"]
+draft = true
+text = '''
+Yep all good with order no. 33098, go ahead please
+
+Sent from my phone
+'''
+
+[[case]]
+id = "en-07"
+shop = "demo"
+category = ["confirmation"]
+draft = true
+held = true
+text = '''
+Good morning,
+
+Thank you for the summary of order 56641. I have checked the items and the address and everything is correct, so please consider this my confirmation.
+
+Best wishes,
+Judith Oakhurst
+'''
+
+[[case]]
+id = "en-08"
+shop = "demo"
+category = ["quote"]
+draft = true
+text = '''
+How much is the Vega 1800x600 in Black Gloss?
+
+Thanks
+Rob Tilling
+'''
+
+[[case]]
+id = "en-09"
+shop = "demo"
+category = ["quote"]
+draft = true
+text = '''
+Dear shop team,
+
+Could you let me have your prices for these two radiators:
+
+Lyra 1600x500, White
+Atlas 1200x500, Black Matt
+
+Regards,
+Fiona Marchbank
+'''
+
+[[case]]
+id = "en-10"
+shop = "demo"
+category = ["quote"]
+draft = true
+text = '''
+hello, im looking for a price on one Delta Line radiater, 1800x500, white mat. many thanks, Gary Snelgrove
+'''
+
+[[case]]
+id = "en-11"
+shop = "demo"
+category = ["order_request", "question"]
+draft = false
+text = '''
+Hi,
+
+Please put me down for one Vega 1200x500, White, SX connection, plus an Aqua Trio set in White. Bank transfer is fine. Address: Owen Thackray, 15 Millrace Close, 46-228 Dunbeck, tel. 555 934 061.
+
+Before I pay, does the Aqua Trio come with fittings for 15 mm copper pipe, or only for plastic? My plumber wants to know.
+
+Owen
+'''
+
+[[case]]
+id = "en-12"
+shop = "demo"
+category = ["order_request"]
+draft = false
+text = '''
+Good afternoon,
+
+I'd like two Atlas radiators, 1600x500, Black Matt, side connection, cash on delivery, to Beatrice Colville, 9 Foundry Yard, 12-590 Pennington Moor, phone 555 317 448.
+
+The tenants move in on 20 January and there is no heating in those rooms at the moment, so I really need them there by the 16th.
+
+Beatrice Colville
+Colville Lettings
+'''
+
+[[case]]
+id = "en-13"
+shop = "demo"
+category = ["confirmation", "invoice"]
+draft = false
+text = '''
+Order 45917 is confirmed from our side. Please make the invoice out to the company and not to me personally: Hartwell & Finch Interiors Ltd, 88 Station Approach, 27-601 Marlow Heath. Our accountant also needs it as a PDF by email.
+
+Simon Finch
+'''
+
+[[case]]
+id = "en-14"
+shop = "demo"
+category = ["confirmation", "discount"]
+draft = false
+text = '''
+Hello, happy to confirm 68250. Since this is the third time I'm buying from you this year, could you knock something off the price or at least throw in the delivery?
+
+Warm regards
+Yvonne Decker
+'''
+
+[[case]]
+id = "en-15"
+shop = "demo"
+category = ["order_request", "question"]
+draft = false
+text = '''
+Hi, I want to order 1 Fjord, 1800x600, White, bottom 50 mm, with one Aqua Duo in White. Paying online. It's for my mum: Edna Rusk, 40 Chapel Rise (third floor), 65-784 Withercombe, 555 056 392.
+
+She is 81 and there's no lift, so I only want it if the driver will carry it up to the flat. If he just leaves things at the front door then please don't go ahead.
+
+Martin Rusk
+'''
+
+[[case]]
+id = "en-16"
+shop = "demo"
+category = ["order_request", "change"]
+draft = false
+text = '''
+Sorry to mess you about. Scrap my earlier order 30577 and take this one in its place:
+
+Lyra, 1800x500, Black Gloss, bottom 50 mm, 2 pcs
+Aqua Duo, Black Gloss, 2 sets
+Bank transfer
+Nathan Oldroyd, 5 Weaver's Green, 90-143 Stonely, 555 721 850
+
+I already sent the money for the first one, so I suppose you can set it against this.
+
+Nathan
+'''
+
+[[case]]
+id = "en-17"
+shop = "demo"
+category = ["confirmation"]
+draft = false
+text = '''
+Dear team,
+
+I am confirming order 52389 on the terms I agreed on the telephone with your colleague on Tuesday, meaning the lower price for the radiator and the old one being taken away on delivery. Neither of these appears in the summary you sent me.
+
+Sincerely,
+Harold Pemberley
+'''
+
+[[case]]
+id = "en-18"
+shop = "demo"
+category = ["unclear", "order_request", "change"]
+draft = false
+text = '''
+Hi its me again about the radiator. Same as last time please but the other one, my husband says you will know. Thx, Shell
+'''
+
+[[case]]
+id = "en-19"
+shop = "demo"
+category = ["change"]
+draft = false
+text = '''
+Hello,
+
+we have moved house sooner than planned. Could the radiator from order 47736 go to the new address instead of the one on the form? It is now 12 Orchard Bank, 53-466 Little Farrow. If the parcel has already left, please tell me who the carrier is.
+
+Greetings,
+Annika Söderholt
+'''
+
+[[case]]
+id = "en-20"
+shop = "demo"
+category = ["complaint"]
+draft = false
+text = '''
+I ordered White and you've sent me Black Matt. Order 38812. The plumber was standing here ready to fit it and I still had to pay him for the visit. When are you collecting this one and when do I get the right one?
+
+Not impressed.
+Trevor Gaskin
+'''
+
+[[case]]
+id = "en-21"
+shop = "demo"
+category = ["payment"]
+draft = false
+text = '''
+Hi, just to let you know I've transferred half of the amount for order 64403 this morning. The bank has a daily limit on my account so the other half will follow tomorrow or the day after.
+
+Lucy Amberley
+'''
+
+[[case]]
+id = "en-22"
+shop = "demo"
+category = ["question"]
+draft = false
+text = '''
+Good evening. I've got a heat pump, so the water in the system only gets to about 45 degrees. Would an Orion 1800x600 still be enough for a 14 square metre bedroom, or should I look at a bigger model? What is the heat output at that temperature?
+
+Regards, Desmond Quill
+'''
+
+[[case]]
+id = "en-23"
+shop = "demo"
+category = ["chase", "quote"]
+draft = false
+text = '''
+Hello? I asked for a price for four radiators on the 11th and got an automatic message saying someone would answer within two days. That was two weeks ago. Is anybody there?
+
+Ingrid Falkner
+'''
+
+[[case]]
+id = "en-24"
+shop = "demo"
+category = ["waiting"]
+draft = false
+text = '''
+Thanks for getting back to me so quickly. I need to measure the wall again at the weekend, then I'll let you know which size we're going for.
+
+Best, Callum Reeve
+'''
+
+[[case]]
+id = "en-25"
+shop = "demo"
+category = ["spam"]
+draft = false
+text = '''
+Dear Business Owner,
+
+Your company has been PRE-APPROVED for a working capital loan of up to 250,000 with no paperwork and no credit check. Funds in 24 hours! This offer expires tonight, so reply now with your company name and bank details to claim your money.
+
+BrightFast Funding Team
+'''
