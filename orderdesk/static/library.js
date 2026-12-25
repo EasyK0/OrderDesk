@@ -18,7 +18,7 @@
       inMail: "Snippets in this email", add: "Add a snippet…", about: "About this message (edit freely)",
       copy: "Copy text", copied: "Copied", select: "Select the text and copy it",
       snippets: "Snippets", newSnippet: "New snippet", name: "Name (command)", kind: "Kind", summary: "What it is for",
-      body: "Text", save: "Save", del: "Delete", delAsk: "Delete the snippet {name}?", saved: "Saved", deleted: "Deleted",
+      body: "Text", save: "Save", del: "Delete", delAsk: "Delete the snippet {name}?", loseAsk: "The changes to this snippet are not saved. Leave them?", saved: "Saved", deleted: "Deleted",
       when: "Which snippets answer which situation", whenHelp: "Snippet names, like a composer line. Empty: no proposal for that situation.",
       sentences: "Sentences about problems", sentencesHelp: "Filled from the order. Placeholders you can use:",
       saveReplies: "Save situations and sentences", filter: "Filter snippets", prices: "Price lines (kept as they are)",
@@ -29,7 +29,7 @@
       inMail: "Formułki w tym mailu", add: "Dodaj formułkę…", about: "O tej wiadomości (możesz zmienić)",
       copy: "Kopiuj tekst", copied: "Skopiowano", select: "Zaznacz tekst i skopiuj",
       snippets: "Formułki", newSnippet: "Nowa formułka", name: "Nazwa (komenda)", kind: "Rodzaj", summary: "Do czego służy",
-      body: "Treść", save: "Zapisz", del: "Usuń", delAsk: "Usunąć formułkę {name}?", saved: "Zapisano", deleted: "Usunięto",
+      body: "Treść", save: "Zapisz", del: "Usuń", delAsk: "Usunąć formułkę {name}?", loseAsk: "Zmiany w tej formułce nie są zapisane. Porzucić je?", saved: "Zapisano", deleted: "Usunięto",
       when: "Jakie formułki w jakiej sytuacji", whenHelp: "Nazwy formułek, jak w kompozytorze. Puste pole: brak propozycji w tej sytuacji.",
       sentences: "Zdania o problemach", sentencesHelp: "Uzupełniane danymi z zamówienia. Możesz użyć:",
       saveReplies: "Zapisz sytuacje i zdania", filter: "Szukaj formułki", prices: "Linie cen (zostają bez zmian)",
@@ -89,12 +89,14 @@
       <div class="od-row"><button type="button" class="ghost" data-copy>${esc(t.copy)}</button><span class="od-msg" data-msg></span></div>
     </div>`;
     const q = (k) => el.querySelector(`[data-${k}]`);
-    let last = { text: "" };
+    let last = { text: "" }, turn = 0;
     async function render() {
+      const mine = ++turn;
       q("chips").innerHTML = commands.map((c, i) =>
         `<span class="od-chip" title="${esc(byName[c]?.summary || "")}">${esc(c)}<button type="button" data-rm="${i}" aria-label="${esc(t.del)} ${esc(c)}">×</button></span>`).join("");
       q("chips").querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { commands.splice(+b.dataset.rm, 1); render(); }));
       const out = await opts.api.compose(commands.join(" "), q("closing").value);
+      if (mine !== turn) return;  // a newer change is on its way
       last = out;
       q("preview").innerHTML = out.html || "";
       q("msg").textContent = (out.warnings || []).join(" ");
@@ -143,22 +145,28 @@
     const q = (k) => el.querySelector(`[data-${k}]`);
     const say = (k, text, ok) => { q(k).textContent = text; q(k).className = "od-msg " + (ok ? "od-ok" : "od-err"); };
 
+    const fields = () => ["sname", "kind", "summary", "body"].map((k) => q(k).value).join("\n");
+    let filled = null;
+    const leave = () => filled === null || fields() === filled || confirm(t.loseAsk);
+
     function fill(s) {
       current = s ? s.name : null;
       q("sname").value = s ? s.name : "";
       q("sname").readOnly = !!s;
       q("kind").value = s ? s.kind : "text";
+      q("kind").disabled = !!s;
       q("summary").value = s ? s.summary : "";
       q("body").value = s ? s.body : "";
       q("prices").textContent = s && s.prices.length ? `${t.prices}: ${s.prices.join("; ")}` : "";
       q("del").hidden = !s;
+      filled = fields();
       el.querySelectorAll(".od-item").forEach((b) => b.classList.toggle("sel", b.dataset.name === current));
     }
     function renderList() {
       const f = q("filter").value.toLowerCase();
       q("list").innerHTML = lib.snippets.filter((s) => !f || (s.name + " " + s.summary + " " + s.body).toLowerCase().includes(f))
         .map((s) => `<button type="button" class="od-item${s.name === current ? " sel" : ""}" data-name="${esc(s.name)}">${esc(s.name)}<small>${esc(t.kinds[s.kind] || s.kind)} · ${esc(s.summary)}</small></button>`).join("");
-      q("list").querySelectorAll(".od-item").forEach((b) => b.addEventListener("click", () => fill(lib.snippets.find((s) => s.name === b.dataset.name))));
+      q("list").querySelectorAll(".od-item").forEach((b) => b.addEventListener("click", () => { if (leave()) fill(lib.snippets.find((s) => s.name === b.dataset.name)); }));
       el.querySelector("#od-names").innerHTML = lib.snippets.map((s) => `<option value="${esc(s.name)}">`).join("");
     }
     function renderReplies() {
@@ -169,8 +177,9 @@
     }
     function refresh(next) { lib = next; renderList(); renderReplies(); }
 
+    window.addEventListener("beforeunload", (e) => { if (filled !== null && fields() !== filled) e.preventDefault(); });
     q("filter").addEventListener("input", renderList);
-    q("new").addEventListener("click", () => { fill(null); q("sname").focus(); });
+    q("new").addEventListener("click", () => { if (leave()) { fill(null); q("sname").focus(); } });
     q("form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const out = await api.saveSnippet({ name: q("sname").value.trim(), kind: q("kind").value, summary: q("summary").value, body: q("body").value });

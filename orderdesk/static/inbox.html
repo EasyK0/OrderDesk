@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OrderDesk inbox</title>
+<link rel="icon" href="data:,">
 <style>
 :root{--bg:#eef0f3;--fg:#1d2430;--muted:#5b6575;--card:#fff;--line:#d5dae2;--accent:#1f5fbf;--sel:#e3ecfb;--warn-bg:#fff4e0;--warn:#8a5300;--bad-bg:#fde8e8;--bad:#a02020;--ok:#1d7a46;--ok-bg:#e4f5ea}
 @media (prefers-color-scheme: dark){:root{--bg:#161a21;--fg:#e4e8ee;--muted:#9aa4b3;--card:#1f242d;--line:#2c333e;--accent:#7fb0ff;--sel:#26344a;--warn-bg:#3a2c12;--warn:#ffcf7a;--bad-bg:#3d1c1c;--bad:#ff9b9b;--ok:#5fd396;--ok-bg:#173325}}
@@ -19,7 +20,8 @@ header a{color:var(--accent)}
 .list{padding:0;max-height:80vh;overflow:auto}
 @media (max-width:860px){.list{max-height:45vh}}
 .tools{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);flex-wrap:wrap}
-.msg{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.msg{display:block;width:100%;text-align:left;background:none;color:inherit;font-weight:400;border-bottom:1px solid var(--line);border-radius:0;padding:9px 12px}
+.msg:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .msg.sel{background:var(--sel)}
 .msg small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin-right:6px}
@@ -70,7 +72,7 @@ const $ = (id) => document.getElementById(id);
 const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
 const api = { load: () => fetch("/api/library").then((r) => r.json()), compose: (line, closing) => post("/api/compose", { line, closing }) };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-let seed = 1, rows = [];
+let seed = 1, rows = [], turn = 0;  // turn: a slow answer must not replace what was opened after it
 
 function tag(row) {
   if (row.ready) return '<span class="tag t-ready">draft ready</span>';
@@ -85,7 +87,7 @@ async function load() {
   $("count").textContent = `${rows.length} messages · ${ready} with a draft`;
   $("regen").hidden = !rows.some((r) => r.source === "generated");
   $("messages").innerHTML = rows.map((r, i) =>
-    `<div class="msg" data-i="${i}">${tag(r)}<b>${esc(r.label)}</b><small>${esc(r.preview)}</small></div>`
+    `<button type="button" class="msg" data-i="${i}">${tag(r)}<b>${esc(r.label)}</b><small>${esc(r.preview)}</small></button>`
   ).join("");
   document.querySelectorAll(".msg").forEach((el) => el.addEventListener("click", async () => {
     await open(+el.dataset.i);
@@ -94,13 +96,22 @@ async function load() {
   open(0);
 }
 
+function select(i) {
+  document.querySelectorAll(".msg").forEach((el) => {
+    el.classList.toggle("sel", +el.dataset.i === i);
+    el.setAttribute("aria-current", +el.dataset.i === i);
+  });
+}
+
 async function open(i) {
-  document.querySelectorAll(".msg").forEach((el) => el.classList.toggle("sel", +el.dataset.i === i));
+  const mine = ++turn;
+  select(i);
   const row = rows[i];
   const res = await fetch("/api/process", {
     method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({message: row.text}),
   });
   const d = await res.json(), t = d.triage, c = d.card;
+  if (mine !== turn) return;
   let html = `<div class="kv"><b>${esc(t.label)}</b> · confidence ${esc(t.confidence)} · ${esc(row.source)} ${esc(row.id)}</div>
     <p style="margin:6px 0 0">${esc(t.action)}</p>`;
   if (t.reasons.length) html += `<p class="kv" style="margin:4px 0 0">Why: ${esc(t.reasons.join(", "))}</p>`;
@@ -119,9 +130,9 @@ async function open(i) {
     c.issues.forEach((s) => flags.push(`<li class="bad">${esc(s)}</li>`));
     c.missing.forEach((s) => flags.push(`<li class="miss">Missing: ${esc(s)}</li>`));
     c.notes.forEach((s) => flags.push(`<li class="note">${esc(s)}</li>`));
-  } else {
-    d.blocked.forEach((s) => flags.push(`<li class="miss">${esc(s)}</li>`));
   }
+  d.blocked.filter((s) => !c || !(c.issues.includes(s) || s.startsWith("Missing: ")))
+    .forEach((s) => flags.push(`<li class="miss">${esc(s)}</li>`));
   d.warnings.forEach((s) => flags.push(`<li class="miss">${esc(s)}</li>`));
   if (flags.length) html += `<h2>Checks</h2><ul class="flags">${flags.join("")}</ul>`;
   if (d.change) html += `<h2>Customer wants changed${d.change.order_no ? " (order " + esc(d.change.order_no) + ")" : ""}</h2>` +
@@ -136,9 +147,10 @@ async function open(i) {
   } else if (d.proposal_line) {
     html += `<h2>Proposed reply <span class="kv">(needs a person: read and adjust before sending)</span></h2><div id="proposal"></div>`;
   } else if (!["spam", "unclear", "waiting", "bounce"].includes(t.category)) {
-    html += `<h2>Draft reply</h2><p class="empty">No draft: this one needs a person${c && (c.issues.length || c.missing.length) ? " (see the checks above)" : ""}.</p>`;
+    html += `<h2>Draft reply</h2><p class="empty">No draft: this one needs a person${flags.length ? " (see the checks above)" : ""}.</p>`;
   }
-  if (c && d.draft_html) {
+  const entered = d.blocked.some((s) => s.startsWith("Already entered"));
+  if (["order", "order_request"].includes(t.category) && c && !c.issues.length && !c.missing.length && !entered) {
     html += `<h2>Sales system (simulated)</h2><p><button type="button" id="enter" class="ghost">Enter the order</button></p><div id="doc"></div>`;
   }
   $("detail").innerHTML = html;
@@ -159,12 +171,16 @@ async function enterOrder(text) {
     `<tr><th colspan="3">Total</th><th>${money(doc.total)}</th></tr></table>` +
     (doc.warnings.length ? `<ul class="flags" style="margin-top:8px">${doc.warnings.map((w) => `<li class="miss">${esc(w)}</li>`).join("")}</ul>` : "");
   $("enter").disabled = true;
+  const el = document.querySelector(".msg.sel");
+  if (el) { rows[+el.dataset.i].ready = false; el.querySelector(".tag").outerHTML = tag(rows[+el.dataset.i]); }
 }
 
 async function showUnpaid(at) {
-  document.querySelectorAll(".msg").forEach((el) => el.classList.remove("sel"));
+  const mine = ++turn;
+  select(-1);
   const q = at ? `?at=${encodeURIComponent(at)}` : "";
   const d = await (await fetch(`/api/reminders${q}`)).json();
+  if (mine !== turn) return;
   if (!at) {
     // Default: look ahead by the limit, so orders entered now show the reminder they will get.
     const t = new Date(Date.now() + d.hours * 3600 * 1000 - new Date().getTimezoneOffset() * 60000);

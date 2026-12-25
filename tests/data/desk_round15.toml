@@ -1,0 +1,280 @@
+# Held-out set 6, written 2026-12-25 before tuning on it: customers who add something to an
+# order or a confirmation, and everyday mail in words the rules had not seen. Without `draft`,
+# either answer is acceptable. Fictional people and data.
+
+[[case]]
+id = "pl01"
+shop = "demo-pl"
+category = ["order", "order_request"]
+draft = false
+text = "Dzień dobry, proszę o 2 grzejniki Vega 1800x600 czarny mat z zaworami. Płatność przelewem."
+
+[[case]]
+id = "pl02"
+shop = "demo-pl"
+category = ["order", "order_request"]
+draft = false
+text = "Witam, zamawiam Orion 1200x500 biały, podłączenie dolne sx, bez zaworów, przelew. tel 555210330, adres dostawy: Jan Test, Polna 3, 00-001 Miasto. Proszę dzwonić przed dostawą, bo dzwonek nie działa."
+
+[[case]]
+id = "pl03"
+shop = "demo-pl"
+category = ["order", "order_request"]
+draft = false
+text = "Chciałbym zamówić grzejnik Nova 1600x500 biały boczne, płatność za pobraniem. Tel. 555 210 330, adres dostawy: ul. Leśna 4, 00-001 Miasto. Potrzebuję najpóźniej na piątek!"
+
+[[case]]
+id = "pl04"
+shop = "demo-pl"
+category = ["change"]
+draft = false
+text = "Dzień dobry, w zamówieniu 20114 pomyliłem wymiar, powinno być 1600x600 a nie 1800x600."
+
+[[case]]
+id = "pl05"
+shop = "demo-pl"
+category = ["change"]
+draft = false
+text = "Czy mogę jeszcze zmienić adres w zamówieniu nr 20115? Nowy adres: Kwiatowa 7, 00-002 Miasto"
+
+[[case]]
+id = "pl06"
+shop = "demo-pl"
+category = ["payment"]
+text = "Przelew zrobiony przed chwilą, zamówienie 20114, w załączniku potwierdzenie."
+
+[[case]]
+id = "pl07"
+shop = "demo-pl"
+category = ["chase", "payment", "question"]
+draft = false
+text = "Zapłaciłem w poniedziałek, a na stronie nadal status nieopłacone. O co chodzi?"
+
+[[case]]
+id = "pl08"
+shop = "demo-pl"
+category = ["complaint"]
+draft = false
+text = "Grzejnik przyszedł z odpryskiem lakieru na dolnym kolektorze."
+
+[[case]]
+id = "pl09"
+shop = "demo-pl"
+category = ["complaint"]
+draft = false
+text = "Kurier zostawił karton rozerwany, a w środku pogięta rurka."
+
+[[case]]
+id = "pl10"
+shop = "demo-pl"
+category = ["complaint"]
+draft = false
+text = "Po trzech miesiącach z zaworu kapie woda."
+
+[[case]]
+id = "pl11"
+shop = "demo-pl"
+category = ["question"]
+draft = false
+text = "Czy do Lyry pasuje zestaw Aqua Duo w czarnym macie?"
+
+[[case]]
+id = "pl12"
+shop = "demo-pl"
+category = ["quote"]
+text = "Poproszę o cenę Polara 1500x600 w bieli, podłączenie środkowe 50."
+
+[[case]]
+id = "pl13"
+shop = "demo-pl"
+category = ["quote"]
+draft = false
+text = "Ile wyjdzie Vega 1800x600 biała z wysyłką do Gdańska?"
+
+[[case]]
+id = "pl14"
+shop = "demo-pl"
+category = ["invoice"]
+draft = false
+text = "Zapomniałem poprosić o fakturę na firmę, NIP 123-456-78-90, zamówienie 20114."
+
+[[case]]
+id = "pl15"
+shop = "demo-pl"
+category = ["waiting"]
+draft = false
+text = "Dziękuję, zastanowię się i wrócę z decyzją po weekendzie."
+
+[[case]]
+id = "pl16"
+shop = "demo-pl"
+category = ["confirmation"]
+draft = true
+text = "Zgadza się, potwierdzam zamówienie."
+
+[[case]]
+id = "pl17"
+shop = "demo-pl"
+category = ["change", "confirmation"]
+draft = false
+text = "Potwierdzam zamówienie, tylko kolor ma być czarny mat zamiast białego."
+
+[[case]]
+id = "pl18"
+shop = "demo-pl"
+category = ["change", "confirmation"]
+draft = false
+text = "Potwierdzam, ale proszę poczekać z realizacją do stycznia."
+
+[[case]]
+id = "pl19"
+shop = "demo-pl"
+category = ["spam", "unclear"]
+draft = false
+text = "Dzień dobry, czy interesuje Państwa wymiana instalacji fotowoltaicznej? Oferujemy bezpłatną analizę."
+
+[[case]]
+id = "pl20"
+shop = "demo-pl"
+category = ["chase"]
+draft = false
+text = "Halo? Pisałem tydzień temu w sprawie Oriona i cisza."
+
+[[case]]
+id = "en01"
+shop = "demo"
+category = ["order", "order_request"]
+draft = false
+text = "Hi, please send me one Orion 1200x500 in white with the SX connection, bank transfer. My phone: 555 210 330. Shipping address: 5 Test Road, 00-001 Demo City. I only want it if it arrives before 10 January."
+
+[[case]]
+id = "en02"
+shop = "demo"
+category = ["order", "order_request"]
+draft = false
+text = "I'd like to order a Nova 1600x500 white, side connection, cash on delivery. Phone 555 210 330, shipping address: 5 Test Road, 00-001 Demo City. Is the bracket set included?"
+
+[[case]]
+id = "en03"
+shop = "demo"
+category = ["order", "order_request"]
+draft = false
+text = "We would like to order Vega 1800x600 white side connection, bank transfer, phone 555 210 330, shipping address: 5 Test Road, 00-001 Demo City. We spoke with Mark about a 10% discount, please apply it."
+
+[[case]]
+id = "en04"
+shop = "demo"
+category = ["change", "confirmation"]
+draft = false
+text = "I confirm the order but please change the colour to chrome."
+
+[[case]]
+id = "en05"
+shop = "demo"
+category = ["change", "confirmation"]
+draft = false
+text = "All correct, go ahead. Just leave out the valves."
+
+[[case]]
+id = "en06"
+shop = "demo"
+category = ["confirmation"]
+draft = true
+text = "Yes, everything is correct, please proceed."
+
+[[case]]
+id = "en07"
+shop = "demo"
+category = ["change"]
+draft = false
+text = "Order 10482: please make it two radiators instead of one."
+
+[[case]]
+id = "en08"
+shop = "demo"
+category = ["change"]
+draft = false
+text = "I've changed my mind, I don't want the radiator any more. Order 10482."
+
+[[case]]
+id = "en09"
+shop = "demo"
+category = ["complaint"]
+draft = false
+text = "The towel rail arrived with a dent on the left side."
+
+[[case]]
+id = "en10"
+shop = "demo"
+category = ["complaint"]
+draft = false
+text = "You sent me the wrong colour, I ordered black and got white."
+
+[[case]]
+id = "en11"
+shop = "demo"
+category = ["payment"]
+draft = false
+text = "I transferred only half of the amount for order 10482 today, the rest next week."
+
+[[case]]
+id = "en12"
+shop = "demo"
+category = ["change", "payment"]
+draft = false
+text = "I paid twice by mistake for order 10482, please return one payment."
+
+[[case]]
+id = "en13"
+shop = "demo"
+category = ["quote"]
+text = "Could you give me a price on a Cirrus 1500x500 chrome and an Orion 1200x500 white?"
+
+[[case]]
+id = "en14"
+shop = "demo"
+category = ["question"]
+draft = false
+text = "Does the Fjord work with a heat pump?"
+
+[[case]]
+id = "en15"
+shop = "demo"
+category = ["waiting"]
+draft = false
+text = "Thanks, I'll talk to my wife and come back to you."
+
+[[case]]
+id = "en16"
+shop = "demo"
+category = ["spam"]
+draft = false
+text = "Hello, we help shops like yours rank higher on Google. Reply for a free audit."
+
+[[case]]
+id = "en17"
+shop = "demo"
+category = ["invoice"]
+draft = false
+text = "Please send me the invoice for order 10482 again, I lost it."
+
+[[case]]
+id = "en18"
+shop = "demo"
+category = ["order", "order_request"]
+draft = false
+text = "Please order me the same radiator as last time, bank transfer."
+
+[[case]]
+id = "en19"
+shop = "demo"
+category = ["order", "order_request"]
+draft = false
+text = "I would like to order Vega 1800x600 white, side, bank transfer, phone 555 210 330, shipping address: 5 Test Road, 00-001 Demo City. Please also send a VAT invoice for my company, tax id 1234567890."
+
+[[case]]
+id = "en20"
+shop = "demo"
+category = ["chase"]
+draft = false
+text = "It has been two weeks since I ordered and nobody has told me anything."

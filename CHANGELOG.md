@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
+### Added
+- A draft is made only when every sentence of the message was understood. An extra question, wish or number goes to a person and is quoted in the checks ("Also says: ..."). The words that may appear are in the new `[understood]` table of `triage.toml`; a shop without it works as before.
+- Browser demo in English, with a switch to Polish. The sample emails are in `web-demo/samples.json` and tested; `pages.yml` publishes the page from `main`. Uses Pyodide 314.0.8 and loads nothing from other sites.
+- Two new test sets: `desk_round15.toml` (40 messages) and `desk_round16.toml` (50), with the results before and after tuning in the README.
+
+### Fixed
+- Standard replies to customers who also wrote something else (7 of 40 new messages in 0.4.2).
+- An overpayment was answered with "please pay the remaining -500.00 PLN"; it has its own sentence now (`overpaid`).
+- A payment is matched by our document number ("SO 0002/2026") and by 4-digit order numbers too.
+- "We will pay online" in Polish is no longer read as a proof of payment. "2 komplety" is a quantity.
+- A message of 20,000 blank lines froze the panel for half a minute.
+- Inbox: "Already entered as ..." was not shown for an order; quick clicks could show one message under the title of another; an order stopped only by an extra sentence can still be entered in the sales system.
+- Inbox messages and composer commands can be opened with the keyboard.
+- Snippet editor: asks before unsaved changes are lost; refuses a valve set without a price, an unknown colour in a price line, a name that reads as a lead time, and a changed kind.
+- A link at the end of a sentence no longer includes the full stop.
+- Wrong data sent to the panel's API gives a clear answer (400) instead of an error 500, and can no longer clear all saved replies.
+
 ## [0.4.2] - 2026-12-22
 
 ### Fixed

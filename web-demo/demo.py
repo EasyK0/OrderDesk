@@ -10,14 +10,38 @@ import sys
 import types
 from dataclasses import asdict
 from datetime import datetime, timedelta
+from pathlib import Path
 
-sys.modules.setdefault("sqlite3", types.ModuleType("sqlite3"))  # sales.py imports it; MemoryBook replaces it
+try:
+    import sqlite3  # noqa: F401
+except ImportError:  # sales.py imports it; MemoryBook replaces it
+    sys.modules["sqlite3"] = types.ModuleType("sqlite3")
 
 from orderdesk import sales  # noqa: E402
 from orderdesk.desk import Desk  # noqa: E402
 from orderdesk.extract import load_catalog  # noqa: E402
 from orderdesk.snippets import load_shop  # noqa: E402
 from orderdesk.triage import load_rules  # noqa: E402
+
+DATA = Path(sales.__file__).parents[1] / "data"
+TEXT = {
+    "en": {
+        "not_ready": "The order card has problems or missing information; fix them first.",
+        "entered": "Already entered as {}; nothing new was created.",
+        "total": "The email says {:.2f}, the price list gives {:.2f}.",
+        "no_order": "This is not an order.",
+    },
+    "pl": {
+        "not_ready": "Zamówienie ma problemy albo braki; najpierw trzeba je wyjaśnić.",
+        "entered": "Już wpisane jako {}; nic nowego nie powstało.",
+        "total": "W mailu jest {:.2f}, z cennika wychodzi {:.2f}.",
+        "no_order": "To nie jest zamówienie.",
+    },
+}
+
+
+def text(shop):
+    return TEXT[shop.settings["shop"].get("language", "en")]
 
 
 class MemoryBook:
@@ -28,7 +52,7 @@ class MemoryBook:
 
     def _find(self, order_no, digest):
         for d in self.docs:
-            if d["hash"] == digest or (order_no and d["doc"].order_no == order_no):
+            if d["hash"] == digest or (order_no and order_no in (d["doc"].order_no, d["doc"].number)):
                 doc = d["doc"]
                 return sales.Document(
                     doc.number,
@@ -45,15 +69,15 @@ class MemoryBook:
         return self._find(card.order_no, sales._digest(message))
 
     def by_order(self, order_no):
-        return self._find(order_no, "")
+        return self._find(order_no.upper(), "")
 
     def create(self, message, card, shop, catalog, today=None, now=None):
         if card.issues or card.missing or not card.items:
-            raise sales.NotReady("Zamówienie ma problemy albo braki; najpierw trzeba je wyjaśnić.")
+            raise sales.NotReady(text(shop)["not_ready"])
         digest = sales._digest(message)
         found = self._find(card.order_no, digest)
         if found:
-            found.warnings.append(f"Już wpisane jako {found.number}; nic nowego nie powstało.")
+            found.warnings.append(text(shop)["entered"].format(found.number))
             return found
         lines, warnings = sales.price_lines(card, shop, catalog)
         if warnings:
@@ -62,13 +86,13 @@ class MemoryBook:
         number = f"SO {len(self.docs) + 1:04d}/{now.year}"
         doc = sales.Document(number, now.date().isoformat(), card.order_no, card.payment, lines, card.total)
         if card.total is not None and abs(card.total - doc.total) > 1:
-            doc.warnings.append(f"W mailu jest {card.total:.2f}, z cennika wychodzi {doc.total:.2f}.")
+            doc.warnings.append(text(shop)["total"].format(card.total, doc.total))
         self.docs.append({"doc": doc, "hash": digest, "at": now, "paid": None})
         return doc
 
     def mark_paid(self, order_no, today=None):
         for d in self.docs:
-            if d["doc"].order_no == order_no:
+            if order_no.upper() in (d["doc"].order_no, d["doc"].number):
                 d["paid"] = d["paid"] or clock.now
                 return d["doc"].number
         return None
@@ -122,7 +146,7 @@ desks = {}
 
 def desk_for(shop):
     if shop not in desks:
-        root = f"/home/pyodide/od/data/{shop}"
+        root = DATA / shop
         desks[shop] = Desk(load_shop(root), load_rules(root), load_catalog(root), book=book)
     return desks[shop]
 
@@ -138,7 +162,7 @@ def enter(shop, message):
     d = desk_for(shop)
     r = d.process(message)
     if not r.card:
-        return json.dumps({"error": "To nie jest zamówienie."})
+        return json.dumps({"error": text(d.shop)["no_order"]})
     try:
         doc = book.create(message, r.card, d.shop, d.reader.catalog, now=clock.now)
     except sales.NotReady as exc:

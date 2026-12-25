@@ -17,12 +17,13 @@ from .answers import facts
 from .changes import read_change
 from .composer import compose
 from .extract import EMAIL_RE, MAIL_DOMAINS, Card, Reader, load_catalog
-from .money import FOREIGN_RE, amounts
+from .money import FOREIGN_RE, ZLOTY, amounts
 from .plain import plain_text
 from .render import to_html, to_text
 from .sales import price_lines
 from .snippets import Shop, data_dir
 from .triage import Triage, _one_typo, classify, fold
+from .unread import Unread
 
 ORDER_CATEGORIES = {"order", "order_request"}
 FACT_CATEGORIES = {"question", "quote", "change", "details", "order_request", "chase", "complaint"}
@@ -84,6 +85,7 @@ class Desk:
         self.book = book  # optional SalesBook: an order already entered gets no second order email
         self.shop, self.rules = shop, rules
         self.reader = Reader(shop, catalog if catalog is not None else load_catalog(), rules)
+        self.unread = Unread(self.reader, rules)
 
     def _quote(self, message: str, result: Result, commands: list[str]) -> tuple[list[str], str]:
         """Price every product the customer asks about from the price list.
@@ -135,7 +137,7 @@ class Desk:
             return [], ""
         return commands, "\n".join(rows) + ("\n\n" + result.ask if result.ask else "")
 
-    def _book_payment(self, message: str, result: Result) -> None:
+    def _book_payment(self, message: str, result: Result, understood: bool) -> None:
         """Match a proof of payment to its order: book it, or say why it cannot be booked."""
         numbers = list(dict.fromkeys(ORDER_NUMBER_RE.findall(message)))
         known = [(n, self.book.by_order(n)) for n in numbers]
@@ -165,13 +167,15 @@ class Desk:
                 language = self.shop.settings.get("shop", {}).get("language", "en")
                 result.details.append(
                     {
-                        "key": "amount",
+                        "key": "amount" if paid < doc.total else "overpaid",
                         "paid": _money(paid, language),
                         "order_no": order_no,
                         "total": _money(doc.total, language),
-                        "rest": _money(doc.total - paid, language),
+                        "rest": _money(abs(doc.total - paid), language),
                     }
                 )
+                continue
+            if not understood:
                 continue
             self.book.mark_paid(order_no)
             result.facts.append(
@@ -288,12 +292,16 @@ class Desk:
             result.facts += facts(message, self.reader)
         commands = list(triage.commands)
         closing = None
+        sentences = self.unread.find(message, triage.category)
+        unread = [f'Also says: "{sentence}" Read it before answering.' for sentence in sentences]
         if triage.category == "quote":
             commands, closing = self._quote(message, result, commands)
         if triage.category == "payment" and self.book and not triage.negated:
-            self._book_payment(message, result)
+            self._book_payment(message, result, understood=not unread)
         if triage.category == "invoice":
             self._check_nip(message, result)
+        if triage.category not in ORDER_CATEGORIES:
+            result.blocked += unread
         if result.blocked:
             return result
         if triage.category in ORDER_CATEGORIES:
@@ -301,7 +309,10 @@ class Desk:
             result.card = card
             result.ask = card.ask_sentence
             if card.issues or card.missing:
-                result.blocked += card.issues + [f"Missing: {m}" for m in card.missing]
+                # the issues already quote the customer's note
+                in_note = [s.split(":", 1)[-1].strip() in card.customer_note for s in sentences]
+                unread = [u for u, noted in zip(unread, in_note, strict=True) if not noted]
+                result.blocked += card.issues + [f"Missing: {m}" for m in card.missing] + unread
                 return result
             entered = self.book.find(message, card) if self.book else None
             if entered:
@@ -309,6 +320,9 @@ class Desk:
                     f"Already entered as {entered.number}. If this is a new message, the customer sent the "
                     "order again: do not send a second order email."
                 )
+                return result
+            if unread:
+                result.blocked += unread
                 return result
             commands = card.commands
             if card.offer:
@@ -337,7 +351,10 @@ class Desk:
 
 
 DELIVERY_RE = re.compile(r"(?<!\w)(?:dostaw\w*|wysylk\w*|transport\w*|deliver\w*|shipping)(?!\w)")
-ORDER_NUMBER_RE = re.compile(r"(?<![\d-])(\d{5,6})(?![\d-])")
+# The shop's order number, or the document number our own reminder gives; not an amount.
+ORDER_NUMBER_RE = re.compile(
+    rf"\bSO \d{{4,}}/\d{{4}}\b|(?<![\d.,/-])\d{{4,6}}(?![\d/-]|[.,]\d|\s*{ZLOTY}\b)", re.I
+)
 NIP_RE = re.compile(r"(?i)\bnip\s*:?\s*(?:pl)?\s*(\d[\d\- ]{8,14}\d)")
 NIP_WEIGHTS = (6, 5, 7, 2, 3, 4, 5, 6, 7)
 QUOTE_ASK = ("size", "colour", "connection", "power")

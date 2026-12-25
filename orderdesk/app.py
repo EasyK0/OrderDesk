@@ -26,6 +26,12 @@ def _local(netloc: str) -> bool:
         return False
 
 
+def _body() -> dict:
+    """The JSON object that was sent; anything else counts as empty."""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
+
+
 def create_app(shop: Shop | None = None, root=None) -> Flask:
     """`root` is the shop folder that edits from the panel are saved to (default: the loaded one)."""
     app = Flask(__name__, static_folder="static")
@@ -91,7 +97,7 @@ def create_app(shop: Shop | None = None, root=None) -> Flask:
     @app.post("/api/sales")
     def sales_create():
         """Enter a checked order in the simulated sales system."""
-        message = str((request.get_json(silent=True) or {}).get("message", ""))
+        message = str(_body().get("message", ""))
         desk: Desk = app.config["DESK"]
         result = desk.process(message)
         if not result.card:
@@ -107,19 +113,20 @@ def create_app(shop: Shop | None = None, root=None) -> Flask:
         """Unpaid transfer orders with a reminder draft, as of `at` (YYYY-MM-DDTHH:MM, default: now)."""
         from datetime import datetime
 
+        desk: Desk = app.config["DESK"]
         try:
             at = datetime.fromisoformat(request.args["at"]) if request.args.get("at") else None
-        except ValueError:
+            if at and at.tzinfo:
+                at = at.astimezone().replace(tzinfo=None)  # the book keeps local time
+            orders = desk.reminders(at)
+        except (ValueError, OverflowError, OSError):  # not a date, or one no clock can show
             return jsonify(error="at must be YYYY-MM-DDTHH:MM"), 400
-        if at and at.tzinfo:
-            at = at.astimezone().replace(tzinfo=None)  # the book keeps local time
-        desk: Desk = app.config["DESK"]
         hours = desk.shop.settings.get("rules", {}).get("unpaid_hours", 24)
-        return jsonify(hours=hours, orders=desk.reminders(at))
+        return jsonify(hours=hours, orders=orders)
 
     @app.post("/api/process")
     def process_view():
-        data = request.get_json(silent=True) or {}
+        data = _body()
         result = app.config["DESK"].process(str(data.get("message", "")))
         return jsonify(result.to_dict())
 
@@ -143,7 +150,7 @@ def create_app(shop: Shop | None = None, root=None) -> Flask:
 
     @app.post("/api/snippets")
     def snippet_save():
-        data = request.get_json(silent=True) or {}
+        data = _body()
         try:
             put_snippet(
                 app.config["SHOP"],
@@ -168,7 +175,9 @@ def create_app(shop: Shop | None = None, root=None) -> Flask:
 
     @app.put("/api/replies")
     def replies_save():
-        data = request.get_json(silent=True) or {}
+        data = _body()
+        if not {"proposals", "replies"} <= data.keys():  # saving replaces both, so nothing sent is a mistake
+            return jsonify(error="Send both proposals and replies."), 400
         try:
             put_replies(
                 app.config["SHOP"],
@@ -183,7 +192,7 @@ def create_app(shop: Shop | None = None, root=None) -> Flask:
     @app.post("/api/compose")
     def compose_view():
         shop: Shop = app.config["SHOP"]
-        data = request.get_json(silent=True) or {}
+        data = _body()
         email = compose(
             str(data.get("line", "")),
             shop,
@@ -206,8 +215,12 @@ def create_app(shop: Shop | None = None, root=None) -> Flask:
 
     @app.post("/api/triage")
     def triage_view():
-        data = request.get_json(silent=True) or {}
-        result = classify(str(data.get("message", "")), app.config["SHOP"], app.config["RULES"])
+        message = str(_body().get("message", ""))
+        result = classify(message, app.config["SHOP"], app.config["RULES"])
+        unread = app.config["DESK"].unread.find(message, result.category) if result.commands else []
+        if unread:  # a standard reply would leave this unanswered
+            result.commands, result.confidence = [], "low"
+            result.reasons += [f'also says "{sentence}"' for sentence in unread]
         return jsonify(
             category=result.category,
             label=result.label,

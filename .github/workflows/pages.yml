@@ -1,0 +1,43 @@
+name: Pages
+
+# The browser demo on GitHub Pages: the same Python code, run by Pyodide in the visitor's browser.
+# One-time setup: Settings -> Pages -> Source: "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths: [orderdesk/**, data/demo/**, data/demo-pl/**, web-demo/**, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get Pyodide
+        run: npm pack pyodide@314.0.8 && tar xzf pyodide-314.0.8.tgz
+      - name: Build the demo
+        run: python3 web-demo/build.py package site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

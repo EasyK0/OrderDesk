@@ -169,8 +169,8 @@ class SalesBook:
     def _find(self, order_no: str | None, digest: str) -> Document | None:
         row = self.db.execute(
             "SELECT id, number, created, order_no, payment, email_total FROM documents "
-            "WHERE message_hash = ? OR (order_no IS NOT NULL AND order_no = ?)",
-            (digest, order_no),
+            "WHERE message_hash = ? OR order_no = ? OR number = ?",
+            (digest, order_no, order_no),
         ).fetchone()
         if not row:
             return None
@@ -260,17 +260,21 @@ class SalesBook:
         return [dict(zip(keys, row, strict=True)) for row in rows]
 
     def by_order(self, order_no: str) -> Document | None:
-        return self._find(order_no, "")
+        """By the shop's order number or our document number ("SO 0002/2026")."""
+        return self._find(order_no.upper(), "")
 
     def mark_paid(self, order_no: str, today: date | None = None) -> str | None:
         """Book a payment for an order. Returns the document number, or None if there is none."""
-        row = self.db.execute("SELECT number FROM documents WHERE order_no = ?", (order_no,)).fetchone()
+        key = order_no.upper()
+        row = self.db.execute(
+            "SELECT number FROM documents WHERE order_no = ? OR number = ?", (key, key)
+        ).fetchone()
         if not row:
             return None
         with self.db:
             self.db.execute(
-                "UPDATE documents SET paid_on = COALESCE(paid_on, ?) WHERE order_no = ?",
-                ((today or date.today()).isoformat(), order_no),
+                "UPDATE documents SET paid_on = COALESCE(paid_on, ?) WHERE number = ?",
+                ((today or date.today()).isoformat(), row[0]),
             )
         return row[0]
 
