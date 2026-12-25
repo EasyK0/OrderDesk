@@ -18,7 +18,7 @@ For each message in the inbox:
 
 1. **Sort it** (`triage`): new order, order by email, order details, confirmation, proof of payment, quote request, product question, change or cancellation, complaint, invoice request, reminder, discount request, customer will get back, returned email (wrong address), spam or unclear. Rules are weighted phrases in `triage.toml`; quoted replies are ignored, Polish letters and word endings do not matter, single typos in long words are tolerated.
 2. **Read the order** (`extract`): model, size (`1800x600`, `180x60 cm`, `wysokość 1800, szerokość 600`, `1800 high, 600 wide`), colour (with Polish endings and RAL codes), connection, quantity, valve sets, payment, order number and total, in any layout: shop notification, customer's own email, list or form with one detail per line, running text, HTML. In a list each line goes to its product; when it is not clear which one, a person decides.
-3. **Check it** against the catalogue: a connection the model is not made with, a valve set that does not fit the connection, a valve colour that is not made or differs from the radiator, valves with an electric radiator, a budget valve set on a large order, a heater on a radiator that cannot take one or with the wrong power for its size, missing size, colour, connection or payment.
+3. **Check it** against the catalogue: a connection the model is not made with, a valve set that fits none of the radiators it could be for, a valve colour that is not made or differs from the radiator, valves with an electric radiator, a budget valve set on a large order, a heater on a radiator that cannot take one or with the wrong power for its size, missing size, colour, connection or payment.
    It also catches the customer's own mistakes: a phone number with the wrong number of digits, a mistyped e-mail provider ("gmial.com"), a malformed postcode, two colours for one radiator, two payment methods, an unusual quantity.
 4. **Help with the reply**: when nothing needs a person, a draft built from snippets; otherwise the problems in plain sentences, an "ask the customer" line with only what is missing, the valve sets that fit (when the order has none), catalogue facts for product questions, and a summary of what a change request asks for.
 
@@ -80,7 +80,7 @@ Generated messages share the generator's habits, so the more honest numbers come
 | Realistic messages, set 2 (30) | 15/30 sorted, 1 wrong | 30/30 |
 | Customers who add something (`desk_round15.toml`, 40) | 17/40 sorted, 7 wrong drafts | 40/40, 0 wrong drafts |
 | Everyday mail, written without seeing the rules (`desk_round16.toml`, 50) | 31/50 sorted, 0 wrong drafts, 4 of 20 possible drafts made | 48/50, 0 wrong drafts, 16 of 20 made |
-| Orders as a list or a form (`desk_round17.toml`, 24) | 12 of 18 clear orders read right, 2 drafted, 0 wrong drafts | 18 of 18, 15 drafted, 0 wrong drafts |
+| Orders as a list or a form (`desk_round17.toml`, 24) | 12 of 18 clear orders read right, 2 drafted, 0 wrong drafts | 18 of 18, 16 drafted, 0 wrong drafts |
 | Lists, 18 of them only look like an order (`desk_round18.toml`, 32) | 11 of 14 clear orders read right, 3 drafted, 0 wrong drafts | 13 of 14, 5 drafted, 0 wrong drafts |
 
 The set of 40 found the seven wrong drafts of version 0.4.2: standard replies to customers who had also asked for something else. That led to the rule that every sentence must be understood. On the 50 new messages version 0.4.2 made 4 wrong drafts and the new rule none, but it also stopped 16 of the 20 replies that would have been fine; adding everyday words brought back 11 of them. That is the intended trade: a reply that was not drafted takes a minute to write, a wrong one has to be explained to the customer.
@@ -151,7 +151,7 @@ In a snippet body `**bold**` is bold and `!!text!!` is red bold.
 ruff check . && ruff format --check . && pytest -q
 ```
 
-About 950 tests run in about a minute; CI runs them on Python 3.11, 3.13 and 3.15.
+About 980 tests run in about a minute; CI runs them on Python 3.11, 3.13 and 3.15.
 
 ## License
 

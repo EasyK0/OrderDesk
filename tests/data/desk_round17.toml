@@ -49,7 +49,6 @@ tel 555 903 112
 id = "pl-03"
 shop = "demo-pl"
 draft = true
-held = true
 items = [ { name = "Cirrus", size = "1200x500", colour = "Chrome", connection = "sx", qty = 1 }, { name = "Aqua Trio", colour = "Chrome", qty = 1 }, { name = "Nova", size = "600x1000", colour = "White", connection = "side", qty = 3 } ]
 text = '''
 Dzień dobry, zamówienie:

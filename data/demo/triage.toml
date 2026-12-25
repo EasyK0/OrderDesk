@@ -136,7 +136,7 @@ phrases = [
   ["you've sent me", 3], ["you sent me", 2],
   ["dent", 3], ["dented", 3], ["dents", 3], ["chipped", 3], ["cracked", 3], ["sent me the wrong", 4], ["received the wrong", 4], ["drips", 3], ["dripping", 3], ["odprysk*", 3], ["obtłucz*", 3], ["rozerwan*", 2], ["pogię*", 3], ["połaman*", 3], ["kapie", 3], ["przysłali* zł*", 4], ["nie ten kolor", 3],
   ["brakował*", 3], ["w paczce brak*", 3], ["dosłan*", 2], ["was missing", 3], ["were missing", 3], ["damaged", 3], ["broken", 3], ["bent", 2], ["scratched", 2], ["missing", 2], ["complaint", 3], ["scratch*", 2],
-  ["uszkodz*", 3], ["rys*", 2], ["zarysow*", 3], ["rozdart*", 2], ["wgniec*", 3], ["zgnio*", 3], ["zgniec*", 3],
+  ["uszkodz*", 3], ["rysa", 2], ["rysy", 2], ["rysę", 2], ["rysą", 2], ["rysami", 2], ["rysach", 2], ["pełen rys", 2], ["pełno rys", 2], ["dużo rys", 2], ["kilka rys", 2], ["parę rys", 2], ["porysowan*", 3], ["zarysow*", 3], ["rozdart*", 2], ["wgniec*", 3], ["zgnio*", 3], ["zgniec*", 3],
   ["przestał* grzać", 3], ["nie grzeje", 3], ["zniszcz*", 3], ["pęknięt*", 3], ["stopped working", 3],
   ["does not work", 3], ["leaking", 3], ["leaks", 3], ["faulty", 3],
   ["reklamac*", 3], ["ciekn*", 3], ["cieknie", 3], ["przeciek*", 3], ["brakuje", 2],

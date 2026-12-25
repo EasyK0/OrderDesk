@@ -23,6 +23,7 @@ RADIATOR_WORDS = r"(?:[a-z]+\s+)?(?:grzejniki|grzejnikow|radiators)|grzejnik\w*|
 VALVE_WORDS = r"(?:[a-z]+\s+)?(?:zawor\w*|zestaw\w*|valves?|sets?)"
 UNITS = r"x|szt\.?|pcs?|pieces?|sztuk\w*|kpl\.?|komplet\w*"
 QTY_RE = re.compile(rf"(?<![\d.,])(\d{{1,2}})\s*(?:{UNITS}|{RADIATOR_WORDS})\b|\bx\s*(\d{{1,2}})\b")
+SETS_RE = re.compile(r"(?<![\d.,])(\d{1,2})\s*(?:valve )?(?:sets?|zestaw\w*)(?: zaworow)?(?!\w)")  # of valves
 # The number of the next product: "2 x", "2 szt. grzejnika", "2 zestawy", or a bare "2" before the name.
 QTY_PREFIX_RE = re.compile(
     rf"(?<![\w.,-])(\d{{1,2}})\s*(?:(?:{UNITS}|{RADIATOR_WORDS}|{VALVE_WORDS})(?!\w)(?:\s+[a-z]+){{0,2}}\s*|\s)$"
@@ -136,6 +137,7 @@ class Item:
     connection: str | None = None
     qty: int = 1
     power: int | None = None  # heaters, in watts
+    counted: bool = False  # the message states the quantity
 
 
 @dataclass
@@ -421,11 +423,19 @@ class Reader:
             "colour": self._colour(line),
             "connection": self._connection(line),
             "power": self._power(line, ""),
-            "qty": self._qty(line),
+            "qty": self._qty(SETS_RE.sub(r"\1 szt", line)),
         }
         line = LIST_MARK.sub("", line)
         if not LABEL_RE.match(line):  # no label: only when the line says nothing else
-            for rx in (CM_RE, SIZE_RE, QTY_RE, POWER_RE, self.valve_word_re, re.compile(RADIATOR_WORDS)):
+            for rx in (
+                CM_RE,
+                SIZE_RE,
+                SETS_RE,
+                QTY_RE,
+                POWER_RE,
+                self.valve_word_re,
+                re.compile(RADIATOR_WORDS),
+            ):
                 line = rx.sub(" ", line)
             for group in (self.colour_re, self.conn_re):
                 for name in sorted(group, key=len, reverse=True):
@@ -434,7 +444,7 @@ class Reader:
                 return {}
         return {key: value for key, value in found.items() if value is not None}
 
-    def _next_uncounted(self, lines: list[tuple], qty: int, i: int, counted: set[int]) -> bool:
+    def _next_uncounted(self, lines: list[tuple], qty: int, i: int) -> bool:
         """Has the next product after line i no quantity? In the block of the line `qty`, if that has one."""
         block = [n for n, line in enumerate(lines) if line[0] == lines[qty][0]]
         end = block[-1] + 1 if any(lines[n][2] for n in block) else len(lines)
@@ -443,11 +453,11 @@ class Reader:
             if items and product:
                 break
             product = product or items
-            if any(id(item) in counted for item in items) or (not items and "qty" in self._described(line)):
+            if any(item.counted for item in items) or (not items and "qty" in self._described(line)):
                 return False
         return bool(product)
 
-    def _place(self, lines: list[tuple[int, str, list[Item]]], counted: set[int], card: Card) -> None:
+    def _place(self, lines: list[tuple[int, str, list[Item]]], card: Card) -> None:
         """Give each line of a list to the product it describes, or say that it is not clear which one.
 
         It belongs to the product named above it; to the next one when that one already
@@ -459,7 +469,7 @@ class Reader:
                 continue
             for key, value in self._described(line).items():
                 kinds = DESCRIBES[key]
-                if self.valve_word_re.search(line):
+                if self.valve_word_re.search(line) or SETS_RE.search(line):
                     kinds = kinds & {"valves"}
                 elif re.search(RADIATOR_WORDS, line):
                     kinds = kinds & {"radiator"}
@@ -470,7 +480,7 @@ class Reader:
                     above = []
 
                 def stated(item: Item, key: str = key) -> object:
-                    return getattr(item, key) if key != "qty" or id(item) in counted else None
+                    return getattr(item, key) if key != "qty" or item.counted else None
 
                 item = above[-1][2] if above else None
                 again = item is not None and stated(item) == value
@@ -479,7 +489,7 @@ class Reader:
                 if key == "qty" and value != 1 and item:
                     here = [n[2] for n in above if n[1] == block] or [n[2] for n in above]
                     if len([other for other in here if stated(other) is None]) > 1 or (
-                        not LABEL_RE.match(line) and self._next_uncounted(lines, i, i, counted)
+                        not LABEL_RE.match(line) and self._next_uncounted(lines, i, i)
                     ):
                         item, below = None, []  # "Quantity: 2" under two products
                 if (item is None or stated(item) is not None) and below:
@@ -488,7 +498,7 @@ class Reader:
                         key == "qty"
                         and value != 1
                         and not above
-                        and self._next_uncounted(lines, i, below[0][0], counted)
+                        and self._next_uncounted(lines, i, below[0][0])
                     ):
                         item = None  # "Quantity: 2" over two products
                 if item is None or stated(item) is not None:
@@ -496,8 +506,7 @@ class Reader:
                         card.flag("line", f'Not clear which product "{line.strip()}" belongs to.')
                     continue
                 setattr(item, key, value)
-                if key == "qty":
-                    counted.add(id(item))
+                item.counted = item.counted or key == "qty"
                 self._conflicts(item.name, line, card)
 
     def read(self, message: str) -> Card:
@@ -538,7 +547,7 @@ class Reader:
                 if near:
                     card.postcode_problem = near.group(1)
 
-        lines, counted = [], set()  # counted: the products whose quantity is stated
+        lines = []
         pieces = [(n, s) for n, block in enumerate(text.split("\n\n")) for s in self._segments(block)]
         for block, segment in pieces:
             hits = sorted(
@@ -562,7 +571,8 @@ class Reader:
                 tail = _qty_prefix(piece) if i + 1 < len(hits) else None
                 if tail:
                     piece = piece[: tail.start()]
-                stated = self._qty(piece, lead)
+                sets = SETS_RE.search(piece) if kind == "valves" else None
+                stated = int(sets.group(1)) if sets else self._qty(piece, lead)
                 qty = 1 if stated is None else stated
                 lead = tail.group() if tail else ""
                 if kind == "radiator":
@@ -581,9 +591,8 @@ class Reader:
                     item = Item("valves", name, colour=self._colour(piece), qty=qty)
                 card.items.append(item)
                 lines[-1][2].append(item)
-                if stated is not None:
-                    counted.add(id(item))
-        self._place(lines, counted, card)
+                item.counted = stated is not None
+        self._place(lines, card)
         if not card.valves and self.valve_word_re.search(text):
             card.mentions_valves = True
         card.fittings_stated = bool(self.fittings_re.search(text))
@@ -595,6 +604,25 @@ class Reader:
         return card
 
     # -- checking -------------------------------------------------------------
+    def _all_placed(self, card: Card) -> bool:
+        """Is there a radiator for every valve set, one that it fits and in its colour?
+
+        Then the other radiators are ordered without valves. Without a stated number of
+        sets that is not known: "with Aqua Trio valves" can mean a set for each radiator.
+        """
+        free = {id(rad): rad.qty for rad in card.radiators}
+        for valve in card.valves:
+            fits = self.catalog.get("valves", {}).get(valve.name, {}).get("fits", [])
+            sets = valve.qty
+            for rad in card.radiators:
+                if rad.connection in fits and rad.colour == valve.colour:
+                    used = min(sets, free[id(rad)])
+                    free[id(rad)] -= used
+                    sets -= used
+            if sets or not valve.counted:
+                return False
+        return True
+
     def check(self, card: Card) -> Card:
         radiators, valves = card.radiators, card.valves
         cat_rads = self.catalog.get("radiators", {})
@@ -623,16 +651,18 @@ class Reader:
                     connection=self.conn_label(rad.connection),
                     available=", ".join(self.conn_label(c) for c in spec.get("connections", [])),
                 )
+
+        doubtful = [] if self._all_placed(card) else radiators
+        for rad in doubtful:
             if rad.connection == "electric" and valves:
                 card.flag(
                     "electric_valves",
                     f"{rad.name} is electric, but the order has valves. Check with the customer.",
                     model=rad.name,
                 )
-
         for valve in valves:
             spec = cat_valves.get(valve.name, {})
-            water = [r for r in radiators if r.connection and r.connection != "electric"]
+            water = [r for r in doubtful if r.connection and r.connection != "electric"]
             for rad in water:
                 if rad.connection not in spec.get("fits", []):
                     suggest = ", ".join(
@@ -659,7 +689,7 @@ class Reader:
                     colour=valve.colour.lower(),
                     colours=", ".join(c.lower() for c in spec.get("colours", [])),
                 )
-            for rad in radiators:
+            for rad in doubtful:
                 if valve.colour and rad.colour and valve.colour != rad.colour:
                     card.flag(
                         "colour_mismatch",
