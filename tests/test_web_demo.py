@@ -95,6 +95,8 @@ CHEAP = "Vega 1800x600 biały, dolne 50 mm, 3 szt. za 1900,50 zł, zawory Lumo A
 RARE = [
     ORDER.format("Sigma 1200x500 biały, elektryczny, z grzałką"),
     ORDER.format("Sigma 1200x500 biały, elektryczny, z grzałką 500 W"),
+    ORDER.format("Sigma 1200x500 biały, elektryczny, 30 x grzałka 600 W"),
+    "Dzień dobry, proszę o wycenę: Sigma 1200x500 biały, elektryczny, z grzałką 600 W",
     ORDER.format("Vega 1800x600 biały, boczne, dolne 50 mm"),
     ORDER.format(CHEAP),
     "Dzień dobry, proszę o wycenę: Sigma 1200x500 biały, elektryczny, z grzałką",
@@ -146,6 +148,12 @@ def test_every_note_of_the_polish_demo_is_in_polish(demo, monkeypatch):
     # and every translation is of a note that the program still writes, word for word
     used = {next((polish for rx, polish in demo.NOTES if rx.fullmatch(note)), "") for note in heard}
     assert not [polish for _, polish in demo.NOTES if polish not in used]
+
+
+def test_no_email_to_a_customer_of_the_polish_shop_has_english_words(demo):
+    results = [json.loads(demo.process("demo-pl", text)) for text in [*MAILS, *RARE]]
+    emails = [re.sub("<[^>]*>", " ", r["draft_html"] + r["proposal_html"]) for r in results]
+    assert [ENGLISH.findall(email) for email in emails if ENGLISH.search(email)] == []
 
 
 @pytest.mark.parametrize(

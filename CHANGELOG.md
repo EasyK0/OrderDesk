@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-25
+
+### Fixed
+- The Polish shop called a heater "Heater" in its e-mails to customers (quotes and the question about an unusual quantity) and on the sales document. The name now comes from the shop's catalogue (`name` in `[heaters]`); without one it stays "Heater". The Polish question about an unusual quantity is worded so that the name of any product fits in it. A test checks that no e-mail of the Polish shop has English words in it.
+
 ## [0.5.5] - 2026-12-25
 
 ### Fixed

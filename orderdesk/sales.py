@@ -131,7 +131,7 @@ def price_lines(card: Card, shop: Shop, catalog: dict) -> tuple[list[Line], list
             if price is None:
                 warnings.append(f"No price for a {item.power} W heater.")
                 continue
-            lines.append(Line(f"Heater {item.power} W", item.qty, float(price), item))
+            lines.append(Line(f"{item.name} {item.power} W", item.qty, float(price), item))
         else:
             snippet = next(
                 (s for s in shop.snippets.values() if s.meta.get("name", "").startswith(item.name)), None
