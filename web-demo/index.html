@@ -258,7 +258,7 @@ function run(text) {
     if (!(mail.category === "quote" && d.draft_html)) c.missing.forEach((s) => li("miss", `${t.missing}: ${s}`));
     c.notes.forEach((s) => li("note", s));
   }
-  d.blocked.filter((s) => !c || !(c.issues.includes(s) || s.startsWith("Missing: "))).forEach((s) => li("miss", s));
+  d.blocked.filter((s) => !c || !(c.issues.includes(s) || s.startsWith(t.missing + ": "))).forEach((s) => li("miss", s));
   d.warnings.forEach((s) => li("miss", s));
   if (flags.length) h += `<h3>${t.checks}</h3><ul class="flags">${flags.join("")}</ul>`;
   if (d.facts.length) h += `<h3>${t.facts}</h3><ul class="flags">${d.facts.map((f) => `<li class="fact">${esc(f).replace(/`([^`]+)`/g, "<code>$1</code>")}</li>`).join("")}</ul>`;
@@ -267,8 +267,7 @@ function run(text) {
   if (d.draft_html) h += `<h3>${t.draft} <span class="kv">(${t.from}: ${esc(d.commands.join(" "))})</span></h3><div class="mail">${d.draft_html}</div>`;
   else if (d.proposal_line) h += `<h3>${t.proposal} <span class="kv">(${t.proposalHelp})</span></h3><div id="proposal"></div>`;
   else if (!NO_REPLY.includes(mail.category)) h += `<h3>${t.draft}</h3><p class="empty">${t.noDraft}${flags.length ? t.above : ""}.</p>`;
-  const entered = d.blocked.some((s) => s.startsWith("Already entered"));
-  if (["order", "order_request"].includes(mail.category) && c && !c.issues.length && !c.missing.length && !entered)
+  if (["order", "order_request"].includes(mail.category) && c && !c.issues.length && !c.missing.length && !d.entered)
     h += `<div class="row" style="margin-top:14px"><button type="button" id="enter">${t.enter}</button><span class="kv" id="enterMsg"></span></div>`;
   $("result").innerHTML = h;
   if ($("proposal")) OD.proposal($("proposal"), { line: d.proposal_line, closing: d.proposal_closing, api, lang });

@@ -8,7 +8,7 @@ from pathlib import Path
 here = Path(__file__).parent
 repo = here.parent
 pyodide, site = Path(sys.argv[1]), Path(sys.argv[2])
-files = {"demo.py": here / "demo.py"}
+files = {name: here / name for name in ("demo.py", "notes-pl.toml")}
 for path in sorted((repo / "orderdesk").glob("*.py")):
     if path.name not in ("app.py", "__main__.py"):
         files[f"orderdesk/{path.name}"] = path
