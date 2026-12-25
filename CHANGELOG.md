@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-25
+
+### Added
+- Orders in a table with a header row are read column by column: a bare "2" under "Qty" is the quantity of the product in that row. It works for HTML tables and for text with `|`, tabs, aligned spaces, `;` or `,` between the cells, with the columns in any order and Polish or English names ("Wys. [cm]", "Size (H x W)", "Podł.", "Liczba sztuk"). Until now such a table always went to a person.
+- A person still decides when a row has no product or no plain quantity ("-", "2-3", "3*"), a cell is missing, there are two quantity columns, a column has an unknown name and says something, the "Total" is not the sum of the rows, or a row is crossed out.
+- A price column is not taken for the order total. Tables in a quoted earlier message are ignored, like the rest of the quote.
+- Contact details can be a table too ("Payment | bank transfer"), and "recipient" or "odbiorca" before a name is understood.
+- A new test set, `desk_round19.toml` (30 e-mails with tables, 16 of them only look like an order), with the results in the README.
+
 ## [0.5.2] - 2026-12-25
 
 ### Fixed

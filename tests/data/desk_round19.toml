@@ -1,0 +1,982 @@
+# Round 19: 30 e-mails with a table that has a header row, written without looking at the rules; 16 of them only look
+# like an order. Scored once before any tuning on them. The keys are the same as in round 17.
+# All people, streets and towns are made up.
+
+[[case]]
+id = "pl-01"
+shop = "demo-pl"
+draft = true
+why = ""
+items = [
+  { name = "Vega", size = "1800x600", colour = "White", connection = "bottom50", qty = 1 },
+  { name = "Aqua Duo", colour = "White", qty = 1 },
+  { name = "Nova", size = "1200x500", colour = "White", connection = "side", qty = 2 },
+]
+text = '''
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style><!--
+p.MsoNormal, li.MsoNormal {margin:0cm; font-size:11.0pt; font-family:"Calibri",sans-serif;}
+.MsoChpDefault {font-size:10.0pt;}
+div.WordSection1 {page:WordSection1;}
+--></style>
+</head>
+<body lang="PL" link="#0563C1" vlink="#954F72" style="word-wrap:break-word">
+<div class="WordSection1">
+<p class="MsoNormal">Dzień dobry,<o:p></o:p></p>
+<p class="MsoNormal"><o:p>&nbsp;</o:p></p>
+<p class="MsoNormal">zamawiam grzejniki do mieszkania według tabeli:<o:p></o:p></p>
+<p class="MsoNormal"><o:p>&nbsp;</o:p></p>
+<table class="MsoTableGrid" border="1" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:none">
+<tr>
+<td width="38" valign="top" style="width:1.0cm;border:solid windowtext 1.0pt;padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal"><b>Lp.<o:p></o:p></b></p></td>
+<td width="180" valign="top" style="width:135.0pt;border:solid windowtext 1.0pt;padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal"><b>Model<o:p></o:p></b></p></td>
+<td width="140" valign="top" style="border:solid windowtext 1.0pt;padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal"><b>Wymiar<br>(wys. x szer.)<o:p></o:p></b></p></td>
+<td width="90" valign="top" style="border:solid windowtext 1.0pt;padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal"><b>Kolor<o:p></o:p></b></p></td>
+<td width="150" valign="top" style="border:solid windowtext 1.0pt;padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal"><b>Podłączenie<o:p></o:p></b></p></td>
+<td width="70" valign="top" style="border:solid windowtext 1.0pt;padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal"><b>Ilość [szt.]<o:p></o:p></b></p></td>
+</tr>
+<tr>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">1<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">Vega<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">1800x600<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">biały<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">dolne środkowe 50 mm<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal" align="center" style="text-align:center">1<o:p></o:p></p></td>
+</tr>
+<tr>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">2<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">zestaw zaworów Aqua Duo<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">-<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">biały<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">-<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal" align="center" style="text-align:center">1<o:p></o:p></p></td>
+</tr>
+<tr>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">3<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">Nova<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">1200x500<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">biały<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal">boczne<o:p></o:p></p></td>
+<td valign="top" style="padding:0cm 5.4pt 0cm 5.4pt"><p class="MsoNormal" align="center" style="text-align:center">2<o:p></o:p></p></td>
+</tr>
+</table>
+<p class="MsoNormal"><o:p>&nbsp;</o:p></p>
+<p class="MsoNormal">Płatność przelewem. Adres dostawy:<o:p></o:p></p>
+<p class="MsoNormal">Halina Brzozowska<o:p></o:p></p>
+<p class="MsoNormal">ul. Klonowa 7/12<o:p></o:p></p>
+<p class="MsoNormal">34-218 Modrzewin<o:p></o:p></p>
+<p class="MsoNormal">tel. 555 214 087<o:p></o:p></p>
+<p class="MsoNormal"><o:p>&nbsp;</o:p></p>
+<p class="MsoNormal">Pozdrawiam<br>Halina Brzozowska<o:p></o:p></p>
+</div>
+</body>
+</html>
+'''
+
+[[case]]
+id = "pl-02"
+shop = "demo-pl"
+draft = true
+held = true
+why = ""
+items = [
+  { name = "Cirrus", size = "1700x500", colour = "Chrome", connection = "sx", qty = 1 },
+  { name = "Aqua Trio", colour = "Chrome", qty = 1 },
+]
+text = """
+Witam, chciałbym zamówić:
+
+Ilość\tProdukt\tWysokość (mm)\tSzerokość (mm)\tKolor\tPrzyłącze
+1\tCirrus\t1700\t500\tchrom\tdolne SX
+1\tAqua Trio\t-\t-\tchrom\t-
+
+Rury w ścianie mam PEX, więc złączki do PEX proszę.
+Zapłacę kurierowi przy odbiorze (pobranie).
+
+Wysyłka na adres:
+Tomasz Gajda
+ul. Rybacka 3
+58-911 Kalinogród
+tel. 555 730 164
+"""
+
+[[case]]
+id = "pl-03"
+shop = "demo-pl"
+draft = true
+held = true
+why = ""
+items = [
+  { name = "Orion", size = "1600x500", colour = "White", connection = "bottom50", qty = 2 },
+  { name = "Vega", size = "1800x600", colour = "White", connection = "side", qty = 1 },
+]
+text = '''
+Dzień dobry,
+
+poniżej moje zamówienie, zapłaciłam już online kartą.
+
+| Nazwa | Kolor | Rozmiar | Podł. | Szt. | Cena/szt. |
+|-------|-------|---------|-------|------|-----------|
+| Orion | biały | 1600x500 | dolne 50 mm | 2 | 980 zł |
+| Vega | biały | 1800 x 600 | boczne | 1 | 1322 zł |
+
+Proszę wysłać na: Renata Sowińska, ul. Ogrodowa 41, 27-350 Zielopole
+Telefon dla kuriera: 555 918 220
+
+Pozdrawiam serdecznie
+Renata Sowińska
+'''
+
+[[case]]
+id = "pl-04"
+shop = "demo-pl"
+draft = true
+why = ""
+items = [
+  { name = "Atlas", size = "1500x500", colour = "Anthracite", connection = "side", qty = 1 },
+  { name = "Delta Line", size = "600x1200", colour = "Anthracite", connection = "side", qty = 2 },
+]
+text = '''
+Dzień dobry
+
+Zamawiam do domu:
+
+Produkt       Wys. x szer.   Kolor       Podłączenie   Sztuk
+Atlas         1500x500       antracyt    boczne        1
+Delta Line    600x1200       antracyt    boczne        2
+
+Płatność: przelew
+Dostawa: Wojciech Małek, ul. Polna 18, 63-407 Olszanów Mały
+Tel. 555 402 716
+
+Z poważaniem
+W. Małek
+'''
+
+[[case]]
+id = "pl-05"
+shop = "demo-pl"
+draft = true
+held = true
+why = ""
+items = [
+  { name = "Polar", size = "1700x500", colour = "Black Matt", connection = "sx", qty = 1 },
+  { name = "Lumo Axial", colour = "Black Matt", qty = 1 },
+]
+text = '''
+<div dir="ltr">Cześć,<div><br></div><div>poproszę grzejnik do łazienki razem z zaworami:</div><div><br></div><div><table cellspacing="0" cellpadding="0" dir="ltr" border="1" style="table-layout:fixed;font-size:10pt;font-family:Arial;width:0px;border-collapse:collapse;border:none"><colgroup><col width="120"><col width="80"><col width="80"><col width="100"><col width="120"><col width="60"></colgroup><tbody><tr style="height:21px"><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom;font-weight:bold">Model</td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom;font-weight:bold">Wysokość</td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom;font-weight:bold">Szerokość</td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom;font-weight:bold">Wykończenie</td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom;font-weight:bold">Podłączenie</td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom;font-weight:bold">Sztuki</td></tr><tr style="height:21px"><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom">Polar</td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom;text-align:right">1700</td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom;text-align:right">500</td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom">czarny mat</td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom">trójosiowe SX</td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom;text-align:right">1</td></tr><tr style="height:21px"><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom">zawory Lumo Axial</td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom"></td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom"></td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom">czarny mat</td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom"></td><td style="overflow:hidden;padding:2px 3px;vertical-align:bottom;text-align:right">1</td></tr></tbody></table></div><div><br></div><div>Rury miedziane.</div><div>Płacę za pobraniem.</div><div><br></div><div>Kinga Drozd</div><div>ul. Wrzosowa 5 m. 9</div><div>81-642 Jaworzyniec</div><div>555 067 393</div></div>
+'''
+
+[[case]]
+id = "pl-06"
+shop = "demo-pl"
+draft = true
+held = true
+why = ""
+items = [
+  { name = "Lyra", size = "1800x500", colour = "Black Gloss", connection = "bottom50", qty = 1 },
+  { name = "Aqua Duo", colour = "Black Gloss", qty = 1 },
+  { name = "Nova", size = "800x500", colour = "White", connection = "side", qty = 1 },
+]
+text = '''
+Dzień dobry, wklejam zamówienie z pliku:
+
+Lp;Nazwa;Rozmiar WxS (mm);Kolor;Podłączenie;Ilość
+1;Lyra;1800x500;czarny połysk;dolne środkowe 50 mm;1
+2;Aqua Duo;;czarny połysk;;1
+3;Nova;800x500;biały;boczne;1
+
+forma płatności: za pobraniem
+odbiorca: Marek Wilczyński, ul. Kwiatowa 22a, 15-780 Lipogóra, tel. 555 381 902
+
+Dziękuję i pozdrawiam
+'''
+
+[[case]]
+id = "pl-07"
+shop = "demo-pl"
+draft = true
+why = ""
+items = [
+  { name = "Vega", size = "1400x500", colour = "White Matt", connection = "sx", qty = 1 },
+  { name = "Aqua Trio", colour = "White Matt", qty = 1 },
+  { name = "Fjord", size = "1200x500", colour = "Anthracite", connection = "bottom50", qty = 1 },
+]
+text = '''
+<div style="font-family: Verdana, Geneva, sans-serif; font-size: 10pt;">
+<p>Szanowni Państwo,</p>
+<p>proszę o realizację zamówienia:</p>
+<table style="border-collapse: collapse; width: 100%;" border="1">
+<thead>
+<tr style="background-color: #e7e6e6;">
+<th style="width: 5%;">Nr</th>
+<th style="width: 25%;"><span style="font-size: 9pt;">Asortyment</span></th>
+<th style="width: 15%;"><span style="font-size: 9pt;">Liczba sztuk</span></th>
+<th style="width: 20%;"><span style="font-size: 9pt;">Wysokość / szerokość (mm)</span></th>
+<th style="width: 15%;"><span style="font-size: 9pt;">Barwa</span></th>
+<th style="width: 20%;"><span style="font-size: 9pt;">Rodzaj podłączenia</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span style="font-size: 9pt;">Grzejnik Vega</span></td>
+<td style="text-align: center;">1</td>
+<td>1400&nbsp;/&nbsp;500</td>
+<td>biały mat</td>
+<td>dolne SX</td>
+</tr>
+<tr>
+<td>2</td>
+<td><span style="font-size: 9pt;">Zestaw Aqua Trio (PEX)</span></td>
+<td style="text-align: center;">1</td>
+<td>&nbsp;</td>
+<td>biały mat</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<td>3</td>
+<td><span style="font-size: 9pt;">Grzejnik Fjord</span></td>
+<td style="text-align: center;">1</td>
+<td>1200&nbsp;/&nbsp;500</td>
+<td>antracyt</td>
+<td>dolne środkowe 50 mm</td>
+</tr>
+</tbody>
+</table>
+<p>&nbsp;</p>
+<table style="border-collapse: collapse;" border="1">
+<tbody>
+<tr><td><strong>Płatność</strong></td><td>przelew bankowy</td></tr>
+<tr><td><strong>Odbiorca</strong></td><td>Elżbieta Kruk</td></tr>
+<tr><td><strong>Adres</strong></td><td>ul. Stawowa 11<br />46-123 Wierzbianka</td></tr>
+<tr><td><strong>Telefon</strong></td><td>555&nbsp;649&nbsp;015</td></tr>
+</tbody>
+</table>
+<p>Z wyrazami szacunku<br />Elżbieta Kruk</p>
+</div>
+'''
+
+[[case]]
+id = "pl-08"
+shop = "demo-pl"
+draft = false
+why = "complaint: table lists what arrived damaged or was missing, not a new order"
+items = [
+  { name = "Vega", size = "1800x600", colour = "White", connection = "side", qty = 1 },
+  { name = "Nova", size = "1200x500", colour = "White", connection = "side", qty = 1 },
+  { name = "Delta Line", size = "600x1000", colour = "White", connection = "side", qty = 1 },
+]
+text = """
+Dzień dobry,
+
+dziś przyjechała paczka, sprawdziłem przy kurierze i spisałem:
+
+Produkt\tRozmiar\tKolor\tPodłączenie\tSzt.\tCo jest nie tak
+Vega\t1800x600\tbiały\tboczne\t1\trysa na kolektorze
+Nova\t1200x500\tbiały\tboczne\t1\twgnieciony róg
+Delta Line\t600x1000\tbiały\tboczne\t1\tbrak w paczce
+
+Zapłacone było przelewem w zeszłym tygodniu.
+Adres ten sam: Leszek Jarosz, ul. Topolowa 30, 72-516 Grabinek, tel. 555 126 748
+
+Leszek Jarosz
+"""
+
+[[case]]
+id = "pl-09"
+shop = "demo-pl"
+draft = false
+why = "ordered and received columns: one Orion is missing from the delivery, not a new order"
+items = [
+  { name = "Orion", size = "1200x500", colour = "White", connection = "sx" },
+  { name = "Aqua Trio", colour = "White" },
+]
+text = '''
+<div dir="auto">Dzień dobry<div dir="auto"><br></div><div dir="auto">rozpakowaliśmy dostawę i wychodzi tak:</div><div dir="auto"><br></div><div dir="auto"><table border="1" cellpadding="4" style="border-collapse:collapse"><tbody><tr><th>Produkt</th><th>Wymiar (mm)</th><th>Kolor</th><th>Podłączenie</th><th>Zamówione</th><th>Otrzymane</th></tr><tr><td>Orion</td><td>1200x500</td><td>biały</td><td>dolne SX</td><td align="right">3</td><td align="right">2</td></tr><tr><td>Aqua Trio, PEX</td><td>-</td><td>biały</td><td>-</td><td align="right">3</td><td align="right">3</td></tr></tbody></table></div><div dir="auto"><br></div><div dir="auto">Płaciłam przelewem. Dostawa była na ul. Słoneczna 2, 39-074 Jesionowo Stare.</div><div dir="auto">Mój numer 555 803 551.</div><div dir="auto"><br></div><div dir="auto">Beata Cichoń</div></div>
+'''
+
+[[case]]
+id = "pl-10"
+shop = "demo-pl"
+draft = false
+why = "change of an existing order: old and new sizes side by side"
+items = [
+  { name = "Vega", size = "1800x600", colour = "White", connection = "side", qty = 1 },
+  { name = "Nova", size = "1000x500", colour = "White", connection = "side", qty = 2 },
+]
+text = '''
+Dzień dobry, w moim zamówieniu z poniedziałku:
+
+Produkt | Kolor | Podłączenie | Było | Ma być | Szt.
+Vega | biały | boczne | 1800x500 | 1800x600 | 1
+Nova | biały | boczne | 800x500 | 1000x500 | 2
+
+Reszta bez zmian, płatność przelewem, dostawa: Piotr Zawada, ul. Leśna 9, 20-833 Kalinogród, 555 277 640.
+
+Pozdrawiam
+Piotr Zawada
+'''
+
+[[case]]
+id = "pl-11"
+shop = "demo-pl"
+draft = false
+why = "price request only, the customer is not ordering"
+items = [
+  { name = "Atlas", size = "1800x600", colour = "Black Matt", connection = "bottom50", qty = 2 },
+  { name = "Lumo Angle", colour = "Black Matt", qty = 2 },
+  { name = "Sigma", size = "1200x500", colour = "White", connection = "electric", qty = 1 },
+]
+text = '''
+Dzień dobry,
+
+ile wyszłoby razem z transportem za taki komplet?
+
+Szt.  Nazwa        Wymiar (WxS)  Kolor        Podłączenie
+2     Atlas        1800x600      czarny mat   dolne środkowe 50 mm
+2     Lumo Angle   -             czarny mat   -
+1     Sigma        1200x500      biały        elektryczne, 600 W
+
+Dostawa byłaby do 51-290 Zielopole, ul. Krótka 6, płatność przelewem.
+Zbieram na razie oferty z kilku sklepów.
+
+Agnieszka Pawlik
+555 590 138
+'''
+
+[[case]]
+id = "pl-12"
+shop = "demo-pl"
+draft = false
+why = "one row (Orion) is crossed out in the HTML table"
+items = [
+  { name = "Vega", size = "1800x500", colour = "White Matt", connection = "bottom50", qty = 1 },
+  { name = "Delta Line", size = "600x1400", colour = "White", connection = "side", qty = 1 },
+]
+text = '''
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head>
+<body dir="ltr">
+<div style="font-family: Aptos, Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">Dzień dobry, zamawiam jak niżej.</div>
+<div style="font-family: Aptos, Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);"><br></div>
+<table style="border-collapse: collapse; border-spacing: 0px; box-sizing: border-box;">
+<tbody>
+<tr>
+<td style="border: 1px solid rgb(171, 171, 171); width: 110px;"><div style="font-size: 12pt;"><b>Grzejnik</b></div></td>
+<td style="border: 1px solid rgb(171, 171, 171); width: 110px;"><div style="font-size: 12pt;"><b>Rozmiar</b></div></td>
+<td style="border: 1px solid rgb(171, 171, 171); width: 110px;"><div style="font-size: 12pt;"><b>Kolor</b></div></td>
+<td style="border: 1px solid rgb(171, 171, 171); width: 150px;"><div style="font-size: 12pt;"><b>Przyłącze</b></div></td>
+<td style="border: 1px solid rgb(171, 171, 171); width: 60px;"><div style="font-size: 12pt;"><b>Ilość</b></div></td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;">Vega</div></td>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;">1800x500</div></td>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;">biały mat</div></td>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;">dolne 50 mm</div></td>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;">1</div></td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;"><s>Orion</s></div></td>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;"><s>1200x500</s></div></td>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;"><s>biały</s></div></td>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;"><s>dolne 50 mm</s></div></td>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;"><s>1</s></div></td>
+</tr>
+<tr>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;">Delta Line</div></td>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;">600x1400</div></td>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;">biały</div></td>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;">boczne</div></td>
+<td style="border: 1px solid rgb(171, 171, 171);"><div style="font-size: 12pt;">1</div></td>
+</tr>
+</tbody>
+</table>
+<div style="font-family: Aptos, Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);"><br></div>
+<div style="font-family: Aptos, Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">Płatność za pobraniem, wysyłka: Damian Szulc, ul. Kościelna 17, 44-965 Modrzewin, telefon 555 338 471</div>
+<div style="font-family: Aptos, Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">Pozdrawiam, Damian</div>
+</body></html>
+'''
+
+[[case]]
+id = "pl-13"
+shop = "demo-pl"
+draft = false
+why = "quantity of the Nova is given as 2-3, not decided"
+items = [
+  { name = "Orion", size = "1800x600", colour = "White", connection = "sx", qty = 1 },
+  { name = "Lumo Axial", colour = "White", qty = 1 },
+  { name = "Nova", size = "800x500", colour = "White", connection = "side" },
+]
+text = """
+Dzień dobry,
+zamówienie do domu jednorodzinnego:
+
+Nr\tProdukt\tKolor\tWymiar wys. x szer.\tPodłączenie\tIlość (szt.)
+1\tOrion\tbiały\t1800x600\tdolne SX\t1
+2\tLumo Axial (rura miedziana)\tbiały\t\t\t1
+3\tNova\tbiały\t800x500\tboczne\t2-3
+
+Płatność przelewem.
+Adres: Iwona Lisiecka, ul. Akacjowa 4, 66-138 Lipogóra
+Tel: 555 705 229
+
+Pozdrawiam
+Iwona Lisiecka
+"""
+
+[[case]]
+id = "pl-14"
+shop = "demo-pl"
+draft = false
+why = "header gives the size as width x height, so the numbers must be swapped"
+items = [
+  { name = "Vega", size = "1200x500", colour = "White", connection = "bottom50", qty = 1 },
+  { name = "Aqua Duo", colour = "White", qty = 1 },
+  { name = "Delta Line", size = "600x1200", colour = "White", connection = "side", qty = 1 },
+]
+text = '''
+Witam,
+
+| Produkt | szer. x wys. [mm] | Kolor | Podłączenie | Ilość |
+|---|---|---|---|---|
+| Vega | 500x1200 | biały | dolne środkowe 50 mm | 1 |
+| Aqua Duo | - | biały | - | 1 |
+| Delta Line | 1200x600 | biały | boczne | 1 |
+
+Zamawiam powyższe, płatność przy odbiorze.
+
+Grzegorz Nowicz
+ul. Młyńska 28
+33-701 Wierzbianka
+555 460 883
+'''
+
+[[case]]
+id = "pl-15"
+shop = "demo-pl"
+draft = false
+why = "note in the Atlas row overrides the colour written in the colour column"
+items = [
+  { name = "Vega", size = "1600x600", colour = "White", connection = "side", qty = 1 },
+  { name = "Atlas", size = "1200x500", colour = "Black Matt", connection = "side", qty = 1 },
+  { name = "Nova", size = "1200x600", colour = "White", connection = "side", qty = 2 },
+]
+text = """
+Dzień dobry, przesyłam zamówienie:
+
+Model\tWys. (mm)\tSzer. (mm)\tKolor\tPodł.\tSzt.\tUwagi
+Vega\t1600\t600\tbiały\tboczne\t1\tsalon
+Atlas\t1200\t500\tbiały\tboczne\t1\tżona woli jednak czarny mat
+Nova\t1200\t600\tbiały\tboczne\t2\tpokoje dzieci
+
+Zapłacę przelewem po otrzymaniu danych do wpłaty.
+Wysyłka: Rafał Kubiak, ul. Spacerowa 15/2, 19-446 Jaworzyniec
+Nr tel. 555 852 307
+
+Rafał Kubiak
+"""
+
+[[case]]
+id = "en-01"
+shop = "demo"
+draft = true
+why = ""
+items = [
+  { name = "Vega", size = "1600x600", colour = "White Matt", connection = "sx", qty = 1 },
+  { name = "Aqua Trio", colour = "White Matt", qty = 1 },
+  { name = "Nova", size = "800x500", colour = "White", connection = "side", qty = 2 },
+]
+text = '''
+<html>
+<head>
+<style type="text/css" style="display:none;"> P {margin-top:0;margin-bottom:0;} </style>
+</head>
+<body dir="ltr">
+<div style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 11pt;">Hello,</div>
+<div style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 11pt;"><br></div>
+<div style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 11pt;">I would like to order the following:</div>
+<table border="1" cellspacing="0" cellpadding="0" style="border-collapse: collapse; border: none;">
+<tbody>
+<tr style="background: #D9E2F3;">
+<th style="padding: 0cm 5.4pt;"><p style="margin: 0cm;"><span style="color: black;">No.</span></p></th>
+<th style="padding: 0cm 5.4pt;"><p style="margin: 0cm;"><span style="color: black;">Product</span></p></th>
+<th style="padding: 0cm 5.4pt;"><p style="margin: 0cm;"><span style="color: black;">Size H x W (mm)</span></p></th>
+<th style="padding: 0cm 5.4pt;"><p style="margin: 0cm;"><span style="color: black;">Colour</span></p></th>
+<th style="padding: 0cm 5.4pt;"><p style="margin: 0cm;"><span style="color: black;">Connection</span></p></th>
+<th style="padding: 0cm 5.4pt;"><p style="margin: 0cm;"><span style="color: black;">Qty</span></p></th>
+</tr>
+<tr>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">1.</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">Vega</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">1600 x 600</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">White Matt</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">bottom SX</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm; text-align: right;">1</p></td>
+</tr>
+<tr>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">2.</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">Aqua Trio valve set<br><span style="font-size: 9pt;">for copper pipe</span></p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">&nbsp;</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">White Matt</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">&nbsp;</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm; text-align: right;">1</p></td>
+</tr>
+<tr>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">3.</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">Nova</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">800 x 500</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">White</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm;">side</p></td>
+<td style="padding: 0cm 5.4pt;"><p style="margin: 0cm; text-align: right;">2</p></td>
+</tr>
+</tbody>
+</table>
+<div style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 11pt;"><br></div>
+<div style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 11pt;">I will pay by bank transfer. Please deliver to:</div>
+<div style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 11pt;">Margaret Oakes, 14 Orchard Lane, 21-604 Fernbridge</div>
+<div style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 11pt;">Phone 555 118 903</div>
+<div style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 11pt;"><br></div>
+<div style="font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 11pt;">Kind regards,<br>Margaret Oakes</div>
+</body>
+</html>
+'''
+
+[[case]]
+id = "en-02"
+shop = "demo"
+draft = true
+held = true
+why = ""
+items = [
+  { name = "Polar", size = "1800x600", colour = "Black Gloss", connection = "bottom50", qty = 1 },
+  { name = "Aqua Duo", colour = "Black Gloss", qty = 1 },
+  { name = "Delta Line", size = "600x1000", colour = "White", connection = "side", qty = 1 },
+]
+text = """
+Hi there,
+
+Order for our flat, copied from my sheet:
+
+Item\tHeight\tWidth\tFinish\tConn.\tPcs
+Polar\t1800\t600\tBlack Gloss\tbottom centre 50 mm\t1
+Aqua Duo valves\t\t\tBlack Gloss\t\t1
+Delta Line\t600\t1000\tWhite\tside\t1
+
+Cash on delivery please.
+
+Daniel Marsh
+Flat 6, 82 Quarry Road
+47-319 Ashmoor
+555 640 277
+"""
+
+[[case]]
+id = "en-03"
+shop = "demo"
+draft = true
+held = true
+why = ""
+items = [
+  { name = "Orion", size = "1200x500", colour = "White", connection = "bottom50", qty = 2 },
+  { name = "Vega", size = "1800x600", colour = "White", connection = "side", qty = 1 },
+]
+text = '''
+Good morning,
+
+please find my order below. I have already paid online.
+
+Qty | Model | Colour | Dimensions (mm) | Connection | Unit price
+2 | Orion | White | 1200x500 | bottom 50 mm | 810
+1 | Vega | White | 1800x600 | side connection | 1322
+
+Delivery address: Peter Hollins, 5 Tannery Street, 60-182 Kelloway
+Tel. 555 932 046
+
+Thank you,
+Peter Hollins
+'''
+
+[[case]]
+id = "en-04"
+shop = "demo"
+draft = true
+held = true
+why = ""
+items = [
+  { name = "Sigma", size = "1200x500", colour = "White", connection = "electric", qty = 1 },
+  { name = "Heater", qty = 1 },
+  { name = "Nova", size = "1200x500", colour = "White", connection = "side", qty = 1 },
+]
+text = '''
+Hello
+
+I'd like to order two radiators:
+
+Product   Size (HxW)   Colour   Connection   Heater   Quantity
+Sigma     1200x500     White    electric     600 W    1
+Nova      1200x500     White    side         -        1
+
+Payment: cash on delivery
+Address: Ruth Pellman, 31 Weir Close, 18-055 Thornby Vale
+Phone: 555 274 690
+
+Best wishes
+Ruth
+'''
+
+[[case]]
+id = "en-05"
+shop = "demo"
+draft = true
+held = true
+why = ""
+items = [
+  { name = "Cirrus", size = "1500x500", colour = "Chrome", connection = "sx", qty = 1 },
+  { name = "Lumo Axial", colour = "Chrome", qty = 1 },
+]
+text = '''
+Hi, this is what I need for the bathroom:
+
+Pos,Model,Height mm,Width mm,Colour,Connection,Qty
+1,Cirrus,1500,500,Chrome,bottom SX,1
+2,Lumo Axial,,,Chrome,,1
+
+The pipes are PEX. I'll pay by bank transfer.
+
+Send it to Alan Birkett, 9 Station Parade, 73-428 Millhaven, phone 555 501 366.
+
+Thanks
+Alan
+'''
+
+[[case]]
+id = "en-06"
+shop = "demo"
+draft = true
+held = true
+why = ""
+items = [
+  { name = "Atlas", size = "1800x500", colour = "Anthracite", connection = "side", qty = 1 },
+  { name = "Fjord", size = "1200x500", colour = "Black Matt", connection = "bottom50", qty = 2 },
+  { name = "Lumo Angle", colour = "Black Matt", qty = 2 },
+]
+text = '''
+<div dir="ltr"><p class="MsoNormal">Dear Sir or Madam,</p>
+<p class="MsoNormal">we would like to place this order:</p>
+<table class="gmail-MsoTableGrid" border="1" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:none">
+<thead>
+<tr>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal"><b>Pcs</b></p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal"><b>Description</b></p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal"><b>Height<br>(mm)</b></p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal"><b>Width<br>(mm)</b></p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal"><b>Pipe connection</b></p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal"><b>Color</b></p></td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">1</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">Atlas radiator</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">1800</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">500</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">side</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">Anthracite</p></td>
+</tr>
+<tr>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">2</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">Fjord radiator</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">1200</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">500</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">bottom centre 50 mm</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">Black Matt</p></td>
+</tr>
+<tr>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">2</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">Lumo Angle valve set</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">-</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">-</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">-</p></td>
+<td valign="top" style="border:1pt solid windowtext;padding:0cm 5.4pt"><p class="MsoNormal">Black Matt</p></td>
+</tr>
+</tbody>
+</table>
+<p class="MsoNormal">&nbsp;</p>
+<table border="0" cellspacing="0" cellpadding="3">
+<tbody>
+<tr><td><b>Name:</b></td><td>Helen Crowther</td></tr>
+<tr><td><b>Deliver to:</b></td><td>27 Mill Race<br>35-990 Larkstead</td></tr>
+<tr><td><b>Phone:</b></td><td>555&nbsp;783&nbsp;412</td></tr>
+<tr><td><b>Payment:</b></td><td>bank transfer</td></tr>
+</tbody>
+</table>
+<p class="MsoNormal">Yours faithfully,<br>Helen Crowther</p></div>
+'''
+
+[[case]]
+id = "en-07"
+shop = "demo"
+draft = true
+held = true
+why = ""
+items = [
+  { name = "Lyra", size = "1700x500", colour = "Black Matt", connection = "bottom50", qty = 1 },
+  { name = "Lumo Angle", colour = "Black Matt", qty = 1 },
+]
+text = '''
+Hello, new order from me.
+
+Qty   Article       Colour       H (mm)   W (mm)   Connection     Room
+1     Lyra          Black Matt   1700     500      bottom 50 mm   bathroom
+1     Lumo Angle    Black Matt   -        -        -              bathroom
+
+Paid online a minute ago.
+
+Ship to:
+Simon Tilley
+3 Chapel Rise
+52-771 Eastmere
+mobile 555 359 128
+'''
+
+[[case]]
+id = "en-08"
+shop = "demo"
+draft = false
+why = "two alternatives compared, the customer wants only one of them and has not decided"
+items = [
+  { name = "Vega", size = "1800x600", colour = "White", connection = "side", qty = 1 },
+  { name = "Atlas", size = "1800x600", colour = "White", connection = "side", qty = 1 },
+]
+text = '''
+<div dir="ltr"><div>Hi,</div><div><br></div><div>it's for the hallway and we are down to these:</div><div><br></div><table border="1" cellpadding="5" style="border-collapse:collapse;font-family:arial,sans-serif"><tbody><tr style="background-color:rgb(243,243,243)"><td><b>Option</b></td><td><b>Model</b></td><td><b>Size (H x W)</b></td><td><b>Colour</b></td><td><b>Connection</b></td><td><b>Qty</b></td></tr><tr><td>A</td><td>Vega</td><td>1800x600</td><td>White</td><td>side</td><td>1</td></tr><tr><td>B</td><td>Atlas</td><td>1800x600</td><td>White</td><td>side</td><td>1</td></tr></tbody></table><div><br></div><div>There is room for one radiator only. Which one gives more heat?</div><div>We would pay by bank transfer, delivery to 40 Beacon Hill, 29-513 Kelloway.</div><div><br></div><div>Joanna Reeve</div><div>555 806 294</div></div>
+'''
+
+[[case]]
+id = "en-09"
+shop = "demo"
+draft = false
+why = "the Fjord row has no colour"
+items = [
+  { name = "Vega", size = "1800x500", colour = "White", connection = "side", qty = 1 },
+  { name = "Fjord", size = "1200x600", connection = "bottom50", qty = 1 },
+  { name = "Nova", size = "800x500", colour = "White", connection = "side", qty = 1 },
+]
+text = """
+Good afternoon,
+
+I want to order these radiators:
+
+#\tRadiator\tSize HxW\tColour\tConnection\tQuantity
+1\tVega\t1800x500\tWhite\tside\t1
+2\tFjord\t1200x600\t\tbottom 50 mm\t1
+3\tNova\t800x500\tWhite\tside\t1
+
+I will pay the courier in cash on delivery.
+
+Deliver to: Colin Whitlow, 16 Bramble Way, 84-237 Fernbridge
+Phone: 555 067 581
+
+Regards
+Colin Whitlow
+"""
+
+[[case]]
+id = "en-10"
+shop = "demo"
+draft = false
+why = "total row says 5 pieces but the rows add up to 4"
+items = [
+  { name = "Orion", size = "1600x500", colour = "White", connection = "bottom50", qty = 1 },
+  { name = "Aqua Duo", colour = "White", qty = 1 },
+  { name = "Nova", size = "1200x500", colour = "White", connection = "side", qty = 2 },
+]
+text = '''
+Hello,
+
+our order:
+
+| Model | Size (mm) | Colour | Connection | Pcs |
+| Orion | 1600x500 | White | bottom centre 50 mm | 1 |
+| Aqua Duo | | White | | 1 |
+| Nova | 1200x500 | White | side | 2 |
+| Total | | | | 5 |
+
+Payment by bank transfer.
+Delivery: Fiona Garrick, 8 Lantern Court, 11-864 Ashmoor, tel. 555 419 735
+
+Many thanks,
+Fiona Garrick
+'''
+
+[[case]]
+id = "en-11"
+shop = "demo"
+draft = false
+why = "the table lists radiators already installed at home; only valve sets are wanted and the choice is open"
+items = [
+  { name = "Orion", size = "1600x500", colour = "White", connection = "sx", qty = 2 },
+  { name = "Vega", size = "1800x600", colour = "White", connection = "bottom50", qty = 1 },
+]
+text = '''
+Hi,
+
+we bought these from you last spring and they are on the wall already:
+
+Model    Height   Width   Colour   Connection     Pieces
+Orion    1600     500     White    bottom SX      2
+Vega     1800     600     White    bottom 50 mm   1
+
+Now I need the valve sets that go with them, in white. Copper pipes everywhere.
+I'll pay by bank transfer. Address: Neil Sutter, 55 Harrow Bank, 38-602 Millhaven, phone 555 940 173.
+
+Cheers
+Neil
+'''
+
+[[case]]
+id = "en-12"
+shop = "demo"
+draft = false
+why = "question under the table that must be answered before the order"
+items = [
+  { name = "Polar", size = "1800x600", colour = "Anthracite", connection = "sx", qty = 1 },
+  { name = "Delta Line", size = "600x1200", colour = "White", connection = "side", qty = 1 },
+]
+text = '''
+<html><head></head><body>
+<div style="font-family:Tahoma;font-size:13px">
+<p>Hello,</p>
+<p>please send me:</p>
+<table width="600" border="1" cellspacing="0" cellpadding="6">
+<tr bgcolor="#eeeeee">
+<th align="left">Product name</th>
+<th align="left">Height x width</th>
+<th align="left">Colour</th>
+<th align="left">Connection type</th>
+<th align="right">No. of units</th>
+</tr>
+<tr>
+<td>Polar</td>
+<td>1800&nbsp;x&nbsp;600&nbsp;mm</td>
+<td>Anthracite</td>
+<td>bottom SX</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>Delta Line</td>
+<td>600&nbsp;x&nbsp;1200&nbsp;mm</td>
+<td>White</td>
+<td>side</td>
+<td align="right">1</td>
+</tr>
+</table>
+<p>Can the Polar hang on a plasterboard wall, or is it too heavy for that?</p>
+<p>Payment: bank transfer<br>
+Address: Olivia Trent, 12 Ferry Walk, 90-345 Larkstead<br>
+Phone: 555 236 807</p>
+<p>Regards,<br>Olivia</p>
+</div>
+</body></html>
+'''
+
+[[case]]
+id = "en-13"
+shop = "demo"
+draft = false
+why = "cells of the Atlas row are shifted one column to the left, its height or width is missing"
+items = [
+  { name = "Vega", size = "1800x600", colour = "White", connection = "side", qty = 1 },
+  { name = "Atlas", colour = "Anthracite", connection = "bottom50", qty = 1 },
+  { name = "Nova", size = "1200x500", colour = "White", connection = "side", qty = 1 },
+]
+text = '''
+Dear shop,
+
+I am ordering:
+
+Product;Height;Width;Colour;Connection;Qty
+Vega;1800;600;White;side;1
+Atlas;500;Anthracite;bottom 50 mm;1;
+Nova;1200;500;White;side;1
+
+Cash on delivery, to George Pym, 71 Copper Beech Road, 26-078 Thornby Vale.
+My phone number is 555 692 450.
+
+George Pym
+'''
+
+[[case]]
+id = "en-14"
+shop = "demo"
+draft = false
+why = "one row goes to a different address"
+items = [
+  { name = "Vega", size = "1600x500", colour = "White", connection = "side", qty = 1 },
+  { name = "Nova", size = "1200x500", colour = "White", connection = "side", qty = 2 },
+  { name = "Orion", size = "1200x500", colour = "White", connection = "bottom50", qty = 1 },
+]
+text = '''
+Good morning,
+
+I'd like to order:
+
+| Pcs | Name | Size H x W | Colour | Connection | Notes |
+|:---:|------|------------|--------|------------|-------|
+| 1 | Vega | 1600x500 | White | side | |
+| 2 | Nova | 1200x500 | White | side | |
+| 1 | Orion | 1200x500 | White | bottom 50 mm | to my mother, 3 Harbour Row, 41-207 Eastmere |
+
+I pay by bank transfer.
+
+Katherine Dole
+19 Juniper Street
+64-150 Kelloway
+555 315 968
+'''
+
+[[case]]
+id = "en-15"
+shop = "demo"
+draft = false
+why = "the customer asks to hold the parcel until they confirm"
+items = [
+  { name = "Cirrus", size = "1700x600", colour = "Chrome", connection = "sx", qty = 1 },
+  { name = "Aqua Trio", colour = "Chrome", qty = 1 },
+]
+text = '''
+<div class="WordSection1">
+<p class="MsoNormal"><span lang="EN-GB">Hello,</span></p>
+<p class="MsoNormal"><span lang="EN-GB">&nbsp;</span></p>
+<p class="MsoNormal"><span lang="EN-GB">here is my order.</span></p>
+<table class="MsoNormalTable" border="0" cellspacing="0" cellpadding="0" width="520" style="width:390.0pt;border-collapse:collapse">
+<tr style="height:15.0pt">
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><b><span lang="EN-GB" style="color:black">Item</span></b></p></td>
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><b><span lang="EN-GB" style="color:black">Colour</span></b></p></td>
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><b><span lang="EN-GB" style="color:black">HxW [mm]</span></b></p></td>
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><b><span lang="EN-GB" style="color:black">Connection</span></b></p></td>
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><b><span lang="EN-GB" style="color:black">Amount</span></b></p></td>
+</tr>
+<tr style="height:15.0pt">
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><span lang="EN-GB" style="color:black">Cirrus</span></p></td>
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><span lang="EN-GB" style="color:black">Chrome</span></p></td>
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><span lang="EN-GB" style="color:black">1700x600</span></p></td>
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><span lang="EN-GB" style="color:black">bottom SX</span></p></td>
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal" align="right" style="text-align:right"><span lang="EN-GB" style="color:black">1</span></p></td>
+</tr>
+<tr style="height:15.0pt">
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><span lang="EN-GB" style="color:black">Aqua Trio (PEX)</span></p></td>
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><span lang="EN-GB" style="color:black">Chrome</span></p></td>
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><span lang="EN-GB" style="color:black">&nbsp;</span></p></td>
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal"><span lang="EN-GB" style="color:black">&nbsp;</span></p></td>
+<td nowrap valign="bottom" style="padding:0cm 3.5pt;height:15.0pt"><p class="MsoNormal" align="right" style="text-align:right"><span lang="EN-GB" style="color:black">1</span></p></td>
+</tr>
+</table>
+<p class="MsoNormal"><span lang="EN-GB">&nbsp;</span></p>
+<p class="MsoNormal"><span lang="EN-GB">I will pay by bank transfer. The tiler is still busy, so please keep it at your place until I write that we are ready.</span></p>
+<p class="MsoNormal"><span lang="EN-GB">&nbsp;</span></p>
+<p class="MsoNormal"><span lang="EN-GB">Edward Lyle<br>66 Saddler&#8217;s Yard<br>57-289 Millhaven<br>Tel. 555 178 534</span></p>
+</div>
+'''

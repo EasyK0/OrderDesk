@@ -43,7 +43,8 @@ CONTACT = [
                rf"(?<!\d)\d{{2}}-\d{{3}}[ ,]+{NAME}(?:[ -]{NAME}){{0,2}}"),
     re.compile(rf"{LABEL}\s*:?\s*(?=[^\n?!]{{0,80}}\d){PLACE}(?:[ ,]+{PLACE}){{0,12}}"),
     re.compile(rf"(?i:\b(?:ul|al|os)\.)\s*{PLACE}(?:[ ,]+{PLACE}){{0,8}}"),
-    re.compile(rf"(?i:\b(?:name|customer|klient|imie i nazwisko)\s*:)\s*{NAME}(?: {NAME}){{0,3}}"),
+    re.compile(rf"(?i:\b(?:name|customer|klient|recipient|odbiorca|imie i nazwisko)\s*:)\s*{NAME}"
+               rf"(?: {NAME}){{0,3}}"),
     PHONE_RE,
     BARE_PHONE_RE,
     EMAIL_RE,

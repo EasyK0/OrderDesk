@@ -8,6 +8,7 @@ import pytest
 
 from orderdesk.desk import Desk
 from orderdesk.extract import Card, load_catalog
+from orderdesk.plain import plain_text
 from orderdesk.snippets import load_shop
 from orderdesk.triage import load_rules
 
@@ -16,7 +17,7 @@ PL = "\n\nPłatność: przelew\nTelefon: 600 123 456\nAdres dostawy: ul. Testowa
 EN = "\n\nPayment: bank transfer\nPhone: 600 123 456\nDelivery address: 5 Sample Street, 00-001 Demo City"
 ROUNDS = [
     pytest.param(case, id=f"{number}-{case['id']}")
-    for number in (17, 18)
+    for number in (17, 18, 19)
     for case in tomllib.loads((DATA.parent / f"tests/data/desk_round{number}.toml").read_text("utf-8"))[
         "case"
     ]
@@ -510,13 +511,6 @@ def test_half_an_address_or_no_phone_is_asked_for(desks, contact, asked):
     assert asked in result.ask
 
 
-def test_a_table_with_a_header_goes_to_a_person(desks):
-    rows = [("Model", "Size", "Colour", "Connection", "Qty"), ("Vega", "1800x600", "white", "side", "3")]
-    table = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows)
-    result = desks["demo"].process(f"<p>I would like to order:</p><table>{table}</table>" + EN)
-    assert not result.draft_html
-
-
 def test_a_list_that_says_more_is_not_surely_an_order(desks):
     result, _ = bare(desks, "Vega 1800x600 white, side\nNothing has come so far.")
     assert result.triage.confidence == "low"
@@ -524,15 +518,15 @@ def test_a_list_that_says_more_is_not_surely_an_order(desks):
 
 
 @pytest.mark.parametrize("case", ROUNDS)
-def test_rounds_17_and_18(desks, case):
+def test_rounds_17_to_19(desks, case):
     result = desks[case["shop"]].process(case["text"])
     assert bool(result.draft_html) == (case["draft"] and not case.get("held", False)), result.blocked
-    if not case["draft"] or case.get("unread"):
+    if not case["draft"]:
         return
     assert not result.draft_html or not re.search("address|adres|phone|telefon", result.ask)  # all are stated
     english = {"Biały": "White", "Biały mat": "White Matt", "Czarny mat": "Black Matt"}
     english |= {"Czarny połysk": "Black Gloss", "Chrom": "Chrome", "Antracyt": "Anthracite"}
-    card = result.card or desks[case["shop"]].reader.read(case["text"])
+    card = result.card or desks[case["shop"]].reader.read(plain_text(case["text"]))
     items = [(i.name, i.size, english.get(i.colour, i.colour), i.connection, i.qty) for i in card.items]
     assert items == [
         (i["name"], i.get("size"), i.get("colour"), i.get("connection"), i.get("qty", 1))

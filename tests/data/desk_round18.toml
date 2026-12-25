@@ -1,5 +1,5 @@
 # Round 18: 32 lists written without looking at the rules; 18 of them only look like an order. Scored once before any
-# tuning on them. The keys are the same as in round 17; `unread` marks the one table the desk cannot read in columns.
+# tuning on them. The keys are the same as in round 17.
 
 # Invented customer e-mails for the fictional radiator shop. All people, streets and towns are made up.
 
@@ -136,8 +136,6 @@ Paweł Bielik
 id = "pl-07"
 shop = "demo-pl"
 draft = true
-held = true
-unread = true
 items = [ { name = "Delta Line", size = "900x600", colour = "Anthracite", connection = "side", qty = 3 } ]
 text = """
 Zamówienie
@@ -511,7 +509,6 @@ Edith Crombie
 id = "en-08"
 shop = "demo"
 draft = true
-held = true
 items = [ { name = "Cirrus", size = "1700x500", colour = "Chrome", connection = "sx", qty = 1 }, { name = "Orion", size = "1200x500", colour = "White", connection = "bottom50", qty = 1 } ]
 text = """
 Item         Size        Colour     Connection      Qty
