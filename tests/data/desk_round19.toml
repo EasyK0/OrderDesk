@@ -602,7 +602,6 @@ Peter Hollins
 id = "en-04"
 shop = "demo"
 draft = true
-held = true
 why = ""
 items = [
   { name = "Sigma", size = "1200x500", colour = "White", connection = "electric", qty = 1 },

@@ -106,7 +106,9 @@ def _table(lines: list[str], i: int) -> tuple[list[str], int] | None:
         ]
         if not rows:
             continue
-        columns.sort(key=lambda column: FIRST.index(column[0]) if column[0] in FIRST else len(FIRST))
+        # a column with another product ("Valves") comes last, or it would take the quantity of the row
+        order = (*FIRST, *(name for name in COLUMNS if name not in FIRST))
+        columns.sort(key=lambda column: order.index(column[0]) if column[0] in order else len(order))
         out, pieces = [], 0
         for n in range(len(rows)):
             said = []

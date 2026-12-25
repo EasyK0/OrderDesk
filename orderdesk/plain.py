@@ -24,6 +24,8 @@ class _Text(HTMLParser):
         self.quote = 0
         self.rows: list[list[int]] = []  # for every open table, where the cells of its row begin
         self.row_end = 0  # the end of the last row that was put on one line
+        self.struck: list[str] = []  # the open tags from the first one that crosses its text out
+        self.marked = False
 
     def _end_row(self):
         """Put the cells of a row on one line, with tabs between them, unless they hold whole paragraphs."""
@@ -57,10 +59,15 @@ class _Text(HTMLParser):
             self.row_end = 0
         elif tag in ("td", "th") and self.rows:
             self.rows[-1].append(len(self.parts))
-        if self.rows and (tag in CROSSED_OUT or "line-through" in (dict(attrs).get("style") or "")):
-            self.parts.append("(crossed out) ")  # a person decides what is left of the table
+        crossed = tag in CROSSED_OUT or "line-through" in (dict(attrs).get("style") or "").lower()
+        if self.struck or crossed and not self.quote:
+            self.marked = self.marked and bool(self.struck)
+            self.struck.append(tag)
 
     def handle_endtag(self, tag):
+        if tag in self.struck:
+            while self.struck.pop() != tag:
+                pass
         if tag in ("tr", "table") and self.rows:
             self._end_row()
         if tag == "table" and self.rows:
@@ -76,6 +83,11 @@ class _Text(HTMLParser):
 
     def handle_data(self, data):
         if self.skip:
+            return
+        if self.struck:  # not ordered any more, but a person should know
+            if data.strip() and not self.marked:
+                self.parts.append(" (crossed out) ")
+                self.marked = True
             return
         if self.quote:  # quoted earlier messages: keep them marked so triage ignores them
             data = "\n".join("> " + line for line in data.splitlines() if line.strip())
