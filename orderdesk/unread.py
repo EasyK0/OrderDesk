@@ -12,10 +12,15 @@ import re
 import unicodedata
 
 from .extract import (
+    BARE_PHONE_RE,
     CM_RE,
     EMAIL_RE,
     HW_RE,
+    LABEL_RE,
+    LIST_MARK,
     PHONE_RE,
+    POWER_RE,
+    QTY_LABEL_RE,
     RADIATOR_WORDS,
     SIZE_RE,
     UNITS,
@@ -28,15 +33,19 @@ from .triage import FOLD_CASE, _find_typo, _pattern, fold, strip_quoted
 # -- contact details, on text that keeps its capital letters ---------------------------------
 NAME = r"[A-Z][\w'’-]*"
 PLACE = rf"(?:{NAME}|\d+[\w/]*|(?i:ul|al|os|pl|m|nr|no|st|street|road|lane|avenue|flat|apt)\b\.?)"
-LABEL = r"(?i:(?:dostawa na )?adres(?: dostawy)?|(?:(?:shipping|delivery) )?address|(?:deliver\w*|send) to)"
+LABEL = (
+    r"(?i:(?:dostawa na )?adres(?: dostawy)?|(?:(?:shipping|delivery) )?address|(?:deliver\w*|send|ship) to)"
+)
+# At the start of a line and only with a postcode: "cash on delivery", "delivery: Monday 5 January".
+DELIVERY = r"(?im:^\W{0,3}(?:name and address|recipient|delivery|dostawa|odbiorca|wysylka(?: na)?))"
 CONTACT = [
-    re.compile(rf"(?:{LABEL}\s*:?\s*)?(?:{PLACE}(?:\s*,\s*|\s+)){{0,12}}?"
+    re.compile(rf"(?:(?:{LABEL}|{DELIVERY})\s*:?\s*)?(?:{PLACE}(?:\s*,\s*|\s+)){{0,12}}?"
                rf"(?<!\d)\d{{2}}-\d{{3}}[ ,]+{NAME}(?:[ -]{NAME}){{0,2}}"),
     re.compile(rf"{LABEL}\s*:?\s*(?=[^\n?!]{{0,80}}\d){PLACE}(?:[ ,]+{PLACE}){{0,12}}"),
     re.compile(rf"(?i:\b(?:ul|al|os)\.)\s*{PLACE}(?:[ ,]+{PLACE}){{0,8}}"),
     re.compile(rf"(?i:\b(?:name|customer|klient|imie i nazwisko)\s*:)\s*{NAME}(?: {NAME}){{0,3}}"),
     PHONE_RE,
-    re.compile(r"(?<!\d)(?:\+?48[ -]?)?\d{3}[ -]?\d{3}[ -]?\d{3}(?!\d)"),
+    BARE_PHONE_RE,
     EMAIL_RE,
     re.compile(r"(?im)^(?:sent from my|wyslane z|get outlook for).*$"),
 ]  # fmt: skip
@@ -50,11 +59,9 @@ ORDER_REF = re.compile(
     r"|(?:order|zamowieni\w*)\s*:?\s*\d{4,6}(?:/\d{4})?(?!\d)|(?<!\w)so \d{4,}/\d{4}(?!\d)"
     r"|(?<![\d.,-])\d{5}(?![\d.,-]\d|\d)"
 )
-LIST_MARK = re.compile(r"^\s*(?:\d{1,2}[.)](?!\d)|[-*•])")
 QTY = re.compile(
     rf"(?<![\d.,])\d{{1,2}}\s*(?:{UNITS}|{RADIATOR_WORDS}|{VALVE_WORDS})(?!\w)|(?<!\w)x\s*\d{{1,2}}(?!\w)"
 )
-POWER = re.compile(r"(?<![\d.,])\d(?:[.,]\d{1,2})?\s*kw(?!\w)|(?<!\d)\d{3,4}\s*w(?:at\w*)?(?!\w)")
 PIPE = re.compile(r"(?<!\d)\d{2}\s*x\s*\d(?:[.,]\d)?(?:\s*mm)?(?!\w)|(?<!\d)\d{2}\s*mm(?!\w)")
 SENTENCE_END = re.compile(r"(?<=[.!?])(?<!szt\.)(?<!nr\.)(?<!no\.)(?<!tel\.)(?<!ok\.)\s+|\n+")
 
@@ -117,7 +124,7 @@ class Unread:
         models = "|".join(rx.pattern for rx in reader.model_re.values()) or "(?!)"
         before_model = re.compile(rf"(?<![\w.,-])\d{{1,2}}(?=\s+(?:[a-z]+\s+){{0,2}}(?:{models}))")
         payment = list(reader.payment_re.values())
-        product = [AMOUNT_RE, ORDER_REF, HW_RE, CM_RE, SIZE_RE, LIST_MARK, QTY, before_model, POWER, *payment,
+        product = [AMOUNT_RE, ORDER_REF, CM_RE, SIZE_RE, LIST_MARK, QTY, before_model, POWER_RE, *payment,
                    *named, PIPE, reader.fittings_re]  # fmt: skip
         reply = [AMOUNT_RE, ORDER_REF, *payment]
         self.asks = _any(self.spec.get("asks", []))
@@ -136,7 +143,8 @@ class Unread:
             fillers = [w for key in ("common", *group) for w in self.spec.get(key, [])]
             own = [p for name in group for p in phrases.get(name, [])]
             facts = reply if category in ("confirmation", "payment") else product
-            self.known[category] = [_any(own), *facts, _any(fillers)]
+            # "quantity: 2" before the phrase "quantity:", or the number would be left over
+            self.known[category] = [QTY_LABEL_RE, _any(own), *facts, _any(fillers)]
             names = reader.name_words if facts is product else []
             self.words[category] = [w.rstrip("*") for p in own + fillers for w in p.split()] + names
 
@@ -148,7 +156,8 @@ class Unread:
         if cut and message.startswith(body):
             body += "\n" + _below_the_quote(message, len(body))
         text = _flat(body)
-        for pattern in (self.greeting, *CONTACT, self.closing):
+        size = [HW_RE] if category in ("order", "order_request", "quote") else []  # can be on two lines
+        for pattern in (self.greeting, *CONTACT, self.closing, *size):
             text = pattern.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), text)
         name = LAST_NAME.search(text)
         if name and not any(rx.search(name.group().lower()) for rx in self.phrases.values()):
@@ -166,7 +175,13 @@ class Unread:
         itself, *_ = subject = self.subject[category]
         if "?" in sentence and (category in ("confirmation", "payment") or not itself.search(sentence)):
             return True
-        if self.asks.search(sentence) and not any(rx.search(sentence) for rx in subject):
+        # "Please prepare:" asks for what is listed below it
+        named = (
+            LABEL_RE.match(sentence)
+            or sentence.rstrip().endswith(":")
+            or any(rx.search(sentence) for rx in subject)
+        )
+        if self.asks.search(sentence) and not named:
             return True
         sentence = re.sub(r"(\d)(mm|cm|w|kw)\b", r"\1 \2", sentence)
         for pattern in self.known[category]:

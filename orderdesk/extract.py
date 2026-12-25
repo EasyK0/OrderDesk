@@ -14,7 +14,7 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .money import NUMBER, ZLOTY, amounts, to_number
+from .money import AMOUNT_RE, NUMBER, ZLOTY, amounts, to_number
 from .snippets import Shop, data_dir
 from .triage import _one_typo, fold, strip_quoted
 
@@ -50,9 +50,51 @@ NOTE_RE = re.compile(
     re.I | re.M,
 )
 EMPTY_NOTES = {"brak", "-", "--", "none", "no", "nie", "n/a", "brak uwag", "no notes"}
-HW_RE = re.compile(
-    r"(?:wysoko\w*|height|wys\.?)\s*:?\s*(\d{3,4})\s*(?:mm)?\W{1,3}"
-    r"(?:szeroko\w*|width|szer\.?)\s*:?\s*(\d{3,4})"
+# "Height: 1800, width: 600", "1800 high, 600 wide", in either order, on two lines, in cm; "1800 by 600".
+_DIM = r"(?<!\d)\d{2,4}(?!\d)(?:\s*(?:mm|cm)(?!\w))?"
+_H, _W = (
+    rf"((?<!\w)(?:{words})(?:\s*\((?:mm|cm)\))?\s*:?\s*{_DIM}|{_DIM}\s*(?:{words})(?!\w))"
+    for words in (r"wysoko\w*|wys\.?|height|high|tall|h", r"szeroko\w*|szer\.?|width|wide|w")
+)
+_THEN = r"(?:\W{1,4}|\s*\n\s*\d{1,2}[.)]\s*)"
+HW_RE = re.compile(rf"{_H}{_THEN}{_W}|{_W}{_THEN}{_H}|(?<!z )(?<!from )({_DIM}) (?:na|by) ({_DIM})", re.I)
+POWER_RE = re.compile(r"(?<![\d.,])\d(?:[.,]\d{1,2})?\s*kw(?!\w)|(?<!\d)\d{3,4}\s*w(?:at\w*)?(?!\w)")
+LIST_MARK = re.compile(r"^\s*(?:\d{1,2}[.)](?!\d)|[-*•])")
+# What a line of a list or form can say about a product named on another line.
+DESCRIBES = {
+    "size": {"radiator"},
+    "connection": {"radiator"},
+    "colour": {"radiator", "valves"},
+    "power": {"heater"},
+    "qty": {"radiator", "valves", "heater"},
+}
+LABEL_RE = re.compile(
+    r"\W*(?:(?:radiator|valve(?: set)?|grzejnik\w*|zawor\w*) )?"
+    r"(?:rozmiar\w*|wymiar\w*|sizes?|dimensions?|kolor\w*|colou?rs?|finish|wykonczeni\w*|podlaczeni\w*|"
+    r"przylacz\w*|connections?|fittings?|rozstaw\w*|ilosc\w*|liczba|number of|ile|how many|amount|qty|"
+    r"quantity|sztuk\w*|szt|moc|power)(?!\w)"
+)
+# A label at the start of a line: "Model - Vega", "Qty.... 2", or with the value on the next line.
+_LABEL_WORD = (
+    r"(?:model|item|products?|produkt|grzejnik\w*|radiators?|sizes?|dimensions?|rozmiar|wymiary?|height|width|"
+    r"wysokość|szerokość|wys\.?|szer\.?|colou?r|kolor|finish|wykończenie|connection|fittings?|podłączenie|"
+    r"przyłącze|rozstaw|quantity|qty|amount|how many|ilość|liczba|ile|sztuk|szt\.?|valves?|sets?|zaw[oó]r\w*|"
+    r"zestaw|power|moc|payment|pay|method|płatnoś\w+|zapłata|forma|sposób|metoda|delivery|shipping|address|name|and|to|"
+    r"ship|dostaw[ay]|wysyłka|adres|na|dane|odbiorca|recipient|phone|mobile|contact|number|telefon|tel\.?|nr|numer)(?!\w)"
+)
+SET_OFF_RE = re.compile(
+    rf"^(\W{{0,3}}(?:\d{{1,2}}[.)] ?)?{_LABEL_WORD}(?: {_LABEL_WORD}){{0,3}}(?: \([^()\n]{{1,20}}\))?)"
+    rf"(?: ?(?:\.{{2,}}|…+|=|[-–—] ) ?|:?\n(?!\d{{1,2}}[.)]|[-*•\n]|{_LABEL_WORD}))(?=\S)",
+    re.I | re.M,
+)
+HXW_RE = re.compile(
+    r" ?\((?:h|height|wys\w*\.?) x (?:w|width|szer\w*\.?)\)", re.I
+)  # "Size (H x W): 1800x600"
+QTY_LABEL_RE = re.compile(
+    r"(?<!\w)(?:(?:ilosc|liczba|number of|ile|how many|amount|qty|quantity)"
+    r"(?: (?:sztuk|grzejnik\w*|zawor\w*|zestaw\w*|pieces|radiators|valves|(?:valve )?sets))?\W{0,3}"
+    r"|(?:sztuk\w*|szt\.?|pcs|pieces)\s*:\s*)"
+    r"(\d{1,2})(?![\d.,]*\d|\s*[x×*/]\s*\d|\s\d{3}|\s*(?:zl|pln)(?!\w))"
 )
 CM_RE = re.compile(r"(?<!\d)(\d{2,3})\s*[x×*]\s*(\d{2,3})\s*cm\b")
 PHONE_RE = re.compile(
@@ -60,6 +102,7 @@ PHONE_RE = re.compile(
     r"(\+?\d[\d \-()]{5,}\d)",
     re.I,
 )
+BARE_PHONE_RE = re.compile(r"(?<!\d)(?:\+?48[ -]?)?\d{3}[ -]?\d{3}[ -]?\d{3}(?!\d)")
 EMAIL_RE = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)*)", re.I)
 # Mail providers whose names customers mistype ("gmial.com", "wp.p"): a near miss
 # means our order email will bounce, so it is flagged before anything is sent.
@@ -155,6 +198,14 @@ def load_catalog(path: Path | None = None) -> dict:
     return tomllib.loads((root / "catalog.toml").read_text(encoding="utf-8"))
 
 
+def _height_by_width(match: re.Match) -> str:
+    """Write "height: 180 cm, width: 60 cm" as 1800x600; without a unit, 180 and 60 stay unread."""
+    a, b, c, d, e, f = match.groups()
+    sides = (a, b) if a else (d, c) if c else (e, f)
+    height, width = (int(re.search(r"\d+", side).group()) * (10 if "cm" in side else 1) for side in sides)
+    return f"{height}x{width}" if min(height, width) >= 200 else match.group()
+
+
 def _qty_prefix(text: str) -> re.Match | None:
     """The quantity right before a product name; not "item 2" or the end of a phone number."""
     match = QTY_PREFIX_RE.search(text)
@@ -213,7 +264,7 @@ class Reader:
         self.name_set = set(self.name_words)
         self.hint_re = {c: _inflected_re(w) for c, w in catalog.get("connection_hints", {}).items()}
         self.fittings_re = re.compile(
-            r"(?<!\w)(?:alupex\w*|pex\w*|miedz\w*|miedzian\w*|copper|multilayer)(?!\w)"
+            r"(?<!\w)(?:alupex\w*|pex\w*(?:-al(?:-pex)?)?|miedz\w*|miedzian\w*|copper|multilayer)(?!\w)"
         )
         self.valve_word_re = re.compile(r"(?<!\w)(?:zawor\w*|valves?|zestaw\w*)(?!\w)")
         self.payment_re = {
@@ -223,12 +274,25 @@ class Reader:
     # -- reading --------------------------------------------------------------
     def _colours(self, text: str) -> list[str]:
         """Every colour named in a piece, longest match first ("biały mat" is one colour, not two)."""
+        return self._named(self.colour_re, text)
+
+    def _connections(self, text: str) -> list[str]:
+        """Every connection named in a piece. "bottom, 50 mm apart" is one: "bottom" is a part of its name."""
+        found = self._named(self.conn_re, text)
+        words = self.catalog.get("connections", {})
+        said = {c: {fold(w) for w in words[c] if _word_re([w]).search(text)} for c in found}
+        return [
+            c
+            for c in found
+            if not any(all(any(s in fold(w) for w in words[o]) for s in said[c]) for o in found if o != c)
+        ]
+
+    @staticmethod
+    def _named(group: dict[str, re.Pattern], text: str) -> list[str]:
         found = sorted(
-            (
-                (m.start(), -len(m.group()), c, m.end())
-                for c, rx in self.colour_re.items()
-                for m in rx.finditer(text)
-            ),
+            (m.start(), -len(m.group()), name, m.end())
+            for name, rx in group.items()
+            for m in rx.finditer(text)
         )
         out, end = [], -1
         for start, _neg, colour, stop in found:
@@ -278,17 +342,14 @@ class Reader:
         return None
 
     @staticmethod
-    def _qty(text: str, before: str = "") -> int:
+    def _qty(text: str, before: str = "") -> int | None:
         """Quantity after the product ("Vega ... - 2 szt.") or just before it ("3 szt. grzejnika Vega")."""
         text = SIZE_RE.sub(" ", CM_RE.sub(" ", text))  # "180 x 60 cm" is not "x 60"
-        match = QTY_RE.search(text) or _qty_prefix(before)
+        match = QTY_LABEL_RE.search(text) or QTY_RE.search(text) or _qty_prefix(before)
         if not match:
             matches = list(QTY_RE.finditer(before[-30:]))
             match = matches[-1] if matches else None
-        if not match:
-            return 1
-        value = int(next(g for g in match.groups() if g))
-        return value if value < 100 else 1
+        return int(next(g for g in match.groups() if g)) if match else None
 
     def _fix_typos(self, text: str, card: Card) -> str:
         def fix(match: re.Match) -> str:
@@ -306,18 +367,39 @@ class Reader:
         return re.sub(r"[a-z]+", fix, text)
 
     @staticmethod
-    def _size(piece: str) -> str | None:
-        match = HW_RE.search(piece)
-        if match:
-            return f"{int(match.group(1))}x{int(match.group(2))}"
-        match = CM_RE.search(piece)
-        if match:
-            return f"{int(match.group(1)) * 10}x{int(match.group(2)) * 10}"
-        for match in SIZE_RE.finditer(piece):
+    def _sizes(piece: str) -> list[str]:
+        found = [f"{int(m.group(1)) * 10}x{int(m.group(2)) * 10}" for m in CM_RE.finditer(piece)]
+        for match in SIZE_RE.finditer(CM_RE.sub(" ", piece)):
             a, b = int(match.group(1)), int(match.group(2))
             if 100 <= a <= 3000 and 100 <= b <= 3000 and not match.group(2).startswith("0"):
-                return f"{a}x{b}"
-        return None
+                found.append(f"{a}x{b}")
+        return list(dict.fromkeys(found))
+
+    def _size(self, piece: str) -> str | None:
+        return next(iter(self._sizes(piece)), None)
+
+    def _conflicts(self, name: str, piece: str, card: Card) -> None:
+        """Note every detail that a piece gives twice with different values."""
+        colours = self._colours(piece)
+        if len(colours) > 1:
+            card.colour_conflicts.append(f"{name}: {', '.join(colours)}")
+        sizes = self._sizes(piece)
+        if len({frozenset(size.split("x")) for size in sizes}) < 2:  # "500x1500 (width 500, height 1500)"
+            sizes = []
+        for what, values in (("sizes", sizes), ("connections", self._connections(piece))):
+            if len(values) > 1:
+                card.flag(
+                    "conflict",
+                    f"Two {what} for one product ({name}: {', '.join(values)}). Ask which one is meant.",
+                )
+
+    @staticmethod
+    def _street(text: str, postcode: str) -> bool:
+        """An address without a label: a house number that is nothing else, then the postcode."""
+        numbers = (PHONE_RE, BARE_PHONE_RE, AMOUNT_RE, CM_RE, SIZE_RE, QTY_LABEL_RE, QTY_RE, POWER_RE)
+        for rx in (*numbers, re.compile(r"\d+ mm"), re.compile(LIST_MARK.pattern, re.M)):
+            text = rx.sub(" ", text)
+        return bool(re.search(rf"(?<!\d)\d{{1,4}}(?!\d)\D{{1,40}}(?<![\d-]){postcode}(?![\d-])", text))
 
     def _segments(self, text: str) -> list[str]:
         """Split into item-sized pieces: lines, then sentences, then ' + ' and ';'."""
@@ -332,6 +414,92 @@ class Reader:
             ]
         return parts
 
+    def _described(self, line: str) -> dict:
+        """What a line without a product name says about one: "Colour: white", "- 1800x600", "2 pcs"."""
+        found = {
+            "size": self._size(line),
+            "colour": self._colour(line),
+            "connection": self._connection(line),
+            "power": self._power(line, ""),
+            "qty": self._qty(line),
+        }
+        line = LIST_MARK.sub("", line)
+        if not LABEL_RE.match(line):  # no label: only when the line says nothing else
+            for rx in (CM_RE, SIZE_RE, QTY_RE, POWER_RE, self.valve_word_re, re.compile(RADIATOR_WORDS)):
+                line = rx.sub(" ", line)
+            for group in (self.colour_re, self.conn_re):
+                for name in sorted(group, key=len, reverse=True):
+                    line = group[name].sub(" ", line)
+            if re.search(r"\w", re.sub(r"(?<!\w)(?:mm|cm)(?!\w)", " ", line)):
+                return {}
+        return {key: value for key, value in found.items() if value is not None}
+
+    def _next_uncounted(self, lines: list[tuple], qty: int, i: int, counted: set[int]) -> bool:
+        """Has the next product after line i no quantity? In the block of the line `qty`, if that has one."""
+        block = [n for n, line in enumerate(lines) if line[0] == lines[qty][0]]
+        end = block[-1] + 1 if any(lines[n][2] for n in block) else len(lines)
+        product = None
+        for _block, line, items in lines[i + 1 : end]:
+            if items and product:
+                break
+            product = product or items
+            if any(id(item) in counted for item in items) or (not items and "qty" in self._described(line)):
+                return False
+        return bool(product)
+
+    def _place(self, lines: list[tuple[int, str, list[Item]]], counted: set[int], card: Card) -> None:
+        """Give each line of a list to the product it describes, or say that it is not clear which one.
+
+        It belongs to the product named above it; to the next one when that one already
+        has the detail, or when its own block starts with the details.
+        """
+        named = [(i, block, item) for i, (block, _line, items) in enumerate(lines) for item in items]
+        for i, (block, line, items) in enumerate(lines):
+            if items or not named:
+                continue
+            for key, value in self._described(line).items():
+                kinds = DESCRIBES[key]
+                if self.valve_word_re.search(line):
+                    kinds = kinds & {"valves"}
+                elif re.search(RADIATOR_WORDS, line):
+                    kinds = kinds & {"radiator"}
+                fits = [n for n in named if n[2].kind in kinds]
+                above = [n for n in fits if n[0] < i]
+                below = [n for n in fits if n[0] > i]
+                if above and above[-1][1] != block and below and below[0][1] == block:
+                    above = []
+
+                def stated(item: Item, key: str = key) -> object:
+                    return getattr(item, key) if key != "qty" or id(item) in counted else None
+
+                item = above[-1][2] if above else None
+                again = item is not None and stated(item) == value
+                if again and not (below and below[0][1] == block and stated(below[0][2]) is None):
+                    continue
+                if key == "qty" and value != 1 and item:
+                    here = [n[2] for n in above if n[1] == block] or [n[2] for n in above]
+                    if len([other for other in here if stated(other) is None]) > 1 or (
+                        not LABEL_RE.match(line) and self._next_uncounted(lines, i, i, counted)
+                    ):
+                        item, below = None, []  # "Quantity: 2" under two products
+                if (item is None or stated(item) is not None) and below:
+                    item = below[0][2]
+                    if (
+                        key == "qty"
+                        and value != 1
+                        and not above
+                        and self._next_uncounted(lines, i, below[0][0], counted)
+                    ):
+                        item = None  # "Quantity: 2" over two products
+                if item is None or stated(item) is not None:
+                    if kinds != {"valves"} or card.valves:  # an unnamed valve set is asked for anyway
+                        card.flag("line", f'Not clear which product "{line.strip()}" belongs to.')
+                    continue
+                setattr(item, key, value)
+                if key == "qty":
+                    counted.add(id(item))
+                self._conflicts(item.name, line, card)
+
     def read(self, message: str) -> Card:
         message, _ = strip_quoted(message)
         card = Card()
@@ -340,6 +508,7 @@ class Reader:
         text = self._fix_typos(fold(message), card)
         text = re.sub(r"(\d)(mm|cm)\b", r"\1 \2", text)  # "50mm" -> "50 mm"
         text = NUMBER_WORDS_RE.sub(lambda m: str(NUMBER_WORDS[m.group()]), text)
+        text = HW_RE.sub(_height_by_width, text)
 
         match = ORDER_NO_RE.search(message)
         card.order_no = match.group(1) if match else None
@@ -348,11 +517,10 @@ class Reader:
             card.total = to_number(match.group(1))
         else:  # no "total" word (or a typo in it): take the largest amount with a currency
             card.total = max(amounts(message), default=None)
-        phone = PHONE_RE.search(message)
+        phone = PHONE_RE.search(message) or BARE_PHONE_RE.search(message)
         card.has_phone = bool(phone)
-        card.phone = phone.group(1).strip() if phone else ""
+        card.phone = phone.group(phone.lastindex or 0).strip() if phone else ""
         card.emails = [m.group(0).rstrip(".") for m in EMAIL_RE.finditer(message)]
-        card.has_address = bool(ADDRESS_RE.search(message))
         note = NOTE_RE.search(message)
         if note and note.group(1).strip(" .").lower() not in EMPTY_NOTES:
             card.customer_note = note.group(1).strip()
@@ -362,6 +530,7 @@ class Reader:
             card.payment = next(c for c, rx in self.payment_re.items() if rx.search(text))
         address = ADDRESS_RE.search(message)
         rule = self.shop.settings.get("rules", {}).get("postcode")
+        card.has_address = bool(address or rule and self._street(text, rule))
         if address and rule:
             window = message[address.end() : address.end() + 160]
             if not re.search(rf"(?<![\d-]){rule}(?![\d-])", window):
@@ -369,7 +538,9 @@ class Reader:
                 if near:
                     card.postcode_problem = near.group(1)
 
-        for segment in self._segments(text):
+        lines, counted = [], set()  # counted: the products whose quantity is stated
+        pieces = [(n, s) for n, block in enumerate(text.split("\n\n")) for s in self._segments(block)]
+        for block, segment in pieces:
             hits = sorted(
                 [
                     (m.start(), m.end(), "radiator", name)
@@ -383,6 +554,7 @@ class Reader:
                 ]
                 + [(m.start(), m.end(), "heater", "Heater") for m in self._heater_hits(segment)]
             )
+            lines.append((block, segment, []))
             lead = segment[: hits[0][0]] if hits else ""
             for i, (begin, _end, kind, name) in enumerate(hits):
                 piece = segment[begin : hits[i + 1][0] if i + 1 < len(hits) else len(segment)]
@@ -390,12 +562,11 @@ class Reader:
                 tail = _qty_prefix(piece) if i + 1 < len(hits) else None
                 if tail:
                     piece = piece[: tail.start()]
-                qty = self._qty(piece, lead)
+                stated = self._qty(piece, lead)
+                qty = 1 if stated is None else stated
                 lead = tail.group() if tail else ""
                 if kind == "radiator":
-                    colours = self._colours(piece)
-                    if len(colours) > 1:
-                        card.colour_conflicts.append(f"{name}: {', '.join(colours)}")
+                    self._conflicts(name, piece, card)
                     item = Item(
                         "radiator",
                         name,
@@ -409,6 +580,10 @@ class Reader:
                 else:
                     item = Item("valves", name, colour=self._colour(piece), qty=qty)
                 card.items.append(item)
+                lines[-1][2].append(item)
+                if stated is not None:
+                    counted.add(id(item))
+        self._place(lines, counted, card)
         if not card.valves and self.valve_word_re.search(text):
             card.mentions_valves = True
         card.fittings_stated = bool(self.fittings_re.search(text))

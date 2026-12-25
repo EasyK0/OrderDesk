@@ -52,7 +52,6 @@ id = "pl-04"
 shop = "demo-pl"
 category = ["order_request"]
 draft = true
-held = true
 text = '''
 ZAMÓWIENIE
 

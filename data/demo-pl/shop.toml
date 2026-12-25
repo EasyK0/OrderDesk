@@ -33,5 +33,5 @@ quote_line = "{item}: {price} zł brutto/szt., czas realizacji {lead}"
 "Biały" = ["bialy", "white", "biały ral 9016", "ral 9016"]
 "Biały mat" = ["bialy mat", "biały matowy", "white matt"]
 "Czarny mat" = ["czarny matowy", "black matt"]
-"Czarny połysk" = ["czarny polysk", "black gloss"]
+"Czarny połysk" = ["czarny polysk", "czarny błyszczący", "black gloss"]
 "Chrom" = ["chromowany", "chrome"]
