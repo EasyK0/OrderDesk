@@ -1,0 +1,512 @@
+# Round 17: 24 orders written as a list or a form, without looking at the rules; scored once before any tuning on them.
+# draft: a standard reply fits. why: what makes it wrong. held: it fits, but the desk still asks a person.
+# items: what a careful reader finds, with English colour names; a detail that is left out is not stated or not clear.
+
+[[case]]
+id = "pl-01"
+shop = "demo-pl"
+draft = true
+items = [ { name = "Vega", size = "1800x600", colour = "White", connection = "side", qty = 2 } ]
+text = '''
+Dzień dobry,
+zamawiam:
+
+Model: Vega
+Wysokość: 1800
+Szerokość: 600
+Kolor: biały
+Podłączenie: boczne
+Ilość: 2 szt.
+
+Płatność: przelew
+Adres: Krystyna Wrzosek, ul. Modrzewiowa 14/3, 12-345 Brzozów Dolny
+Telefon: 555 214 870
+
+Pozdrawiam
+Krystyna
+'''
+
+[[case]]
+id = "pl-02"
+shop = "demo-pl"
+draft = true
+items = [ { name = "Orion", size = "1600x500", colour = "White", connection = "bottom50", qty = 1 }, { name = "Aqua Duo", colour = "White", qty = 1 } ]
+text = '''
+Witam, poproszę o takie zamówienie
+
+- grzejnik Orion
+- 1600x500
+- biały
+- dolne środkowe 50 mm
+- zawór Aqua Duo biały
+- za pobraniem
+
+wysyłka na: Marek Ostowski, Klonowa 7, 34-567 Lipnik
+tel 555 903 112
+'''
+
+[[case]]
+id = "pl-03"
+shop = "demo-pl"
+draft = true
+held = true
+items = [ { name = "Cirrus", size = "1200x500", colour = "Chrome", connection = "sx", qty = 1 }, { name = "Aqua Trio", colour = "Chrome", qty = 1 }, { name = "Nova", size = "600x1000", colour = "White", connection = "side", qty = 3 } ]
+text = '''
+Dzień dobry, zamówienie:
+
+1) Cirrus chrom, 1200 na 500, dolne sx - 1 sztuka
+2) zestaw Aqua Trio chrom - 1 komplet
+3) Nova biała, 600x1000, boczne - 3 sztuki
+
+płatność online
+Halina Purchała
+ul. Polna 22
+45-210 Kamienica
+555 118 640
+'''
+
+[[case]]
+id = "pl-04"
+shop = "demo-pl"
+draft = true
+items = [ { name = "Fjord", size = "1500x500", colour = "Black Matt", connection = "bottom50", qty = 2 }, { name = "Aqua Duo", colour = "Black Matt", qty = 2 } ]
+text = '''
+ZAMÓWIENIE
+
+szt: 2
+
+model    Fjord
+rozmiar    150 x 50 cm
+kolor    czarny mat
+przyłącze    środkowe 50
+
+ZAWORY
+model    Aqua Duo
+kolor    czarny mat
+ile    2 kpl
+
+forma płatności    przelew
+telefon    555 667 201
+dostawa    Tomasz Wilga, os. Słoneczne 3/18, 56-100 Jaworzec
+'''
+
+[[case]]
+id = "pl-05"
+shop = "demo-pl"
+draft = true
+items = [ { name = "Atlas", size = "900x600", colour = "White Matt", connection = "side", qty = 4 } ]
+text = '''
+Cześć,
+
+4 x Atlas
+
+kolor biały mat
+
+wys. 900 mm
+
+szer. 600 mm
+
+podłączenie z boku
+
+płacę za pobraniem
+
+Dorota Gil-Testowa, ul. Ogrodowa 5, 67-200 Wierzbno
+
+nr tel. 555 430 988
+'''
+
+[[case]]
+id = "pl-06"
+shop = "demo-pl"
+draft = true
+items = [ { name = "Polar", size = "1400x400", colour = "Black Matt", connection = "sx", qty = 1 }, { name = "Aqua Trio", colour = "Black Matt", qty = 1 } ]
+text = '''
+Dzień dobry
+• Polar 1400/400
+• czarny mat
+• podłączenie dolne sx
+• do tego Aqua Trio w tym samym kolorze (czarny mat), rury PEX-AL
+• płatność: przelew
+• Paweł Mroczek, ul. Kwiatowa 31, 78-300 Sosnówka
+• tel: 555-782-345
+Dziękuję
+'''
+
+[[case]]
+id = "pl-07"
+shop = "demo-pl"
+draft = true
+items = [ { name = "Delta Line", size = "500x1200", colour = "White", connection = "side", qty = 2 }, { name = "Sigma", size = "1200x500", colour = "White", connection = "electric", qty = 1 } ]
+text = '''
+Proszę o:
+
+Delta Line
+500 x 1200
+biały
+boczne
+2 sztuki
+
+Sigma
+1200 x 500
+biały
+elektryczny
+1 sztuka
+
+Płatność - płatność online
+Dane: Iwona Czajka, ul. Lipowa 8/2, 89-110 Rudnik Mały, tel. 555 019 276
+'''
+
+[[case]]
+id = "pl-08"
+shop = "demo-pl"
+draft = false
+why = "brak koloru"
+items = [ { name = "Lyra", size = "1700x500", connection = "bottom50", qty = 1 } ]
+text = '''
+Dzień dobry,
+
+produkt: Lyra
+wymiar: 1700x500
+przyłącze: dolne środkowe 50 mm
+ilość: 1
+płatność: za pobraniem
+
+Adam Pietrzak-Fikcyjny
+ul. Leśna 4
+23-400 Olchowiec
+555 340 721
+'''
+
+[[case]]
+id = "pl-09"
+shop = "demo-pl"
+draft = false
+why = "dwie różne wysokości"
+items = [ { name = "Vega", colour = "White", connection = "bottom50", qty = 2 } ]
+text = '''
+Zamawiam grzejniki:
+
+model - Vega
+wysokość - 1600
+szerokość - 500
+kolor - biały
+podłączenie - dolne środkowe 50 mm
+ilość - 2
+wysokość - 1800
+
+przelew
+Beata Sroka, ul. Jodłowa 12, 34-890 Grabina
+555 876 120
+'''
+
+[[case]]
+id = "pl-10"
+shop = "demo-pl"
+draft = false
+why = "nie wiadomo, którego produktu są 2 sztuki"
+items = [ { name = "Orion", size = "1200x500", colour = "White", connection = "sx" }, { name = "Nova", size = "600x800", colour = "White", connection = "side" } ]
+text = '''
+Witam, lista:
+
+Orion biały 1200x500 dolne sx
+2 szt
+Nova biała 600x800 boczne
+
+płatność przelewem
+Grzegorz Lis, ul. Brzozowa 19, 45-678 Zalesie
+tel. 555 204 663
+'''
+
+[[case]]
+id = "pl-11"
+shop = "demo-pl"
+draft = false
+why = "dodatkowe pytanie o termin"
+items = [ { name = "Vega", size = "1500x600", colour = "White Matt", connection = "sx", qty = 1 }, { name = "Aqua Trio", colour = "White Matt", qty = 1 } ]
+text = '''
+Model: Vega
+Kolor: biały mat
+Wymiar: 1500 x 600
+Podłączenie: dolne sx
+Zawór: Aqua Trio biały mat
+Sztuk: 1
+Termin: czy zdążycie wysłać przed 10 stycznia?
+Płatność: online
+Adres: Natalia Bór, ul. Akacjowa 2, 56-789 Dąbki
+Tel: 555 493 017
+'''
+
+[[case]]
+id = "pl-12"
+shop = "demo-pl"
+draft = true
+items = [ { name = "Vega", size = "1800x500", colour = "White", connection = "side", qty = 3 } ]
+text = '''
+Dzień dobry, proszę o realizację:
+
+* Vega
+* szer 500
+* wys 1800
+* biała
+* boczne
+* 3 sztuki
+* płatność za pobraniem
+
+Robert Kania, ul. Spacerowa 6/1, 67-890 Modła
+555 660 384
+'''
+
+[[case]]
+id = "en-01"
+shop = "demo"
+draft = true
+items = [ { name = "Vega", size = "1600x500", colour = "White", connection = "side", qty = 2 } ]
+text = '''
+Hello,
+
+I would like to order:
+
+Model: Vega
+Height: 1600 mm
+Width: 500 mm
+Colour: White
+Connection: side
+Quantity: 2
+
+Payment: bank transfer
+Ship to: Helen Marsh-Sample, 4 Orchard Row, 21-300 Millford
+Phone: 555 201 334
+
+Thanks,
+Helen
+'''
+
+[[case]]
+id = "en-02"
+shop = "demo"
+draft = true
+items = [ { name = "Atlas", size = "1800x400", colour = "Black Matt", connection = "bottom50", qty = 1 }, { name = "Aqua Duo", colour = "Black Matt", qty = 1 } ]
+text = '''
+Hi there
+
+- Atlas radiator
+- 1800 x 400
+- Black Matt
+- bottom centre 50 mm
+- Aqua Duo valve set, Black Matt
+- paid online
+
+Owen Pratt
+12 Fenwick Lane
+43-100 Ashby
+555 778 109
+'''
+
+[[case]]
+id = "en-03"
+shop = "demo"
+draft = true
+items = [ { name = "Nova", size = "500x900", colour = "White", connection = "side", qty = 3 }, { name = "Delta Line", size = "600x1400", colour = "White", connection = "side", qty = 1 } ]
+text = '''
+Order please:
+
+1. Nova, white, 500x900, side connection, qty 3
+2. Delta Line, white, 600x1400, side connection, qty 1
+
+Cash on delivery.
+Deliver to Priya Nolan, 8 Cedar Close, 54-200 Harwick
+555 309 842
+'''
+
+[[case]]
+id = "en-04"
+shop = "demo"
+draft = true
+items = [ { name = "Cirrus", size = "780x500", colour = "Chrome", connection = "sx", qty = 2 }, { name = "Aqua Trio", colour = "Chrome", qty = 2 } ]
+text = '''
+ORDER FORM
+
+Qty
+2
+
+Product
+Cirrus
+
+Size (H x W)
+780 x 500
+
+Finish
+Chrome
+
+Pipes
+SX bottom
+
+Valves
+2 x Aqua Trio chrome, for copper pipe
+
+Payment method
+Bank transfer
+
+Name and address
+Liam Carver, 27 Quarry Street, 65-410 Stonebridge
+
+Contact number
+555 640 275
+'''
+
+[[case]]
+id = "en-05"
+shop = "demo"
+draft = true
+items = [ { name = "Sigma", size = "1200x500", colour = "White", connection = "electric", qty = 1 } ]
+text = '''
+Hi,
+one Sigma for the bathroom
+electric
+w 500
+h 1200
+white
+pay: online
+Grace Holloway, 3 Mill View, 76-020 Elmstead
+tel 555 118 903
+cheers
+'''
+
+[[case]]
+id = "en-06"
+shop = "demo"
+draft = true
+items = [ { name = "Lyra", size = "1400x600", colour = "Black Gloss", connection = "bottom50", qty = 1 }, { name = "Aqua Duo", colour = "Black Gloss", qty = 1 } ]
+text = '''
+Good morning,
+
+Radiator....... Lyra
+Dimensions..... 1400x600
+Colour......... Black Gloss
+Fitting........ 50 mm bottom centre
+How many....... 1
+
+Valve set...... Aqua Duo
+Valve colour... Black Gloss
+
+Payment........ cash on delivery
+Address........ Noah Penfold, 41 Station Road, 87-100 Coldbrook
+Mobile......... 555 432 760
+'''
+
+[[case]]
+id = "en-07"
+shop = "demo"
+draft = true
+items = [ { name = "Orion", size = "1800x600", colour = "White", connection = "bottom50", qty = 5 } ]
+text = '''
+Hello team
+
+item = Orion
+colour = white
+size = 1800 high, 600 wide
+connection = bottom centre 50 mm
+amount = five
+
+payment = transfer
+phone = 555 905 218
+address = Ruby Ellison, Flat 2, 19 Harbour Walk, 98-300 Portwell
+'''
+
+[[case]]
+id = "en-08"
+shop = "demo"
+draft = true
+items = [ { name = "Vega", size = "1800x400", colour = "White", connection = "side", qty = 2 } ]
+text = '''
+Hi,
+
+Model: Vega
+Height: 1800
+Width: 400
+Colour: white
+Connection: side
+Qty: 2
+Payment: bank transfer
+Address: Ethan Rowe, 6 Birch Avenue, 11-500 Oakridge
+Phone: 555 221 468
+'''
+
+[[case]]
+id = "en-09"
+shop = "demo"
+draft = false
+why = "colour given twice, different"
+items = [ { name = "Fjord", size = "1600x600", connection = "bottom50", qty = 1 } ]
+text = '''
+Please send:
+
+* Fjord
+* Black Matt
+* 1600x600
+* bottom centre 50 mm
+* 1 piece
+* colour: White
+
+paid online
+Mia Thornton, 52 Kingsmead, 22-600 Redfern
+555 873 140
+'''
+
+[[case]]
+id = "en-10"
+shop = "demo"
+draft = false
+why = "quantity could belong to either product"
+items = [ { name = "Polar", size = "1200x500", colour = "White", connection = "sx" }, { name = "Aqua Trio", colour = "White" } ]
+text = '''
+Order:
+
+Polar 1200x500 white sx bottom
+x2
+Aqua Trio white (PEX pipes)
+
+cash on delivery
+Jacob Finch, 9 Lantern Yard, 33-700 Wexley
+555 046 395
+'''
+
+[[case]]
+id = "en-11"
+shop = "demo"
+draft = true
+held = true
+items = [ { name = "Delta Line", size = "600x1000", colour = "White", connection = "side", qty = 2 } ]
+text = '''
+Hello,
+
+1. Product - Delta Line
+2. Size - 600 x 1000
+3. Colour - White
+4. Connection - side
+5. Quantity - 2
+6. Payment - bank transfer
+7. Address - Chloe Danvers, 15 Priory Hill, 44-800 Lowmoor, 3rd floor
+8. Phone - 555 764 021
+'''
+
+[[case]]
+id = "en-12"
+shop = "demo"
+draft = true
+held = true
+items = [ { name = "Atlas", size = "1500x500", colour = "White", connection = "side", qty = 1 } ]
+text = '''
+Hi
+
+Atlas
+white
+side
+1500 height
+500 width
+one only
+
+bank transfer
+Sam Whitlock, 70 Elm Drive, 55-900 Fairholt
+555 390 812
+'''

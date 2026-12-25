@@ -16,16 +16,15 @@ from pathlib import Path
 from .answers import facts
 from .changes import read_change
 from .composer import compose
-from .extract import EMAIL_RE, MAIL_DOMAINS, Card, Reader, load_catalog
+from .extract import EMAIL_RE, HXW_RE, MAIL_DOMAINS, QTY_LABEL_RE, SET_OFF_RE, Card, Reader, load_catalog
 from .money import FOREIGN_RE, ZLOTY, amounts
 from .plain import plain_text
 from .render import to_html, to_text
 from .sales import price_lines
 from .snippets import Shop, data_dir
-from .triage import Triage, _one_typo, classify, fold
+from .triage import ORDER_CATEGORIES, PRICE_QUESTION_RE, Triage, _one_typo, classify, fold
 from .unread import Unread
 
-ORDER_CATEGORIES = {"order", "order_request"}
 FACT_CATEGORIES = {"question", "quote", "change", "details", "order_request", "chase", "complaint"}
 
 
@@ -271,9 +270,23 @@ class Desk:
         result.proposal_html = to_html(email, self.shop.settings["style"])
         result.proposal_text = to_text(email)
 
+    def _is_order(self, message: str) -> bool:
+        """A product with its size, how to pay and where to send it is an order without the word, too."""
+        card = self.reader.read(message)
+        sizes = all(item.size for item in card.radiators)
+        text = QTY_LABEL_RE.sub(" ", fold(message))
+        other = "?" in text or PRICE_QUESTION_RE.search(text) or ALREADY_RE.search(text) or card.order_no
+        return bool(card.items and sizes and card.payment and card.has_address and not other)
+
     def _process(self, message: str) -> Result:
-        message = plain_text(message)
+        message = HXW_RE.sub("", plain_text(message))
+        message = SET_OFF_RE.sub(r"\1: ", message)  # "Model - Vega" -> "Model: Vega"
         triage = classify(message, self.shop, self.rules)
+        if triage.category in ("unclear", "details") and self._is_order(message):
+            spec = self.rules["categories"]["order_request"]
+            why = "a product with its size, a payment method and a delivery address"
+            sure = "low" if self.unread.find(message, "order_request") else "high"
+            triage = Triage("order_request", spec["label"], spec["action"], sure, True, reasons=[why])
         result = Result(triage)
         if not triage.reply_allowed:
             result.blocked.append(f"{triage.label}: {triage.action}")
@@ -350,6 +363,7 @@ class Desk:
         return result
 
 
+ALREADY_RE = re.compile(r"(?<!\w)(?:ordered|received|zamowion\w*)(?!\w)")  # about an order made before
 DELIVERY_RE = re.compile(r"(?<!\w)(?:dostaw\w*|wysylk\w*|transport\w*|deliver\w*|shipping)(?!\w)")
 # The shop's order number, or the document number our own reminder gives; not an amount.
 ORDER_NUMBER_RE = re.compile(

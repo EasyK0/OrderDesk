@@ -38,13 +38,13 @@ phrases = [
 label = "Zamówienie mailem"
 action = "Klient chce kupić. Wpisz zamówienie do systemu sprzedaży i wyślij maila z zamówieniem."
 phrases = [
-  ["need", 1], ["send to", 1], ["accept my order", 3], ["i'd like one", 3], ["i'd like two", 3], ["poprosimy", 2], ["model:", 1], ["ilość:", 1],
+  ["need", 1], ["send to", 1], ["accept my order", 3], ["i'd like one", 3], ["i'd like two", 3], ["poprosimy", 2], ["model:", 1], ["ilość:", 1], ["quantity:", 1], ["qty:", 1],
   ["please send me", 1], ["order me", 3], ["bank transfer", 1], ["cash on delivery", 1], ["same as last time", 1], ["proszę o", 1], ["przelewem", 1], ["za pobraniem", 1],
   ["i would like to order", 3], ["like to order", 3], ["i want to order", 3], ["i'd like to order", 3], ["please prepare an order", 3],
   ["i would like to buy", 3], ["we would like to order", 3], ["can i order", 2], ["place an order", 2],
   ["chciał* zakupić", 3], ["chciał* kupić", 2], ["poproszę", 2], ["proszę o zamówienie", 3], ["zamawiamy", 3],
   ["chciałbym zamówić", 3], ["chciałabym zamówić", 3], ["chcę zamówić", 3], ["chce zamówić", 3],
-  ["chcielibyśmy zamówić", 3], ["proszę o przygotowanie zamówienia", 3], ["zamawiam", 3],
+  ["chcielibyśmy zamówić", 3], ["proszę o przygotowanie zamówienia", 3], ["zamawiam", 3], ["takie zamówienie", 2], ["następujące zamówienie", 2],
   ["decyduję się na", 2], ["zdecydowałem się na", 2], ["zdecydowałam się na", 2], ["biorę", 1],
 ]
 
@@ -97,7 +97,7 @@ label = "Prośba o wycenę"
 commands = ["wycena", "wycena-koniec"]   # used only when every product can be priced from the price list
 action = "Przygotuj wycenę z cennika. Tu nie ma formułki, odpowiedź piszesz sam."
 phrases = [
-  ["how much is", 2], ["prices for", 2], ["your prices", 3], ["po ile", 3],
+  ["a quote", 1], ["o wycenę", 2], ["how much is", 2], ["prices for", 2], ["your prices", 3], ["po ile", 3],
   ["a price", 2], ["price on", 2], ["price of", 2], ["your price", 2], ["o cenę", 3], ["ile wyjdzie", 3], ["ile zapłacę", 3], ["ile będzie", 2],
   ["quote", 3], ["quotation", 3], ["send an offer", 2], ["price for", 2], ["how much", 2], ["how much would", 1], ["offer for", 2],
   ["what is the price", 3], ["cost of", 2], ["pricing", 2], ["wycena", 3], ["wycenę", 3],
@@ -220,19 +220,19 @@ phrases = [
 
 # Words in an order notification that pick the payment snippet.
 [payment_words]
-przelew = ["bank transfer", "wire transfer", "przelew tradycyjny", "przelew bankowy", "przelew"]
-pobranie = ["cash on delivery", "pay on delivery", "za pobraniem", "pobranie"]
-oplacone = ["paid online", "card payment", "online payment", "pay online", "made online", "zapłacę online", "zapłacimy online", "payment received", "przelewy24", "płatność online"]
+przelew = ["bank transfer", "wire transfer", "payment: transfer", "pay: transfer", "method: transfer", "przelew tradycyjny", "przelew bankowy", "przelew"]
+pobranie = ["cash on delivery", "pay on delivery", "za pobraniem", "pobranie", "przy odbiorze"]
+oplacone = ["paid online", "card payment", "online payment", "pay online", "made online", "zapłacę online", "zapłacimy online", "płacę online", "payment received", "payment: online", "pay: online", "method: online", "płatność: online", "płatności: online", "przelewy24", "płatność online"]
 
 # What a message may say and still get the standard reply. A sentence with any other
 # word, number or question in it goes to a person. Products, payment words, contact
 # details and the phrases of the message's own category are understood already.
-# Leave out words that change the meaning: not, only, but, instead, without, if.
+# Leave out words that change the meaning: not, or, only, but, instead, without, if.
 # A sentence with one of the `asks` words must also name a product, the payment or the order itself.
 [understood]
 greetings = ["dzień dobry", "dobry wieczór", "witam", "cześć", "hej", "szanowni państwo", "hello", "hi", "hey",
   "good morning", "good afternoon", "good evening", "dear"]
-closings = ["pozdrawiam", "pozdr", "z poważaniem", "z pozdrowieniami", "dziękuję", "dzięki", "kind regards", "best regards",
+closings = ["pozdrawiam", "pozdrawiam serdecznie", "serdecznie pozdrawiam", "dziękuję i pozdrawiam", "pozdr", "z poważaniem", "z pozdrowieniami", "dziękuję", "dzięki", "kind regards", "best regards",
   "warm regards", "regards", "many thanks", "thanks", "thank you", "best", "best wishes", "all the best", "cheers", "sincerely", "yours",
   "yours faithfully", "yours sincerely", "thanks so much", "thank you so much", "thank you very much", "z wyrazami szacunku",
   "łączę wyrazy szacunku"]
@@ -240,7 +240,7 @@ asks = ["please", "kindly", "send", "take", "need", "want", "paid", "one", "two"
   "nine", "ten", "proszę", "prosimy", "poproszę", "poprosimy", "chcę", "chcemy", "potrzebuję", "jeden", "jedną", "jedna", "dwa", "dwie",
   "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć", "dziesięć"]
 common = [
-  "a", "an", "the", "and", "or", "im", "to", "for", "of", "in", "on", "at", "by", "with", "from", "as", "is", "are", "am", "be", "it",
+  "a", "an", "the", "and", "im", "to", "for", "of", "in", "on", "at", "by", "with", "from", "as", "is", "are", "am", "be", "it",
   "its", "this", "that", "these", "here", "there", "also", "i", "i'm", "i've", "i'd", "we", "we're", "we've", "we'd", "you", "your",
   "my", "our", "us", "me", "have", "has", "please", "kindly", "thank*", "thanks", "very much", "in advance", "sir", "madam", "yes",
   "ok", "okay", "super", "great", "perfect", "hello", "hi", "dear", "good morning", "good afternoon", "good evening",
@@ -251,21 +251,23 @@ common = [
 order = [
   "radiator*", "towel rail*", "valve*", "set", "sets", "heater*", "heating element*", "connection", "colour", "color", "size", "model",
   "item", "items", "product*", "piece", "pieces", "pc", "pcs", "x", "mm", "cm", "plus", "each", "total", "subtotal", "price",
-  "want", "need", "order", "orders", "ordered", "ordering", "buy", "take", "send", "new", "shop", "received", "subject", "following",
+  "want", "need", "order", "orders", "ordered", "ordering", "buy", "take", "send", "new", "shop", "shop received", "subject", "following",
   "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
   "will", "we'll", "i'll", "pay", "paying", "paid", "payment", "method", "online", "phone", "tel", "telephone", "mobile", "number",
   "email", "e-mail", "mail", "address", "shipping address", "delivery address", "would like", "like", "decided",
   "bathroom", "kitchen", "living room", "hallway", "renovating", "website", "plumber", "pipes", "apart", "long", "look", "after",
-  "confirmed", "fittings", "come out", "wall", "floor", "accept", "together", "made", "quantity",
-  "komplet*", "ilość", "ilości", "wysyłka na", "poprosimy",
+  "confirmed", "fittings", "come out", "wall", "floor", "accept", "together", "made", "quantity", "qty", "power",
+  "komplet*", "ilość", "ilości", "liczba", "przyłącz*", "rozstaw", "moc", "dimensions", "wysyłka na", "poprosimy",
   "grzejnik*", "drabink*", "zawor*", "zestaw*", "grzał*", "podłączeni*", "kolor*", "rozmiar*", "wymiar*", "model*", "wersj*",
   "produkt*", "pozycj*", "sztuk*", "szt", "tyg", "razem", "suma", "łącznie", "wychodzi", "cena", "zł", "pln",
   "chcę", "chcemy", "chciał*", "chcielibyśmy", "zamówi*", "zamówieni*", "zamawiam*", "kupić", "zakupić", "potrzebuję", "poproszę",
   "biorę", "wezmę", "przesłanie", "przygotowanie", "nowe", "temat", "numer", "nr",
   "jeden", "jedną", "jedna", "dwa", "dwie", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć", "dziesięć",
-  "zapłacę", "zapłacimy", "płacę", "płatność", "płatności", "sposób", "przelew*", "gotówką", "tel", "telefon*", "kom", "kontakt",
+  "zapłacę", "zapłacimy", "zapłata", "płacę", "płatność", "płatności", "sposób", "przelew*", "gotówką", "tel", "telefon*", "kom", "kontakt",
   "kontaktowy", "adres", "adres dostawy", "e-mail", "mail", "dane", "łazienk*", "kuchni*", "salon*", "korytarz*", "hydraulik",
-  "rurki", "wychodzą", "podłogi", "ściany", "złączki", "uwagi klienta: brak", "uwagi: brak",
+  "rurki", "wychodzą", "podłogi", "ściany", "złączki", "uwagi klienta: brak", "uwagi: brak", "rur*", "pipe",
+  "takie", "następujące", "poniższe", "realizację", "realizacja", "w tym samym kolorze", "in the same colour",
+  "finish", "fitting", "kpl", "wykończenie", "amount", "contact", "name", "form", "forma", "formularz",
 ]
 confirmation = [
   "order", "orders", "correct", "everything", "all", "fine", "good", "right", "go ahead", "proceed", "confirm", "confirmed",
@@ -285,6 +287,7 @@ quote = [
   "radiator*", "towel rail*", "connection", "colour", "color", "size", "model", "one", "two", "three", "each", "what", "how", "much",
   "would", "will", "like", "know", "could", "can", "give", "tell", "send", "get", "price*", "cost*", "offer", "interested", "following",
   "bathroom", "kitchen", "living room", "x", "mm", "cm", "pcs", "pc", "piece", "pieces", "looking", "let", "stoi", "was",
+  "quantity", "qty", "ilość", "liczba", "dimensions",
   "potrzebuję", "jedna", "jedną", "dwóch", "trzech",
   "grzejnik*", "drabink*", "kolor*", "rozmiar*", "wymiar*", "model*", "podłączeni*", "ile", "jaka", "jaki", "jest", "będzie", "byłaby",
   "kosztuj*", "kosztował*", "wyjdzie", "cen*", "wycen*", "ofert*", "interesuje", "mnie", "nas", "sztuk*", "szt", "jeden", "dwa", "dwie",

@@ -35,6 +35,8 @@ class _Text(HTMLParser):
             self.quote = max(0, self.quote - 1)
         if tag in BLOCK:
             self.parts.append("\n")
+        elif tag in ("td", "th"):
+            self.parts.append(" ")
 
     def handle_data(self, data):
         if self.skip:

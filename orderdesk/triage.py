@@ -146,7 +146,7 @@ def _negated(phrases: list[str], text: str) -> bool:
 
 
 PRICE_QUESTION_RE = re.compile(
-    r"(?<!\w)(?:ile|cen\w*|koszt\w*|wycen\w*|ofert\w*|quote\w*|price\w*|cost\w*|how much)(?!\w)"
+    r"(?<!\w)(?:ile|cen(?!t)\w*|koszt\w*|wycen\w*|ofert\w*|quote\w*|price\w*|cost\w*|how much)(?!\w)"
 )
 
 
@@ -161,6 +161,9 @@ def _only_price_questions(text: str) -> bool:
     """A quote request asked as a question ("Ile kosztuje Vega 1800x600?") is still just a quote."""
     questions = [q for q in re.split(r"(?<=[.!?\n])", text) if q.strip().endswith("?")]
     return all(PRICE_QUESTION_RE.search(q) and not OTHER_TOPIC_RE.search(q) for q in questions)
+
+
+ORDER_CATEGORIES = {"order", "order_request"}
 
 
 def classify(message: str, shop: Shop, rules: dict) -> Triage:
@@ -210,7 +213,10 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
         extra["question"].append("a question that mentions " + ", ".join(vocabulary[:3]))
 
     ranked = sorted(scores.items(), key=lambda item: -item[1])
-    (best, best_score), (_, second_score) = ranked[0], (ranked[1] if len(ranked) > 1 else ("", 0.0))
+    best, best_score = ranked[0]
+    # An order from the shop and one by email get the same reply, so they do not compete.
+    same = ORDER_CATEGORIES if best in ORDER_CATEGORIES else {best}
+    second_score = max((score for name, score in ranked if name not in same), default=0.0)
     reasons = [f'"{p[:-1]}…"' if p.endswith("*") else f'"{p}"' for p in hits.get(best, [])] + extra.get(
         best, []
     )

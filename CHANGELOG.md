@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-25
+
+### Added
+- Orders written as a list or a form, one detail per line, are read as products: "Model: Vega", "Size - 1800x600", "Colour = white", "Qty.... 2", a label with its value on the next line, or no labels at all. Each line goes to its product, also with several products and valve sets in one message.
+- When it is not clear which product a line belongs to ("2 pcs" between two radiators, a second colour further down), a person decides: `Not clear which product "..." belongs to.`
+- Sizes written as "h 1800, w 600", "1800 high, 600 wide" or "1800 by 600", in either order, on two lines and in cm.
+- A message with a product, its size, a payment method and a delivery address is sorted as an order even when no word says so. If it says anything more, it is marked as not certain and goes to a person.
+- More everyday wording: "przy odbiorze", "płacę online", "odbiorca", "PEX-AL", "czarny błyszczący".
+- Two new test sets, `desk_round17.toml` (24 lists) and `desk_round18.toml` (32, of which 18 only look like an order), with the results in the README.
+
+### Fixed
+- The draft asked for the delivery address or a phone number that the customer had given without a label ("5 Sample Street, 00-001 Demo City, 600 123 456").
+- "2 pcs" on its own line under a product was read as one piece.
+- Two sizes or two connections for one product ("1800x600 or 1600x600", "side or bottom 50 mm") got the standard reply with the first one; now they are flagged.
+- A quote request that also asked "Can it be bottom centre?" got the quote without an answer: "centre" was taken for the Polish word for price.
+- The cells of an HTML table ran together ("ModelVega").
+
 ## [0.5.0] - 2026-12-25
 
 ### Added
