@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-25
+
+### Fixed
+- The first name Ryszard counted as a word for a scratch ("rysa"), so his mails looked like complaints.
+- An order for two radiators with a valve set for one of them was flagged because the set does not fit the other. A set now belongs to the radiator it fits, in its colour. When the number of sets is not stated, or there are more sets than radiators that take them, a person decides as before.
+- "2 sets" or "2 zestawy" after the name of a valve set was read as one set.
+
 ## [0.5.1] - 2026-12-25
 
 ### Added
