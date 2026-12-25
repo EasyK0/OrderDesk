@@ -10,6 +10,7 @@ from orderdesk.app import create_app
 from orderdesk.desk import Desk
 from orderdesk.extract import load_catalog
 from orderdesk.library import LibraryError, describe, put_replies, put_snippet, remove_snippet, replies_toml
+from orderdesk.sales import price_lines
 from orderdesk.snippets import load_shop, validate
 from orderdesk.triage import load_rules
 
@@ -54,6 +55,9 @@ def test_no_set_fits_offers_to_remove_it(pl):
     [
         ("Nowe zamówienie nr 18504\n1. Grzejnik Sigma 800x500 biały, elektryczny - 1 szt.\n"
          "2. Grzałka 1200 W - 1 szt.\nSposób płatności: przelew tradycyjny", "Proponujemy grzałkę 400 W"),
+        ("Nowe zamówienie nr 18504\n1. Grzejnik Sigma 1200x500 biały, elektryczny - 1 szt.\n"
+         "2. Grzałka 600 W - 30 szt.\nSposób płatności: przelew tradycyjny",
+         "Ilość w zamówieniu: Grzałka - 30 szt. Prosimy o potwierdzenie, czy jest prawidłowa."),
         ("Nowe zamówienie nr 18501\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\n"
          "Sposób płatności: przelew tradycyjny\nTelefon: 600 12 345", "Numer telefonu 600 12 345"),
         ("Ile kosztuje Orion 1800x600? Dziękuję", "Proszę jeszcze o informację: kolor"),
@@ -97,6 +101,30 @@ def test_english_shop_has_the_same_situations():
     en_keys = tomllib.loads((DEMO / "replies.toml").read_text(encoding="utf-8"))
     assert set(pl_keys["replies"]) == set(en_keys["replies"])
     assert set(pl_keys["proposals"]) == set(en_keys["proposals"])
+
+
+HEATER = "Sigma 1200x500 {} 600 W"
+
+
+@pytest.mark.parametrize(
+    ("root", "text", "line"),
+    [
+        (
+            PL,
+            "Proszę o wycenę: " + HEATER.format("biały, elektryczny, 1 x grzałka"),
+            "Grzałka 600 W: 336,00 zł",
+        ),
+        (DEMO, "Please quote: " + HEATER.format("White, electric, 1 x heater"), "Heater 600 W: 336.00 PLN"),
+    ],
+)
+def test_a_quote_names_the_heater_in_the_language_of_the_shop(root, text, line):
+    assert f"\n{line}" in make(root).process(text).draft_text
+
+
+def test_the_sales_document_names_the_heater_like_the_email(pl):
+    card = pl.reader.card("Nowe zamówienie nr 18600\n1. " + HEATER.format("biały, elektryczny, 1 x grzałka"))
+    lines, _ = price_lines(card, pl.shop, pl.reader.catalog)
+    assert [ln.description for ln in lines][-1] == "Grzałka 600 W"
 
 
 # -- the operator's own snippets --------------------------------------------------------

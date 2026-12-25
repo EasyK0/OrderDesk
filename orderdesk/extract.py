@@ -262,6 +262,7 @@ class Reader:
         self.valve_re = {v: _word_re([v]) for v in catalog.get("valves", {})}
         heater_words = catalog.get("heaters", {}).get("words", [])
         self.heater_re = _inflected_re(heater_words) if heater_words else None
+        self.heater_name = catalog.get("heaters", {}).get("name", "Heater")
         names = [*catalog.get("radiators", {}), *catalog.get("valves", {})]
         # Name words long enough to correct a typo in ("Poalr" -> polar). Short
         # ones are left out: "nova" is one letter away from the Polish "nowa".
@@ -565,7 +566,7 @@ class Reader:
                     for name, rx in self.valve_re.items()
                     for m in rx.finditer(segment)
                 ]
-                + [(m.start(), m.end(), "heater", "Heater") for m in self._heater_hits(segment)]
+                + [(m.start(), m.end(), "heater", self.heater_name) for m in self._heater_hits(segment)]
             )
             lines.append((block, segment, []))
             words = re.search(r"[a-z]{2}", AMOUNT_RE.sub(" ", segment))

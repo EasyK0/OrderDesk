@@ -65,6 +65,7 @@ colour_surcharge = 0.15
 # output (W per square metre of its front) decides which power fits: a heater
 # stronger than the radiator can give off, or far weaker, is flagged.
 [heaters]
+name = "Grzałka"  # in emails and on the sales document
 words = ["grzałka", "grzałki", "grzałkę", "grzałką", "grzałek", "grzalka", "heating element", "heater"]
 powers = [300, 400, 600, 800, 1000, 1200]
 prices = { "300" = 289, "400" = 299, "600" = 336, "800" = 359, "1000" = 389, "1200" = 419 }

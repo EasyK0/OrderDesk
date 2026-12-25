@@ -243,7 +243,7 @@ id = "pl-12"
 shop = "demo-pl"
 draft = true
 held = true
-items = [ { name = "Sigma", size = "1200x500", colour = "White", connection = "electric", qty = 1 }, { name = "Heater", qty = 1 } ]
+items = [ { name = "Sigma", size = "1200x500", colour = "White", connection = "electric", qty = 1 }, { name = "Grzałka", qty = 1 } ]
 text = """
 Dane do wysyłki:
   Agnieszka Rogal
