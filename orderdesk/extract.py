@@ -50,6 +50,11 @@ NOTE_RE = re.compile(
     r"\s*:\s*(.*\S)",
     re.I | re.M,
 )
+# An amount beside these words is a part of the order, unless the line also speaks of the total.
+PRICE_WORD_RE = re.compile(
+    r"(?<!\w)(?:prices?|cen[aye]|cenie|each|apiece|per|szt\w*|pcs?|pieces?|shipping|delivery|wysylk\w*|dostaw\w*)(?!\w)"
+)
+TOTAL_WORD_RE = re.compile(r"(?<!\w)(?:sub)?(?:total|suma|razem(?! z )|lacznie|zaplaty|calosc)(?!\w)")
 EMPTY_NOTES = {"brak", "-", "--", "none", "no", "nie", "n/a", "brak uwag", "no notes"}
 # "Height: 1800, width: 600", "1800 high, 600 wide", in either order, on two lines, in cm; "1800 by 600".
 _DIM = r"(?<!\d)\d{2,4}(?!\d)(?:\s*(?:mm|cm)(?!\w))?"
@@ -146,6 +151,7 @@ class Card:
     payment: str | None = None
     order_no: str | None = None
     total: float | None = None
+    price: float | None = None  # the largest amount, when it is the price of a part and no total is stated
     has_phone: bool = False
     has_address: bool = False
     mentions_valves: bool = False
@@ -524,8 +530,6 @@ class Reader:
         match = TOTAL_RE.search(message)
         if match:
             card.total = to_number(match.group(1))
-        else:  # no "total" word (or a typo in it): take the largest amount with a currency
-            card.total = max(amounts(message), default=None)
         phone = PHONE_RE.search(message) or BARE_PHONE_RE.search(message)
         card.has_phone = bool(phone)
         card.phone = phone.group(phone.lastindex or 0).strip() if phone else ""
@@ -547,7 +551,7 @@ class Reader:
                 if near:
                     card.postcode_problem = near.group(1)
 
-        lines = []
+        lines, prices = [], []
         pieces = [(n, s) for n, block in enumerate(text.split("\n\n")) for s in self._segments(block)]
         for block, segment in pieces:
             hits = sorted(
@@ -564,6 +568,10 @@ class Reader:
                 + [(m.start(), m.end(), "heater", "Heater") for m in self._heater_hits(segment)]
             )
             lines.append((block, segment, []))
+            words = re.search(r"[a-z]{2}", AMOUNT_RE.sub(" ", segment))
+            part = bool(hits) or not words or bool(PRICE_WORD_RE.search(segment))
+            part = part and not TOTAL_WORD_RE.search(segment)
+            prices += [(amount, part) for amount in amounts(segment)]
             if not hits and re.match(r"model: ", segment):
                 card.flag("line", f'Not clear which product "{segment.strip()}" is.')
             lead = segment[: hits[0][0]] if hits else ""
@@ -595,6 +603,10 @@ class Reader:
                 lines[-1][2].append(item)
                 item.counted = stated is not None
         self._place(lines, card)
+        if card.total is None and prices:  # no "total" word (or a typo in it): the largest amount
+            card.price, part = max(prices)
+            if not part or [item.qty for item in card.items] == [1]:
+                card.total, card.price = card.price, None
         if not card.valves and self.valve_word_re.search(text):
             card.mentions_valves = True
         card.fittings_stated = bool(self.fittings_re.search(text))
@@ -701,14 +713,16 @@ class Reader:
                         model=rad.name,
                         rcolour=rad.colour.lower(),
                     )
-            if spec.get("budget") and limit and card.total is None:
-                card.missing.append("order total (needed to check the budget valve set)")
-            if spec.get("budget") and limit and card.total and card.total > limit:
+            amount = card.total or card.price or 0
+            if spec.get("budget") and limit and amount > limit:
+                least = "at least " if card.price else ""
                 card.flag(
                     "budget",
-                    f"{valve.name} is a budget set, but the order is {card.total:.2f} PLN.",
+                    f"{valve.name} is a budget set, but the order is {least}{amount:.2f} PLN.",
                     valve=valve.name,
                 )
+            elif spec.get("budget") and limit and card.total is None:
+                card.missing.append("order total (needed to check the budget valve set)")
 
         self._check_heaters(card)
         limit_qty = self.shop.settings.get("rules", {}).get("unusual_qty", 10)
@@ -772,12 +786,25 @@ class Reader:
         words = self.catalog.get("connections", {}).get(connection, [])
         return words[0] if words else connection
 
+    def _heated(self, card: Card) -> list[Item]:
+        """The radiators the heaters are for: only the electric ones, when that is clear."""
+        electric = [rad for rad in card.radiators if rad.connection == "electric"]
+        above = None
+        for item in card.items:
+            if item.kind == "radiator":
+                above = item
+            elif item.kind == "heater" and not item.counted and above not in electric:
+                return card.radiators
+        enough = sum(heater.qty for heater in card.heaters) <= sum(rad.qty for rad in electric)
+        return electric if enough else card.radiators
+
     def _check_heaters(self, card: Card) -> None:
         """A heater needs a radiator that can run on electricity, and a power that suits its size."""
         spec = self.catalog.get("heaters", {})
         powers = sorted(spec.get("powers", []))
         output = spec.get("output_per_m2", {})
         cat_rads = self.catalog.get("radiators", {})
+        heated = self._heated(card)
         for heater in card.heaters:
             if heater.power is None:
                 card.missing.append("heater: power")
@@ -789,7 +816,7 @@ class Reader:
                     power=heater.power,
                     powers=", ".join(map(str, powers)),
                 )
-            for rad in card.radiators:
+            for rad in heated:
                 if "electric" not in cat_rads.get(rad.name, {}).get("connections", []):
                     card.flag(
                         "heater_radiator",
@@ -867,7 +894,7 @@ class Reader:
             for spec in cat_valves.values():
                 if rad.connection not in spec.get("fits", []):
                     continue
-                if spec.get("budget") and limit and card.total and card.total > limit:
+                if spec.get("budget") and limit and (card.total or card.price or 0) > limit:
                     continue
                 if rad.colour and rad.colour not in spec.get("colours", []):
                     continue

@@ -82,13 +82,13 @@ Generated messages share the generator's habits, so the more honest numbers come
 | Everyday mail, written without seeing the rules (`desk_round16.toml`, 50) | 31/50 sorted, 0 wrong drafts, 4 of 20 possible drafts made | 48/50, 0 wrong drafts, 16 of 20 made |
 | Orders as a list or a form (`desk_round17.toml`, 24) | 12 of 18 clear orders read right, 2 drafted, 0 wrong drafts | 18 of 18, 16 drafted, 0 wrong drafts |
 | Lists, 18 of them only look like an order (`desk_round18.toml`, 32) | 11 of 14 clear orders read right, 3 drafted, 0 wrong drafts | 14 of 14, 7 drafted, 0 wrong drafts |
-| Tables with a header row, 16 of them only look like an order (`desk_round19.toml`, 30) | 13 of 14 clear orders read right, 1 drafted, 0 wrong drafts | 14 of 14, 4 drafted, 0 wrong drafts |
+| Tables with a header row, 16 of them only look like an order (`desk_round19.toml`, 30) | 13 of 14 clear orders read right, 1 drafted, 0 wrong drafts | 14 of 14, 5 drafted, 0 wrong drafts |
 
 The set of 40 found the seven wrong drafts of version 0.4.2: standard replies to customers who had also asked for something else. That led to the rule that every sentence must be understood. On the 50 new messages version 0.4.2 made 4 wrong drafts and the new rule none, but it also stopped 16 of the 20 replies that would have been fine; adding everyday words brought back 11 of them. That is the intended trade: a reply that was not drafted takes a minute to write, a wrong one has to be explained to the customer.
 
 Version 0.5.0 read none of the 18 clear orders in the first list set. The second one was written after the rules were tuned on the first, to see whether a list with a complaint, a condition or a "not yet" in it could slip through; none did.
 
-Version 0.5.2 read 2 of the 14 clear orders in the table set and drafted none. Four of the ten that still wait for a person name a budget valve set without the order total; most of the others say something else around the table ("I have already paid online").
+Version 0.5.2 read 2 of the 14 clear orders in the table set and drafted none. Four of the nine that still wait for a person name a budget valve set without the order total; the others say something else around the table ("I have already paid online").
 
 These sets are small and made up, so they show the method rather than a guarantee.
 
@@ -154,7 +154,7 @@ In a snippet body `**bold**` is bold and `!!text!!` is red bold.
 ruff check . && ruff format --check . && pytest -q
 ```
 
-About 1,250 tests run in about a minute; CI runs them on Python 3.11, 3.13 and 3.15.
+About 1,290 tests run in about a minute; CI runs them on Python 3.11, 3.13 and 3.15.
 
 ## License
 

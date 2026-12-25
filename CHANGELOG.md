@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-25
+
+### Fixed
+- A product that was crossed out in an HTML e-mail was read as ordered and could end up in a draft. Crossed-out text is no longer read, and a person is told that something was crossed out. "~~1600x600~~ 1800x600" is read as the second size.
+- The price of one piece was taken for the order total when no total was stated, so three radiators at 900 zł passed the limit of 1000 zł for a budget valve set. An amount beside a product, "price", "each" or "shipping", or alone on its line, is now a price: the total counts as missing, unless one price is already over the limit.
+- An electric radiator with a heater was flagged when the order also had a radiator that is not electric. The heater now belongs to the electric one when it is named after it, or when the number of heaters is stated and there are not more of them than electric radiators.
+- In a table with a "Valves" or "Heater" column before "Qty", the quantity of the row went to the valves or the heater instead of the radiator.
+- Crossed-out text in a table of a quoted earlier message lost its quote mark.
+
 ## [0.5.3] - 2026-12-25
 
 ### Added
