@@ -96,7 +96,8 @@ These sets are small and made up, so they show the method rather than a guarante
 
 ```bash
 python -m venv .venv
-.venv/bin/pip install -e ".[dev]"      # Windows: .venv\Scripts\pip
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
 python -m orderdesk serve              # http://127.0.0.1:5050 (composer), /inbox (simulated inbox)
 python -m orderdesk simulate           # a fictional day, scored
 python -m orderdesk "paid trio white 2 weeks"
