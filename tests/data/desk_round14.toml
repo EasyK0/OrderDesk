@@ -4,7 +4,7 @@
 
 [[case]]
 id = "bounce-mistyped-provider"
-text = """Wiadomość nie została dostarczona do jan.kowalsky@gmial.com
+text = """Wiadomość nie została dostarczona do jan.nowak@gmial.com
 Adres nie istnieje lub nie może odbierać poczty.
 Mail Delivery Subsystem"""
 category = ["bounce"]
@@ -52,7 +52,7 @@ id = "email-mistyped-provider"
 text = """Nowe zamówienie nr 18507
 1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.
 Sposób płatności: przelew tradycyjny
-E-mail: jan.kowalski@wp.p"""
+E-mail: jan.nowak@wp.p"""
 category = ["order"]
 draft = false
 flags = ["email"]
