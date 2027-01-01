@@ -1,3 +1,1 @@
-"""OrderDesk: compose order-desk emails from snippet commands."""
-
-__version__ = "0.5.7"
+"""OrderDesk: sort customer emails, check orders against the catalogue and draft replies from snippets."""
