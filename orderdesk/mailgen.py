@@ -1,10 +1,9 @@
-"""Generate fictional, labelled customer emails for testing and for the demo inbox.
+"""Write invented, labelled customer emails for the tests, the simulated day and the panel's inbox.
 
-Every person, address, phone number and product here is made up. The message
-shapes follow what a radiator shop's order desk really receives: shop order
-notifications, orders and questions written by customers in Polish or English,
-answers to earlier questions, replies with the shop's own text quoted below,
-spam and messages sent to the wrong address. Noise is added on purpose:
+Every message, person, address, phone number and product here is made up. There
+are shop order notifications, orders and questions written by customers in Polish
+or English, answers to earlier questions, replies with the shop's own text quoted
+below, spam and messages sent to the wrong address. Noise is added on purpose:
 missing Polish letters, lower case, typos, signatures, phone footers.
 """
 
@@ -86,7 +85,7 @@ class Generator:
     def greet(self, lang: str) -> str:
         if lang == "pl":
             return self.pick(
-                ["Dzień dobry,", "Dzień dobry.", "Witam,", "Dzien dobry", "Dzień dobry,", ""]
+                ["Dzień dobry,", "Dzień dobry.", "Witam,", "Dzien dobry", "Dzień dobry Panie Kierowniku,", ""]
             )
         return self.pick(["Hello,", "Hi,", "Good morning,", "Dear Sir or Madam,", ""])
 
