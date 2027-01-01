@@ -168,6 +168,23 @@ def test_double_click_enters_the_order_once(desk):
     assert len(book.list()) == 1
 
 
+def test_reading_from_several_threads_at_once(desk):
+    from concurrent.futures import ThreadPoolExecutor
+
+    book = SalesBook(":memory:")
+    enter(book, desk, ORDER)
+    card = desk.process(ORDER).card
+
+    def read(_):
+        return [
+            (book.find(ORDER, card).number, len(book.list()), len(book.unpaid(["cod"], 0))) for _ in range(60)
+        ]
+
+    with ThreadPoolExecutor(8) as pool:
+        answers = [a for part in pool.map(read, range(8)) for a in part]
+    assert len(answers) == 480 and len(set(answers)) == 1
+
+
 def test_number_after_a_removed_document_is_not_reused(desk):
     book = SalesBook(":memory:")
     first = enter(book, desk, ORDER, today=date(2026, 11, 17))
