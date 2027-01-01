@@ -1,6 +1,6 @@
 [project]
 name = "orderdesk"
-version = "0.5.6"
+version = "0.5.7"
 description = "A simulated order desk: sorts customer email, checks orders against the catalogue and drafts replies."
 readme = "README.md"
 requires-python = ">=3.11"
