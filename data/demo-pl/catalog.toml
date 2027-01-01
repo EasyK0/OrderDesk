@@ -78,5 +78,5 @@ output_per_m2 = { "Sigma" = 1000, "Fjord" = 900 }
 
 [lead_times]
 in_stock = "2-4 dni"
-made_to_order = "5-7 tyg."
+made_to_order = "5-7 tygodni"
 valves = "2-4 dni"

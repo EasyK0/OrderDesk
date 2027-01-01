@@ -8,6 +8,9 @@
 - The README is shorter; the code steps, the shop folder and the snippet format moved to `docs/how-it-works.md`.
 - Test sets and test files are named by subject, and the version number is only in `pyproject.toml` (`orderdesk.__version__` is gone).
 
+### Fixed
+- The Polish demo showed the lead time with two full stops ("5-7 tyg.."). The catalogue now says "5-7 tygodni".
+
 ## [0.5.7] - 2027-01-01
 
 ### Changed

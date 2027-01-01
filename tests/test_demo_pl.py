@@ -81,7 +81,8 @@ def test_polish_email_order_asks_in_polish(desk):
     assert [(i.name, i.colour, i.connection, i.qty) for i in r.card.radiators] == [
         ("Polar", "Czarny mat", "bottom50", 2)
     ]
-    assert r.commands == ["pobranie", "5-7 tyg."]
+    assert r.commands == ["pobranie", "5-7 tygodni"]
+    assert r.facts == ["Polar in Czarny mat is made to order: about 5-7 tygodni."]
     assert r.ask.startswith("W odpowiedzi prosimy podać: numer telefonu dla kuriera oraz adres dostawy")
     assert r.offer_line.startswith("pobranie duo czarny mat")
 
