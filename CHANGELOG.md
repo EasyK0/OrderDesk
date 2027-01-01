@@ -43,7 +43,7 @@
 - A person still decides when a row has no product or no plain quantity ("-", "2-3", "3*"), a cell is missing, there are two quantity columns, a column has an unknown name and says something, the "Total" is not the sum of the rows, or a row is crossed out.
 - A price column is not taken for the order total. Tables in a quoted earlier message are ignored, like the rest of the quote.
 - Contact details can be a table too ("Payment | bank transfer"), and "recipient" or "odbiorca" before a name is understood.
-- A new test set, `desk_round19.toml` (30 e-mails with tables, 16 of them only look like an order), with the results in the README.
+- A new test set, `orders_as_tables.toml` (30 e-mails with tables, 16 of them only look like an order), with the results in the README.
 
 ## [0.5.2] - 2026-12-25
 
@@ -60,7 +60,7 @@
 - Sizes written as "h 1800, w 600", "1800 high, 600 wide" or "1800 by 600", in either order, on two lines and in cm.
 - A message with a product, its size, a payment method and a delivery address is sorted as an order even when no word says so. If it says anything more, it is marked as not certain and goes to a person.
 - More everyday wording: "przy odbiorze", "płacę online", "odbiorca", "PEX-AL", "czarny błyszczący".
-- Two new test sets, `desk_round17.toml` (24 lists) and `desk_round18.toml` (32, of which 18 only look like an order), with the results in the README.
+- Two new test sets, `orders_as_lists.toml` (24 lists) and `lists_and_lookalikes.toml` (32, of which 18 only look like an order), with the results in the README.
 
 ### Fixed
 - The draft asked for the delivery address or a phone number that the customer had given without a label ("5 Sample Street, 00-001 Demo City, 600 123 456").
@@ -74,7 +74,7 @@
 ### Added
 - A draft is made only when every sentence of the message was understood. An extra question, wish or number goes to a person and is quoted in the checks ("Also says: ..."). The words that may appear are in the new `[understood]` table of `triage.toml`; a shop without it works as before.
 - Browser demo in English, with a switch to Polish. The sample emails are in `web-demo/samples.json` and tested; `pages.yml` publishes the page from `main`. Uses Pyodide 314.0.8 and loads nothing from other sites.
-- Two new test sets: `desk_round15.toml` (40 messages) and `desk_round16.toml` (50), with the results before and after tuning in the README.
+- Two new test sets: `orders_with_extras.toml` (40 messages) and `everyday_mail.toml` (50), with the results before and after tuning in the README.
 
 ### Fixed
 - Standard replies to customers who also wrote something else (7 of 40 new messages in 0.4.2).
@@ -125,11 +125,11 @@
 - Quotes from the price list: when every product has a model, size and colour, the reply is drafted from the `quote`/`wycena` snippets with prices and lead times; with anything missing, a delivery question or another question, the prices that can be given are shown and a person writes the reply.
 - Unpaid orders: a bank-transfer order with no payment `unpaid_hours` (24) after it was entered gets a "have you paid, or should we cancel?" draft (`/api/reminders`, "Unpaid orders" in the inbox). A proof of payment that names the order number books the payment; a wrong amount or an unknown order number is not booked and goes to a person.
 - Invoice requests: the tax number (NIP) check digit is verified. Change requests for an order number that is not in the sales system say so.
-- `tests/data/desk_round14.toml` (23 customer mistakes) and `tests/test_customer_mistakes.py`. The set was written the same evening as some of the checks, so it is not a before/after measurement for them; for the checks written after it (quantity, postcode, two colours, two payment methods, NIP) it was 18/23 right with 4 wrong drafts before, 23/23 after.
+- `tests/data/customer_mistakes.toml` (23 customer mistakes) and `tests/test_customer_mistakes.py`. The set was written the same evening as some of the checks, so it is not a before/after measurement for them; for the checks written after it (quantity, postcode, two colours, two payment methods, NIP) it was 18/23 right with 4 wrong drafts before, 23/23 after.
 - The day simulation pays for orders that were really entered, plants wrong amounts (all stopped) and checks that a drafted quote prices the radiator that was asked about. It found the "white mtat" bug.
 
 ### Fixed
-- Round 13, a new held-out set of 16 messages (`tests/data/desk_round13.toml`), 12/16 right and 0 wrong drafts before fixes, 16/16 after: a colleague's short note above a forwarded customer message now scores the forwarded body; "confirmed, and I've just paid" was unclear; "W paczce brakowało maskownic" was not read as a complaint; "Could you add … to my order 18440?" was read as a question.
+- A new held-out set of 16 messages (`tests/data/short_and_unusual_mail.toml`), 12/16 right and 0 wrong drafts before fixes, 16/16 after: a colleague's short note above a forwarded customer message now scores the forwarded body; "confirmed, and I've just paid" was unclear; "W paczce brakowało maskownic" was not read as a complaint; "Could you add … to my order 18440?" was read as a question.
 - "We'd like to order …" was unclear; chase messages without Polish letters ("czekam juz 2 tygodnie na odpowiedz") were read as questions; "czy Polar jest w kolorze chrom" gave no catalogue facts.
 - A phishing message ("Faktura do zapłaty… kliknij" with links) was sorted as an invoice request: words inside links no longer count, and one word no longer scores several times through typo matching ("faktura", "~faktury", "~fakturę").
 - A confirmation that also asks a question ("Potwierdzam. Czy mogę dopłacić za szybszą wysyłkę?") got the standard confirmation draft; it now goes to a person.
@@ -141,10 +141,10 @@
 - The day simulation now enters clean orders in a simulated sales system and has customers resend some orders; the report shows how many were entered and how many duplicates were stopped.
 - On a phone the inbox list is shorter and opening a message scrolls to it.
 - Customer notes on an order ("Uwagi klienta: proszę o dostawę po 20.11") stop the standard draft and are shown as a check; empty notes ("brak", "none") are ignored.
-- Held-out set 3 (`tests/data/desk_round12.toml`, 16 messages: long threads, Outlook replies, several questions at once, order notes): 12/16 right and 1 wrong draft before the fixes in this release, 16/16 and none after.
+- A held-out set (`tests/data/long_threads_and_notes.toml`, 16 messages: long threads, Outlook replies, several questions at once, order notes): 12/16 right and 1 wrong draft before the fixes in this release, 16/16 and none after.
 - Fictional price list in both demo catalogues (`[pricing]`: base + per m², 15% for non-standard colours).
 - Generated order totals now follow the price list, so clean generated orders enter the sales system without a price warning.
-- A new held-out pipeline set (`tests/data/desk_round9.toml`, 22 messages) written before tuning: 19/22 right and 1 wrong draft before the fixes above, 22/22 and none after.
+- A new held-out pipeline set (`tests/data/whole_desk.toml`, 22 messages) written before tuning: 19/22 right and 1 wrong draft before the fixes above, 22/22 and none after.
 
 ## [0.3.0] - 2026-11-17
 

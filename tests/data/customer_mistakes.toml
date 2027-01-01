@@ -1,6 +1,6 @@
-# Held-out set 5, written 2026-11-17: mistakes customers make. Some checks
-# (bounce, phone, e-mail, heater, quote) were written the same evening, so this
-# set is not "before tuning" for them. Fictional people and data.
+# Mistakes customers make, written 2026-11-17. Some checks (bounce, phone,
+# e-mail, heater, quote) were written together with this set, so it is not
+# "before tuning" for them. Fictional people and data.
 
 [[case]]
 id = "bounce-mistyped-provider"

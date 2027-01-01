@@ -1,4 +1,4 @@
-"""0.5.2: a first name is not a complaint, and a valve set belongs to the radiator it fits."""
+"""A valve set belongs to the radiator it fits, and a first name is not a complaint."""
 
 import pytest
 

@@ -111,11 +111,11 @@ def test_fittings_are_not_asked_twice(desk):
     assert "PEX-AL" not in r.ask and "What are your pipes made of" in r.draft_text
 
 
-ROUND9 = tomllib.loads((Path(__file__).parent / "data" / "desk_round9.toml").read_text(encoding="utf-8"))
+WHOLE_DESK = tomllib.loads((Path(__file__).parent / "data" / "whole_desk.toml").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("case", ROUND9["case"], ids=[c["id"] for c in ROUND9["case"]])
-def test_round9_held_out_pipeline(desk, case):
+@pytest.mark.parametrize("case", WHOLE_DESK["case"], ids=[c["id"] for c in WHOLE_DESK["case"]])
+def test_whole_desk_held_out(desk, case):
     r = desk.process(case["text"])
     assert r.triage.category in case["category"]
     assert bool(r.draft_text) == case["draft"]
@@ -125,11 +125,13 @@ def test_round9_held_out_pipeline(desk, case):
     assert all(f in codes for f in case.get("flags", []))
 
 
-ROUND12 = tomllib.loads((Path(__file__).parent / "data" / "desk_round12.toml").read_text(encoding="utf-8"))
+THREADS = tomllib.loads(
+    (Path(__file__).parent / "data" / "long_threads_and_notes.toml").read_text(encoding="utf-8")
+)
 
 
-@pytest.mark.parametrize("case", ROUND12["case"], ids=[c["id"] for c in ROUND12["case"]])
-def test_round12_held_out_pipeline(desk, case):
+@pytest.mark.parametrize("case", THREADS["case"], ids=[c["id"] for c in THREADS["case"]])
+def test_long_threads_and_notes_held_out(desk, case):
     r = desk.process(case["text"])
     assert r.triage.category in case["category"]
     assert bool(r.draft_text) == case["draft"]
@@ -140,12 +142,14 @@ def test_round12_held_out_pipeline(desk, case):
     assert all(any(x in f for f in r.facts) for x in case.get("facts", []))
 
 
-ROUND13 = tomllib.loads((Path(__file__).parent / "data" / "desk_round13.toml").read_text(encoding="utf-8"))
+UNUSUAL = tomllib.loads(
+    (Path(__file__).parent / "data" / "short_and_unusual_mail.toml").read_text(encoding="utf-8")
+)
 
 
-@pytest.mark.parametrize("case", ROUND13["case"], ids=[c["id"] for c in ROUND13["case"]])
-def test_round13_held_out_pipeline(desk, case):
-    test_round12_held_out_pipeline(desk, case)
+@pytest.mark.parametrize("case", UNUSUAL["case"], ids=[c["id"] for c in UNUSUAL["case"]])
+def test_short_and_unusual_mail_held_out(desk, case):
+    test_long_threads_and_notes_held_out(desk, case)
 
 
 def test_short_note_above_forward_scores_the_forwarded_body():

@@ -148,7 +148,7 @@ payment = "transfer"
 codes = []
 commands = []
 # Connection is not stated; Aqua Duo only fits bottom 50 mm, so a careful person would still ask.
-# (Expected connection corrected from "bottom50" to "" after the first run: the text never says it.)
+# The expected connection was corrected after the first run: the text never states it.
 
 [[case]]
 id = "lowercase-no-letters"

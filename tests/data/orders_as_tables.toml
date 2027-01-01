@@ -1,5 +1,5 @@
-# Round 19: 30 e-mails with a table that has a header row, written without looking at the rules; 16 of them only look
-# like an order. Scored once before any tuning on them. The keys are the same as in round 17.
+# 30 e-mails with a table that has a header row, written without looking at the rules; 16 of them only look
+# like an order. Scored once before any tuning on them. The keys are the same as in orders_as_lists.toml.
 # All people, streets and towns are made up.
 
 [[case]]

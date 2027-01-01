@@ -19,14 +19,16 @@ from orderdesk.triage import strip_quoted
 
 DEMO = Path(__file__).parent.parent / "data" / "demo"
 PL = Path(__file__).parent.parent / "data" / "demo-pl"
-ROUND14 = tomllib.loads((Path(__file__).parent / "data" / "desk_round14.toml").read_text(encoding="utf-8"))
+MISTAKES = tomllib.loads(
+    (Path(__file__).parent / "data" / "customer_mistakes.toml").read_text(encoding="utf-8")
+)
 TRANSFER_ORDER = """New order no. 18400
 1. Radiator Nova 780x500 White, side connection - 1 pc.
 Payment method: bank transfer"""
 
 
-@pytest.mark.parametrize("case", ROUND14["case"], ids=[c["id"] for c in ROUND14["case"]])
-def test_round14_customer_mistakes(desk, case):
+@pytest.mark.parametrize("case", MISTAKES["case"], ids=[c["id"] for c in MISTAKES["case"]])
+def test_customer_mistake(desk, case):
     r = desk.process(case["text"])
     assert r.triage.category in case["category"]
     assert bool(r.draft_text) == case["draft"]

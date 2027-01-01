@@ -1,4 +1,4 @@
-"""Fixes of 0.4.2: nothing is booked, drafted, priced or deleted on a guess."""
+"""Nothing is booked, drafted, priced or deleted on a guess."""
 
 import shutil
 from pathlib import Path

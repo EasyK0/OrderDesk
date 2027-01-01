@@ -1,4 +1,4 @@
-"""0.5.0: a draft only when every sentence was understood, and the fixes that came with it."""
+"""A draft only when every sentence was understood; also payments, the snippet editor and bad input."""
 
 import shutil
 import time
@@ -20,8 +20,10 @@ from orderdesk.snippets import load_shop
 from orderdesk.triage import classify, load_rules
 
 DATA = Path(__file__).parent.parent / "data"
-ROUND15 = tomllib.loads((Path(__file__).parent / "data" / "desk_round15.toml").read_text(encoding="utf-8"))
-ROUND16 = tomllib.loads((Path(__file__).parent / "data" / "desk_round16.toml").read_text(encoding="utf-8"))
+EXTRAS = tomllib.loads(
+    (Path(__file__).parent / "data" / "orders_with_extras.toml").read_text(encoding="utf-8")
+)
+EVERYDAY = tomllib.loads((Path(__file__).parent / "data" / "everyday_mail.toml").read_text(encoding="utf-8"))
 CONTACT = "Phone: 555 210 330. Shipping address: Jan Sample, 5 Test Road, 00-001 Demo City."
 ORDER = f"Hello, I would like to order one Vega 1800x600 white, side connection. Bank transfer. {CONTACT}"
 ORDER_PL = (
@@ -30,8 +32,8 @@ ORDER_PL = (
 )
 
 
-@pytest.mark.parametrize("case", ROUND15["case"], ids=[c["id"] for c in ROUND15["case"]])
-def test_round15_held_out(desks, case):
+@pytest.mark.parametrize("case", EXTRAS["case"], ids=[c["id"] for c in EXTRAS["case"]])
+def test_orders_with_extras_held_out(desks, case):
     r = desks[case["shop"]].process(case["text"])
     assert r.triage.category in case["category"]
     if "draft" in case:
@@ -210,8 +212,8 @@ def test_a_customer_note_is_reported_once():
     assert len([b for b in result.blocked if "courier" in b or "third floor" in b]) == 1
 
 
-@pytest.mark.parametrize("case", ROUND16["case"], ids=[c["id"] for c in ROUND16["case"]])
-def test_round16(desks, case):
+@pytest.mark.parametrize("case", EVERYDAY["case"], ids=[c["id"] for c in EVERYDAY["case"]])
+def test_everyday_mail_held_out(desks, case):
     result = desks[case["shop"]].process(case["text"])
     if case["id"] not in ("en-04", "en-20"):  # still sorted wrong; a person gets them either way
         assert result.triage.category in case["category"]

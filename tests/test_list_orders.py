@@ -9,15 +9,13 @@ import pytest
 from orderdesk.extract import Card
 from orderdesk.plain import plain_text
 
-DATA = Path(__file__).parents[1] / "data"
+DATA = Path(__file__).parent / "data"
 PL = "\n\nPłatność: przelew\nTelefon: 600 123 456\nAdres dostawy: ul. Testowa 5, 00-001 Testowo"
 EN = "\n\nPayment: bank transfer\nPhone: 600 123 456\nDelivery address: 5 Sample Street, 00-001 Demo City"
-ROUNDS = [
-    pytest.param(case, id=f"{number}-{case['id']}")
-    for number in (17, 18, 19)
-    for case in tomllib.loads((DATA.parent / f"tests/data/desk_round{number}.toml").read_text("utf-8"))[
-        "case"
-    ]
+HELD_OUT = [
+    pytest.param(case, id=f"{name}-{case['id']}")
+    for name in ("orders_as_lists", "lists_and_lookalikes", "orders_as_tables")
+    for case in tomllib.loads((DATA / f"{name}.toml").read_text(encoding="utf-8"))["case"]
 ]
 VEGA = ("Vega", "1800x600", "white", "side", 1)
 
@@ -506,8 +504,8 @@ def test_a_list_that_says_more_is_not_surely_an_order(desks):
     assert result.blocked == ['Also says: "Nothing has come so far." Read it before answering.']
 
 
-@pytest.mark.parametrize("case", ROUNDS)
-def test_rounds_17_to_19(desks, case):
+@pytest.mark.parametrize("case", HELD_OUT)
+def test_lists_and_tables_held_out(desks, case):
     result = desks[case["shop"]].process(case["text"])
     assert bool(result.draft_html) == (case["draft"] and not case.get("held", False)), result.blocked
     if not case["draft"]:
