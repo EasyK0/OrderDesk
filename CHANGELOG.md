@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- The two sets of realistic messages (`realistic_messages.txt` and `realistic_messages_2.txt`, 66 messages) were replaced by newly written, invented messages. They were written from the category list and the demo catalogue, without looking at the rules, and scored once: 49 of 66 sorted right, 10 left as "unclear", 7 in a wrong category, no draft. The rules were not changed for them. The limit in the test is now this first score, and the seven misses stay in the set.
+
 ## [0.5.6] - 2026-12-25
 
 ### Fixed
