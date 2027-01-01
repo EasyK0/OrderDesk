@@ -2,16 +2,18 @@
 
 ## [Unreleased]
 
+### Changed
+- Sample messages in the tests and the browser demo use 555 phone numbers only.
+- The browser demo is published with a notice of the licences of Pyodide and CPython.
+- Test sets and test files are named by subject, and the version number is only in `pyproject.toml` (`orderdesk.__version__` is gone).
+
 ## [0.5.7] - 2027-01-01
 
 ### Changed
 - The two sets of realistic messages (`realistic_messages.txt` and `realistic_messages_2.txt`, 66 messages) were replaced by newly written, invented messages. They were written from the category list and the demo catalogue, without looking at the rules, and scored once: 49 of 66 sorted right, 10 left as "unclear", 7 in a wrong category, no draft in the inbox. The rules were not changed for them. The limit in the test is now this first score, and the seven misses stay in the set.
-- The reply texts of both demo shops (the snippets, the sentences in `replies.toml`, the price words and the sign-off) are written anew. What they tell and ask the customer is the same.
-- One greeting of the mail generator has no first name any more. The results of the five simulated days in the README are unchanged.
-- The notes in the test files, the generator and the README now say the same: every message in the repository is invented.
-- The README is shorter, with a CI badge and the Windows form of `ORDERDESK_DATA`. The full results moved to `docs/measured-results.md`.
-- The package description says what the program does today.
-- All five screenshots are new and show the current pages and texts. Two pictures that no page used are gone.
+- New reply texts in both demo shops (the snippets, the sentences in `replies.toml`, the price words and the sign-off). What they tell and ask the customer is the same.
+- The README is shorter, with the Windows form of `ORDERDESK_DATA`. The full results moved to `docs/measured-results.md`.
+- New screenshots of the current pages and texts.
 
 ### Fixed
 - Two requests at the same moment, for example the inbox open in two tabs, could end in an error page or miss an order that was already entered. The sales book read its database from several threads at once; reading now waits its turn like writing. New test with eight threads.
@@ -125,17 +127,8 @@
 - Quotes from the price list: when every product has a model, size and colour, the reply is drafted from the `quote`/`wycena` snippets with prices and lead times; with anything missing, a delivery question or another question, the prices that can be given are shown and a person writes the reply.
 - Unpaid orders: a bank-transfer order with no payment `unpaid_hours` (24) after it was entered gets a "have you paid, or should we cancel?" draft (`/api/reminders`, "Unpaid orders" in the inbox). A proof of payment that names the order number books the payment; a wrong amount or an unknown order number is not booked and goes to a person.
 - Invoice requests: the tax number (NIP) check digit is verified. Change requests for an order number that is not in the sales system say so.
-- `tests/data/customer_mistakes.toml` (23 customer mistakes) and `tests/test_customer_mistakes.py`. The set was written the same evening as some of the checks, so it is not a before/after measurement for them; for the checks written after it (quantity, postcode, two colours, two payment methods, NIP) it was 18/23 right with 4 wrong drafts before, 23/23 after.
+- `tests/data/customer_mistakes.toml` (23 customer mistakes) and `tests/test_customer_mistakes.py`. Some of the checks were written at the same time as the set, so it is not a before/after measurement for them; for the checks written after it (quantity, postcode, two colours, two payment methods, NIP) it was 18/23 right with 4 wrong drafts before, 23/23 after.
 - The day simulation pays for orders that were really entered, plants wrong amounts (all stopped) and checks that a drafted quote prices the radiator that was asked about. It found the "white mtat" bug.
-
-### Fixed
-- A new held-out set of 16 messages (`tests/data/short_and_unusual_mail.toml`), 12/16 right and 0 wrong drafts before fixes, 16/16 after: a colleague's short note above a forwarded customer message now scores the forwarded body; "confirmed, and I've just paid" was unclear; "W paczce brakowało maskownic" was not read as a complaint; "Could you add … to my order 18440?" was read as a question.
-- "We'd like to order …" was unclear; chase messages without Polish letters ("czekam juz 2 tygodnie na odpowiedz") were read as questions; "czy Polar jest w kolorze chrom" gave no catalogue facts.
-- A phishing message ("Faktura do zapłaty… kliknij" with links) was sorted as an invoice request: words inside links no longer count, and one word no longer scores several times through typo matching ("faktura", "~faktury", "~fakturę").
-- A confirmation that also asks a question ("Potwierdzam. Czy mogę dopłacić za szybszą wysyłkę?") got the standard confirmation draft; it now goes to a person.
-- "Poproszę Atlas 1200x500…" was unclear; "poproszę" now counts as an order by email (the order check still asks for what is missing).
-
-### Added
 - Simulated sales system (`orderdesk.sales`, SQLite): a checked order card becomes a sales document (`SO 0001/2026`) with catalogue prices, so nobody has to retype it. Only a clean card can be entered, the same order is never entered twice (order number or same message), and a total in the email that differs from the price list is flagged. "Enter the order" button in the inbox, `GET/POST /api/sales`; the database path is `ORDERDESK_DB` (default `.orderdesk/sales.sqlite`, git-ignored).
 - An order that is already in the sales system gets no second order email when the customer sends it again (same order number or same text); the desk says which document it is.
 - The day simulation now enters clean orders in a simulated sales system and has customers resend some orders; the report shows how many were entered and how many duplicates were stopped.
@@ -144,7 +137,14 @@
 - A held-out set (`tests/data/long_threads_and_notes.toml`, 16 messages: long threads, Outlook replies, several questions at once, order notes): 12/16 right and 1 wrong draft before the fixes in this release, 16/16 and none after.
 - Fictional price list in both demo catalogues (`[pricing]`: base + per m², 15% for non-standard colours).
 - Generated order totals now follow the price list, so clean generated orders enter the sales system without a price warning.
-- A new held-out pipeline set (`tests/data/whole_desk.toml`, 22 messages) written before tuning: 19/22 right and 1 wrong draft before the fixes above, 22/22 and none after.
+- A new held-out pipeline set (`tests/data/whole_desk.toml`, 22 messages) written before tuning: 19/22 right and 1 wrong draft before the fixes in this release, 22/22 and none after.
+
+### Fixed
+- A new held-out set of 16 messages (`tests/data/short_and_unusual_mail.toml`), 12/16 right and 0 wrong drafts before fixes, 16/16 after: a colleague's short note above a forwarded customer message now scores the forwarded body; "confirmed, and I've just paid" was unclear; "W paczce brakowało maskownic" was not read as a complaint; "Could you add … to my order 18440?" was read as a question.
+- "We'd like to order …" was unclear; chase messages without Polish letters ("czekam juz 2 tygodnie na odpowiedz") were read as questions; "czy Polar jest w kolorze chrom" gave no catalogue facts.
+- A phishing message ("Faktura do zapłaty… kliknij" with links) was sorted as an invoice request: words inside links no longer count, and one word no longer scores several times through typo matching ("faktura", "~faktury", "~fakturę").
+- A confirmation that also asks a question ("Potwierdzam. Czy mogę dopłacić za szybszą wysyłkę?") got the standard confirmation draft; it now goes to a person.
+- "Poproszę Atlas 1200x500…" was unclear; "poproszę" now counts as an order by email (the order check still asks for what is missing).
 
 ## [0.3.0] - 2026-11-17
 
