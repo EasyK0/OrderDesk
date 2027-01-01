@@ -4,6 +4,7 @@ Each one must stop the draft (or never get one) and tell the operator what is
 wrong in a plain sentence.
 """
 
+import sqlite3
 import tomllib
 from datetime import datetime
 from pathlib import Path
@@ -252,8 +253,6 @@ def test_reminders_api(tmp_path, monkeypatch):
 
 
 def test_old_sales_book_gets_the_payment_column(tmp_path):
-    import sqlite3
-
     path = tmp_path / "old.sqlite"
     db = sqlite3.connect(path)
     db.execute(
@@ -277,5 +276,5 @@ def test_tax_number_check_digit(desk, nip, valid):
     assert any(("is valid" in f) == valid for f in r.facts if "NIP" in f), r.facts
 
 
-def test_forwarded_note_is_unchanged():
+def test_plain_text_is_not_stripped():
     assert strip_quoted("plain")[0] == "plain"

@@ -87,7 +87,7 @@ def test_words_under_the_quoted_message_count_too(desks):
     assert r.draft_text == "" and "should be chrome" in r.blocked[0]
 
 
-def test_a_shop_without_the_word_list_works_as_before():
+def test_a_shop_without_the_word_list_still_drafts():
     shop, rules = load_shop(DATA / "demo"), load_rules(DATA / "demo")
     del rules["understood"]
     assert Desk(shop, rules, load_catalog(DATA / "demo")).process("I confirm the order. Blue sky.").draft_text

@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from conftest import make_desk
 
+from orderdesk.app import create_app
 from orderdesk.composer import compose
 from orderdesk.desk import demo_inbox
 from orderdesk.render import to_text
@@ -80,7 +81,7 @@ def test_polish_email_order_asks_in_polish(desk):
     assert [(i.name, i.colour, i.connection, i.qty) for i in r.card.radiators] == [
         ("Polar", "Czarny mat", "bottom50", 2)
     ]
-    assert r.commands == ["pobranie", "5-7 tygodni"] or r.commands == ["pobranie", "5-7 tyg."]
+    assert r.commands == ["pobranie", "5-7 tyg."]
     assert r.ask.startswith("W odpowiedzi prosimy podać: numer telefonu dla kuriera oraz adres dostawy")
     assert r.offer_line.startswith("pobranie duo czarny mat")
 
@@ -91,8 +92,6 @@ def test_polish_confirmation_draft(desk):
 
 
 def test_polish_panel_inbox(shop, monkeypatch):
-    from orderdesk.app import create_app
-
     monkeypatch.setenv("ORDERDESK_DATA", str(PL))
     client = create_app(shop).test_client()
     rows = client.get("/api/inbox?n=20").get_json()["messages"]

@@ -1,3 +1,5 @@
+import pytest
+
 from orderdesk.__main__ import main
 from orderdesk.snippets import Shop, load_shop, parse_snippet, validate
 
@@ -24,12 +26,8 @@ def test_validate_reports_broken_snippets():
 
 
 def test_missing_data_folder_has_a_clear_error(tmp_path):
-    try:
+    with pytest.raises(FileNotFoundError, match="ORDERDESK_DATA"):
         load_shop(tmp_path)
-    except FileNotFoundError as error:
-        assert "ORDERDESK_DATA" in str(error)
-    else:
-        raise AssertionError("expected FileNotFoundError")
 
 
 def test_cli_check_and_compose(capsys):

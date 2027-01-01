@@ -6,7 +6,6 @@
 id = "pl-01"
 shop = "demo-pl"
 draft = true
-why = ""
 items = [
   { name = "Vega", size = "1800x600", colour = "White", connection = "bottom50", qty = 1 },
   { name = "Aqua Duo", colour = "White", qty = 1 },
@@ -80,7 +79,6 @@ id = "pl-02"
 shop = "demo-pl"
 draft = true
 held = true
-why = ""
 items = [
   { name = "Cirrus", size = "1700x500", colour = "Chrome", connection = "sx", qty = 1 },
   { name = "Aqua Trio", colour = "Chrome", qty = 1 },
@@ -107,7 +105,6 @@ id = "pl-03"
 shop = "demo-pl"
 draft = true
 held = true
-why = ""
 items = [
   { name = "Orion", size = "1600x500", colour = "White", connection = "bottom50", qty = 2 },
   { name = "Vega", size = "1800x600", colour = "White", connection = "side", qty = 1 },
@@ -133,7 +130,6 @@ Renata Sowińska
 id = "pl-04"
 shop = "demo-pl"
 draft = true
-why = ""
 items = [
   { name = "Atlas", size = "1500x500", colour = "Anthracite", connection = "side", qty = 1 },
   { name = "Delta Line", size = "600x1200", colour = "Anthracite", connection = "side", qty = 2 },
@@ -160,7 +156,6 @@ id = "pl-05"
 shop = "demo-pl"
 draft = true
 held = true
-why = ""
 items = [
   { name = "Polar", size = "1700x500", colour = "Black Matt", connection = "sx", qty = 1 },
   { name = "Lumo Axial", colour = "Black Matt", qty = 1 },
@@ -174,7 +169,6 @@ id = "pl-06"
 shop = "demo-pl"
 draft = true
 held = true
-why = ""
 items = [
   { name = "Lyra", size = "1800x500", colour = "Black Gloss", connection = "bottom50", qty = 1 },
   { name = "Aqua Duo", colour = "Black Gloss", qty = 1 },
@@ -198,7 +192,6 @@ Dziękuję i pozdrawiam
 id = "pl-07"
 shop = "demo-pl"
 draft = true
-why = ""
 items = [
   { name = "Vega", size = "1400x500", colour = "White Matt", connection = "sx", qty = 1 },
   { name = "Aqua Trio", colour = "White Matt", qty = 1 },
@@ -482,7 +475,6 @@ Rafał Kubiak
 id = "en-01"
 shop = "demo"
 draft = true
-why = ""
 items = [
   { name = "Vega", size = "1600x600", colour = "White Matt", connection = "sx", qty = 1 },
   { name = "Aqua Trio", colour = "White Matt", qty = 1 },
@@ -548,7 +540,6 @@ id = "en-02"
 shop = "demo"
 draft = true
 held = true
-why = ""
 items = [
   { name = "Polar", size = "1800x600", colour = "Black Gloss", connection = "bottom50", qty = 1 },
   { name = "Aqua Duo", colour = "Black Gloss", qty = 1 },
@@ -577,7 +568,6 @@ id = "en-03"
 shop = "demo"
 draft = true
 held = true
-why = ""
 items = [
   { name = "Orion", size = "1200x500", colour = "White", connection = "bottom50", qty = 2 },
   { name = "Vega", size = "1800x600", colour = "White", connection = "side", qty = 1 },
@@ -602,7 +592,6 @@ Peter Hollins
 id = "en-04"
 shop = "demo"
 draft = true
-why = ""
 items = [
   { name = "Sigma", size = "1200x500", colour = "White", connection = "electric", qty = 1 },
   { name = "Heater", qty = 1 },
@@ -630,7 +619,6 @@ id = "en-05"
 shop = "demo"
 draft = true
 held = true
-why = ""
 items = [
   { name = "Cirrus", size = "1500x500", colour = "Chrome", connection = "sx", qty = 1 },
   { name = "Lumo Axial", colour = "Chrome", qty = 1 },
@@ -655,7 +643,6 @@ id = "en-06"
 shop = "demo"
 draft = true
 held = true
-why = ""
 items = [
   { name = "Atlas", size = "1800x500", colour = "Anthracite", connection = "side", qty = 1 },
   { name = "Fjord", size = "1200x500", colour = "Black Matt", connection = "bottom50", qty = 2 },
@@ -719,7 +706,6 @@ id = "en-07"
 shop = "demo"
 draft = true
 held = true
-why = ""
 items = [
   { name = "Lyra", size = "1700x500", colour = "Black Matt", connection = "bottom50", qty = 1 },
   { name = "Lumo Angle", colour = "Black Matt", qty = 1 },

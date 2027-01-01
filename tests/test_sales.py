@@ -1,13 +1,16 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
 import pytest
 from conftest import make_desk
 
+from orderdesk import mailgen
 from orderdesk.app import create_app
 from orderdesk.extract import load_catalog
 from orderdesk.mailgen import OrderCases
 from orderdesk.sales import NotReady, SalesBook
+from orderdesk.simulate import simulate
 from orderdesk.snippets import load_shop
 
 DEMO = Path(__file__).parent.parent / "data" / "demo"
@@ -104,8 +107,6 @@ def test_sales_api(tmp_path, monkeypatch):
 
 
 def test_generator_price_list_copy_matches_the_catalogue():
-    from orderdesk import mailgen
-
     cat = load_catalog(DEMO)["pricing"]["radiators"]
     assert {m: (p["base"], p["per_m2"]) for m, p in cat.items()} == mailgen.PRICING
 
@@ -125,8 +126,6 @@ def test_generated_clean_orders_match_the_price_list(desk):
 
 
 def test_generator_valve_prices_match_the_snippets():
-    from orderdesk import mailgen
-
     shop, cat = load_shop(DEMO), load_catalog(DEMO)
     for name, prices in mailgen.VALVE_PRICES.items():
         snippet = shop.snippets[cat["valves"][name]["command"]]
@@ -144,16 +143,12 @@ def test_desk_stops_a_second_order_email_for_a_resent_order():
 
 
 def test_simulation_counts_resent_orders():
-    from orderdesk.simulate import simulate
-
     report = simulate(make_desk(), seed=2, n=400)
     assert report.resent and report.duplicates_stopped >= report.resent
     assert report.wrong_drafts == 0
 
 
 def test_double_click_enters_the_order_once(desk):
-    from concurrent.futures import ThreadPoolExecutor
-
     book = SalesBook(":memory:")
     card = desk.process(ORDER).card
     with ThreadPoolExecutor(8) as pool:
@@ -163,8 +158,6 @@ def test_double_click_enters_the_order_once(desk):
 
 
 def test_reading_from_several_threads_at_once(desk):
-    from concurrent.futures import ThreadPoolExecutor
-
     book = SalesBook(":memory:")
     enter(book, desk, ORDER)
     card = desk.process(ORDER).card

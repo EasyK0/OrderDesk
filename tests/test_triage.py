@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from orderdesk.desk import Desk
+from orderdesk.mailgen import Generator
 from orderdesk.sales import SalesBook
 from orderdesk.snippets import load_shop
 from orderdesk.triage import classify, load_rules
@@ -121,8 +122,6 @@ def test_a_realistic_message_in_a_wrong_category_gets_no_draft(ctx):
 
 @pytest.mark.parametrize("seed", [1, 2, 3])
 def test_generated_mail(seed, ctx):
-    from orderdesk.mailgen import Generator
-
     mails = Generator(seed).batch(1000)
     results = [(m, classify(m.text, *ctx)) for m in mails]
     right = sum(t.category == m.category for m, t in results)
@@ -166,8 +165,6 @@ def test_waiting_gets_no_reply(ctx):
 
 
 def test_words_inside_links_do_not_count(ctx):
-    from orderdesk.triage import classify
-
     shop, rules = ctx
     t = classify(
         "Pilne! Kliknij: http://faktury-pilne.example/faktura http://a.example http://b.example", shop, rules
@@ -176,8 +173,6 @@ def test_words_inside_links_do_not_count(ctx):
 
 
 def test_confirmation_with_a_question_gets_no_commands(ctx):
-    from orderdesk.triage import classify
-
     shop, rules = ctx
     t = classify("Potwierdzam zamówienie. Czy mogę jeszcze dopłacić za szybszą wysyłkę?", shop, rules)
     assert t.commands == [] and "also asks a question" in t.reasons

@@ -1,3 +1,5 @@
+import random
+
 import pytest
 
 from orderdesk.composer import compose, parse_request
@@ -205,8 +207,6 @@ def test_every_valve_set_in_every_colour_renders_cleanly(shop):
 
 
 def test_random_input_never_crashes(shop):
-    import random
-
     rng = random.Random(7)
     words = [
         *shop.snippets,
@@ -230,7 +230,5 @@ def test_random_input_never_crashes(shop):
 
 
 def test_closing_goes_before_the_footer(shop):
-    from orderdesk.render import to_text
-
     text = to_text(compose("transfer 2-4 days", shop, closing="We still need the colour."))
     assert text.index("Please allow") < text.index("We still need") < text.index("how far your order is")

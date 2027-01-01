@@ -119,7 +119,7 @@ def test_przelewy24_is_not_a_bank_transfer(reader):
     assert reader.card("Vega 1800x600 biały boczne, płatność Przelewy24").payment == "paid"
 
 
-def test_old_generator_notifications_are_read(reader):
+def test_generated_notifications_are_read(reader):
     gen = mailgen.Generator(5)
     for _ in range(200):
         mail = gen.order()
