@@ -37,7 +37,7 @@ def test_order_problem_gets_a_proposal_not_a_draft(pl):
     assert not r.draft_text and r.proposal_line == "wyjasnienie"
     assert "Państwa grzejnik Orion ma podłączenie dolne środkowe 50 mm" in r.proposal_text
     assert "a zestaw Aqua Trio jest przeznaczony do innego: dolne sx" in r.proposal_text
-    assert "są do niego: Aqua Duo, Lumo Angle" in r.proposal_text
+    assert "Do Państwa grzejnika mamy: Aqua Duo, Lumo Angle" in r.proposal_text
     # The valves are still open, so the fittings question waits.
     assert "PEX-AL" not in r.proposal_text
 
@@ -65,7 +65,7 @@ def test_no_set_fits_offers_to_remove_it(pl):
          "Sposób płatności: przelew tradycyjny", "Nie zrobimy modelu Vega w rozmiarze 2999x2999"),
         ("Ile kosztuje Orion 1800x600? Dziękuję", "W odpowiedzi prosimy podać: kolor"),
         ("Dzień dobry, grzejnik przyszedł z wgnieceniem na boku.", "potrzebujemy zdjęcia naklejki z paczki"),
-        ("Proszę o fakturę na firmę, NIP 123-456-78-90.", "Sprawdziliśmy NIP 123-456-78-90"),
+        ("Proszę o fakturę na firmę, NIP 123-456-78-90.", "NIP 123-456-78-90: ostatnia cyfra nie pasuje"),
         ("Dzień dobry, w zamówieniu 18400 proszę zmienić kolor na czarny mat.", "damy Państwu znać"),
     ],
 )  # fmt: skip

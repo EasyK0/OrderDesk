@@ -7,4 +7,4 @@ Dzień dobry,
 
 bez Państwa zgody niczego nie zaczynamy, dlatego prosimy zajrzeć do załącznika. Jest tam zamówienie w takiej postaci, w jakiej je wpisaliśmy. Czy jest w nim wszystko, czego Państwo chcieli, i czy dane kontaktowe są poprawne? Jeśli tak, w odpowiedzi wystarczy jedno słowo: potwierdzam. Jeśli nie, prosimy napisać, co zmienić.
 
-Przy płatności przelewem czekamy jeszcze na pieniądze. Numer konta jest na zamówieniu, u góry z lewej strony, a w tytule przelewu prosimy podać numer zamówienia oraz imię i nazwisko. !!Prosimy liczyć około {lead_time} na realizację zamówienia.!!
+Przy płatności przelewem czekamy jeszcze na pieniądze. Państwa wpłatę poznamy po opisie przelewu, dlatego prosimy wpisać tam imię i nazwisko oraz numer zamówienia. Nasze konto jest podane na samym zamówieniu, w rogu u góry po lewej. !!Prosimy liczyć około {lead_time} na realizację zamówienia.!!

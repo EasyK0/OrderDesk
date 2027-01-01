@@ -7,4 +7,4 @@ Hello,
 
 We start on your order only after you say yes, so please open the attachment. It shows what we have entered. Is everything you wanted in it, and did we get your contact details right? Then just answer this email and say that you confirm. If something is off, tell us what to change.
 
-If you pay by transfer, we also wait for the money to arrive. The account number is printed on the order, at the top on the left. In the transfer title, give the order number and your full name. If you pay on delivery, the courier takes the money at your door. !!Please allow about {lead_time} for the order.!!
+If you pay by transfer, we also wait for the money to arrive. We recognise your payment by its description, so please write your full name and the order number there. Our account is printed on the order itself, in the top left corner. If you pay on delivery, the courier takes the money at your door. !!Please allow about {lead_time} for the order.!!
