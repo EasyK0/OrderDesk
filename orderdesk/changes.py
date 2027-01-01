@@ -79,7 +79,7 @@ def read_change(message: str, reader: Reader) -> Change:
         if sizes:
             change.targets["size"] = sizes[0]
     if "connection" in change.wants:
-        conn = reader._connection(text) or next(
+        conn = reader.find_connection(text) or next(
             (c for c, rx in reader.hint_re.items() if rx.search(text)), None
         )
         if conn:

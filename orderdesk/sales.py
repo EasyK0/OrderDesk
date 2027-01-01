@@ -146,7 +146,7 @@ def price_lines(card: Card, shop: Shop, catalog: dict) -> tuple[list[Line], list
     return lines, warnings
 
 
-def _digest(message: str) -> str:
+def message_digest(message: str) -> str:
     return hashlib.sha256(" ".join(message.split()).encode()).hexdigest()
 
 
@@ -186,7 +186,7 @@ class SalesBook:
     def find(self, message: str, card: Card) -> Document | None:
         """The document this order was already entered as, if any."""
         with self._lock:
-            return self._find(card.order_no, _digest(message))
+            return self._find(card.order_no, message_digest(message))
 
     def create(
         self,
@@ -203,7 +203,7 @@ class SalesBook:
             return self._create(message, card, shop, catalog, today, now)
 
     def _create(self, message, card, shop, catalog, today, now) -> Document:
-        digest = _digest(message)
+        digest = message_digest(message)
         found = self._find(card.order_no, digest)
         if found:
             found.warnings.append(f"Already entered as {found.number}; nothing new was created.")

@@ -22,7 +22,7 @@ from .plain import plain_text
 from .render import to_html, to_text
 from .sales import price_lines
 from .snippets import Shop, data_dir
-from .triage import ORDER_CATEGORIES, PRICE_QUESTION_RE, Triage, _one_typo, classify, fold
+from .triage import ORDER_CATEGORIES, PRICE_QUESTION_RE, Triage, classify, fold, one_typo
 from .unread import Unread
 
 FACT_CATEGORIES = {"question", "quote", "change", "details", "order_request", "chase", "complaint"}
@@ -391,7 +391,7 @@ def bounced_addresses(message: str) -> list[str]:
         domain = email.rsplit("@", 1)[1].lower()
         if "mailer-daemon" in email.lower() or "postmaster" in email.lower():
             continue
-        near = [d for d in MAIL_DOMAINS if d != domain and _one_typo(domain, d)]
+        near = [d for d in MAIL_DOMAINS if d != domain and one_typo(domain, d)]
         out.append(
             f"Returned: `{email}`" + (f" (probably `{email.rsplit('@', 1)[0]}@{near[0]}`)" if near else "")
         )

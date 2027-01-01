@@ -28,7 +28,7 @@ from .extract import (
     Reader,
 )
 from .money import AMOUNT_RE
-from .triage import FOLD_CASE, _find_typo, _pattern, fold, strip_quoted
+from .triage import FOLD_CASE, find_typo, fold, phrase_pattern, strip_quoted
 
 # -- contact details, on text that keeps its capital letters ---------------------------------
 NAME = r"[A-Z][\w'’-]*"
@@ -86,7 +86,7 @@ def _flat(text: str) -> str:
 
 def _any(words: list[str]) -> re.Pattern:
     """One pattern for many phrases, the longest first; `word*` takes any ending."""
-    patterns = sorted((_pattern(w).pattern for w in words), key=len, reverse=True)
+    patterns = sorted((phrase_pattern(w).pattern for w in words), key=len, reverse=True)
     return re.compile("|".join(patterns) or r"(?!)")
 
 
@@ -190,6 +190,6 @@ class Unread:
         if re.search(r"[\d%]", sentence):
             return True
         return any(
-            not any(_find_typo(known, {word}) for known in self.words[category])
+            not any(find_typo(known, {word}) for known in self.words[category])
             for word in re.findall(r"[^\W\d_]+", sentence)
         )

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .money import AMOUNT_RE, NUMBER, ZLOTY, amounts, to_number
 from .snippets import Shop, data_dir
-from .triage import _one_typo, fold, strip_quoted
+from .triage import fold, one_typo, strip_quoted
 
 SIZE_RE = re.compile(r"(?<!\d)(\d{3,4})\s*[x×*/]\s*(\d{2,4})(?!\d)")
 RADIATOR_WORDS = r"(?:[a-z]+\s+)?(?:grzejniki|grzejnikow|radiators)|grzejnik\w*|radiator"
@@ -326,12 +326,12 @@ class Reader:
         if (
             after
             and after.group(1) not in self.finish_words
-            and any(_one_typo(after.group(1), w) for w in self.finish_words if len(w) >= 3)
+            and any(one_typo(after.group(1), w) for w in self.finish_words if len(w) >= 3)
         ):
             return None
         return colour
 
-    def _connection(self, text: str) -> str | None:
+    def find_connection(self, text: str) -> str | None:
         found = [(-len(m.group()), m.start(), c) for c, rx in self.conn_re.items() for m in rx.finditer(text)]
         return min(found)[2] if found else None
 
@@ -368,7 +368,7 @@ class Reader:
             for name in self.name_words:
                 if word.startswith(name) or name.startswith(word):
                     return word  # an ending, not a typo: "bialym", "matowa"
-                if name[0] == word[0] and _one_typo(name, word):
+                if name[0] == word[0] and one_typo(name, word):
                     card.notes.append(f'Read "{word}" as "{name}".')
                     return name
             return word
@@ -428,7 +428,7 @@ class Reader:
         found = {
             "size": self._size(line),
             "colour": self._colour(line),
-            "connection": self._connection(line),
+            "connection": self.find_connection(line),
             "power": self._power(line, ""),
             "qty": self._qty(SETS_RE.sub(r"\1 szt", line)),
         }
@@ -593,7 +593,7 @@ class Reader:
                         name,
                         size=self._size(piece),
                         colour=self._colour(piece),
-                        connection=self._connection(piece),
+                        connection=self.find_connection(piece),
                         qty=qty,
                     )
                 elif kind == "heater":
@@ -883,7 +883,7 @@ class Reader:
             domain = email.rsplit("@", 1)[1].lower()
             if domain in MAIL_DOMAINS:
                 continue
-            near = [d for d in MAIL_DOMAINS if _one_typo(domain, d)]
+            near = [d for d in MAIL_DOMAINS if one_typo(domain, d)]
             if near:
                 card.flag(
                     "email",

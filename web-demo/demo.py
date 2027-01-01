@@ -125,7 +125,7 @@ class MemoryBook:
         return None
 
     def find(self, message, card):
-        return self._find(card.order_no, sales._digest(message))
+        return self._find(card.order_no, sales.message_digest(message))
 
     def by_order(self, order_no):
         return self._find(order_no.upper(), "")
@@ -133,7 +133,7 @@ class MemoryBook:
     def create(self, message, card, shop, catalog, today=None, now=None):
         if card.issues or card.missing or not card.items:
             raise sales.NotReady(text(shop)["not_ready"])
-        digest = sales._digest(message)
+        digest = sales.message_digest(message)
         found = self._find(card.order_no, digest)
         if found:
             found.warnings.append(text(shop)["entered"].format(found.number))

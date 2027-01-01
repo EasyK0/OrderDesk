@@ -89,7 +89,7 @@ def facts(message: str, reader: Reader) -> list[str]:
     if "valves" in asked and not card.valves:
         conns = {r.connection for r in card.radiators if r.connection and r.connection != "electric"}
         if not card.radiators:
-            described = reader._connection(text) or next(
+            described = reader.find_connection(text) or next(
                 (c for c, rx in reader.hint_re.items() if rx.search(text)), None
             )
             conns = {described} if described and described != "electric" else set()

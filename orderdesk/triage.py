@@ -86,7 +86,7 @@ def strip_quoted(message: str) -> tuple[str, bool]:
     return message, False
 
 
-def _pattern(phrase: str) -> re.Pattern:
+def phrase_pattern(phrase: str) -> re.Pattern:
     """A phrase matches whole words; a trailing * on a word matches any ending (Polish cases)."""
     parts = []
     for word in fold(phrase).split(" "):
@@ -100,11 +100,11 @@ _CACHE: dict[str, re.Pattern] = {}
 
 def _find(phrase: str, text: str) -> bool:
     if phrase not in _CACHE:
-        _CACHE[phrase] = _pattern(phrase)
+        _CACHE[phrase] = phrase_pattern(phrase)
     return _CACHE[phrase].search(text) is not None
 
 
-def _one_typo(a: str, b: str) -> bool:
+def one_typo(a: str, b: str) -> bool:
     """True if b is a with one letter changed, added, dropped or two neighbours swapped."""
     if a == b or abs(len(a) - len(b)) > 1:
         return a == b
@@ -120,7 +120,7 @@ def _one_typo(a: str, b: str) -> bool:
     return any(long_[:i] + long_[i + 1 :] == short for i in range(len(long_)))
 
 
-def _find_typo(phrase: str, words: set[str]) -> bool:
+def find_typo(phrase: str, words: set[str]) -> bool:
     """Typo-tolerant match for single long words, e.g. "ciekine" for "cieknie"."""
     word = fold(phrase)
     if " " in word or len(word.rstrip("*")) < 6:
@@ -129,11 +129,11 @@ def _find_typo(phrase: str, words: set[str]) -> bool:
     if word.endswith("*"):
         stem = word[:-1]
         return any(
-            _one_typo(stem, w[: len(stem)]) or _one_typo(stem, w[: len(stem) + 1])
+            one_typo(stem, w[: len(stem)]) or one_typo(stem, w[: len(stem) + 1])
             for w in words
             if len(w) >= len(stem) - 1
         )
-    return any(_one_typo(word, w) for w in words if abs(len(w) - len(word)) <= 1)
+    return any(one_typo(word, w) for w in words if abs(len(w) - len(word)) <= 1)
 
 
 # A "no" up to two words before the phrase, with no comma or line end between them.
@@ -141,7 +141,7 @@ NEGATION = r"(?<!\w)(?:nie|not|never|cannot|\w+n['’]t|unable to|refuse to)[^\S
 
 
 def _negated(phrases: list[str], text: str) -> bool:
-    return any(re.search(NEGATION + _pattern(p.lstrip("~")).pattern, text) for p in phrases)
+    return any(re.search(NEGATION + phrase_pattern(p.lstrip("~")).pattern, text) for p in phrases)
 
 
 PRICE_QUESTION_RE = re.compile(
@@ -185,7 +185,7 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
                 found.append((phrase, weight))
             elif any(k[:5] == key[:5] for k in seen):
                 continue  # "faktury" is not a typo of "faktura" when "faktura" was already found
-            elif spec.get("typos", True) and _find_typo(phrase, words):
+            elif spec.get("typos", True) and find_typo(phrase, words):
                 found.append((f"~{phrase}", weight))
             else:
                 continue
