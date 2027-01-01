@@ -93,6 +93,7 @@ def cells(result):
 ORDER = "Dzień dobry, zamawiam {}. Płatność przelewem.\nul. Testowa 5, 00-001 Testowo, tel. 555 123 456"
 CHEAP = "Vega 1800x600 biały, dolne 50 mm, 3 szt. za 1900,50 zł, zawory Lumo Angle biały, 3 zestawy"
 RARE = [
+    ORDER.format("Vega 2999x2999 biały, boczne"),
     ORDER.format("Sigma 1200x500 biały, elektryczny, z grzałką"),
     ORDER.format("Sigma 1200x500 biały, elektryczny, z grzałką 500 W"),
     ORDER.format("Sigma 1200x500 biały, elektryczny, 30 x grzałka 600 W"),
@@ -163,6 +164,10 @@ def test_no_email_to_a_customer_of_the_polish_shop_has_english_words(demo):
         (
             "Delta Line 1800x500 biały, dolne 50 mm, z zaworami Aqua Trio biały",
             "Aqua Trio nie pasuje do grzejnika Delta Line (podłączenie dolne 50 mm); pasuje do: dolne SX.",
+        ),
+        (
+            "Vega 2999x2999 biały, boczne",
+            "Vega 2999x2999: poza zakresem rozmiarów (wysokość 400-2200 mm, szerokość 150-1000 mm).",
         ),
         (CHEAP, "Lumo Angle to tani zestaw, a zamówienie jest na co najmniej 1900,50 zł."),
         ("Vega 1800x600 biały, boczne<br><s>Nova 780x500 biały</s><br>", "„(przekreślone)”"),

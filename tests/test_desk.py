@@ -31,6 +31,20 @@ def test_order_with_a_problem_gets_no_draft(desk):
     assert any("does not fit" in b for b in r.blocked)
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Order number: 17310\n1 x Vega radiator 2999x2999, white, side connection\n"
+        "Payment method: Cash on delivery",
+        "How much is the Vega 2999x2999 in white?",
+    ],
+)
+def test_a_size_outside_the_range_gets_no_draft(desk, text):
+    r = desk.process(text)
+    assert r.draft_text == ""
+    assert "Vega 2999x2999 is outside the size range (height 400-2200 mm, width 150-1000 mm)." in r.blocked
+
+
 @pytest.mark.parametrize("text", ["Dear Sir, we offer SEO and backlinks: http://a.example http://b.example http://c.example",
                                   "asdf qwer"])  # fmt: skip
 def test_spam_and_noise_get_no_draft(desk, text):

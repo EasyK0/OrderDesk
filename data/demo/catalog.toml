@@ -20,6 +20,11 @@ electric = ["electric", "elektryczny", "elektryczna", "elektryczne"]
 "Sigma" = { connections = ["electric"], in_stock = ["White"] }
 "Fjord" = { connections = ["sx", "bottom50", "electric"], in_stock = [] }
 
+# Fictional size range in mm, the same for every radiator. Without it no size is checked.
+[sizes]
+height = [400, 2200]
+width = [150, 1000]
+
 # Valve sets: which radiator connection they fit and which snippet offers them.
 [valves]
 "Aqua Trio" = { fits = ["sx"], command = "trio", fittings = true, colours = ["White", "Chrome", "White Matt", "Black Matt"] }

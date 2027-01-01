@@ -69,6 +69,13 @@ def test_card_with_problems_is_refused(desk):
     assert book.list() == []
 
 
+def test_a_size_outside_the_range_cannot_be_entered(desk):
+    book = SalesBook(":memory:")
+    with pytest.raises(NotReady):
+        enter(book, desk, ORDER.replace("1200x500", "2999x2999").replace("Suma: 1 179,99 zł", ""))
+    assert book.list() == []
+
+
 def test_price_difference_is_flagged(desk):
     doc = enter(SalesBook(":memory:"), desk, ORDER.replace("1 179,99", "940,00"))
     assert doc.warnings and "940.00" in doc.warnings[0]

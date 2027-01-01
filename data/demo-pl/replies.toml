@@ -19,6 +19,7 @@ chase = "odpowiedz-zwloka"
 
 [replies]
 connection = "Grzejnik {model} nie jest produkowany w wersji z podłączeniem: {connection}. Dostępne podłączenia: {available}. Które z nich Państwu odpowiada?"
+size = "Grzejnik {model} nie występuje w rozmiarze {size}. Wysokość może mieć {height} mm, a szerokość {width} mm. Jaki rozmiar wybrać?"
 electric_valves = "Grzejnik {model} jest elektryczny, więc zawory nie są do niego potrzebne. Czy możemy usunąć je z zamówienia?"
 valve_fit = "Zestaw {valve} nie pasuje do grzejnika {model} (podłączenie: {connection}); pasuje do podłączenia: {fits}. Do tego grzejnika pasują zestawy: {suggest}. Czy możemy zamienić zawory na pasujący zestaw w tym samym kolorze?"
 valve_fit_none = "Zestaw {valve} nie pasuje do grzejnika {model} (podłączenie: {connection}); pasuje do podłączenia: {fits}. Do tego podłączenia nie mamy zestawu zaworów w ofercie. Czy możemy usunąć zestaw z zamówienia?"

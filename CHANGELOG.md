@@ -7,6 +7,9 @@
 - One greeting of the mail generator has no first name any more. The results of the five simulated days in the README are unchanged.
 - The notes in the test files, the generator and the README now say the same: every message in the repository is invented.
 
+### Fixed
+- Sizes were never checked against the catalogue, so an order for "Vega 2999x2999" got a ready draft and could be entered as a sale. Both demo catalogues now have a fictional size range (`[sizes]`: height 400-2200 mm, width 150-1000 mm). A size outside it is flagged in the order card, gets no draft and no sales document, and the proposed reply tells the customer which sizes are possible (new sentence `size` in `replies.toml`). A size with the width written first (600x1800) is fine. A catalogue without `[sizes]` works as before. No message in the test sets, demo samples and five simulated days got a different answer.
+
 ## [0.5.6] - 2026-12-25
 
 ### Fixed

@@ -21,6 +21,7 @@
 "Two connections for one product ({model}: {connection}). Ask which one is meant." = "Dwa podłączenia jednego produktu ({model}: {connection}). Zapytaj, które jest właściwe."
 "Two colours for one product ({colours}). Ask which one is meant." = "Dwa kolory jednego produktu ({colours}). Zapytaj, który jest właściwy."
 "{model} is not made with a {connection} connection (available: {available_connection})." = "Grzejnik {model} nie jest produkowany z podłączeniem: {connection} (dostępne: {available_connection})."
+"{model} {size} is outside the size range (height {height} mm, width {width} mm)." = "{model} {size}: poza zakresem rozmiarów (wysokość {height} mm, szerokość {width} mm)."
 "{model} is electric, but the order has valves. Check with the customer." = "Grzejnik {model} jest elektryczny, a w zamówieniu są zawory. Ustal to z klientem."
 "{valve} does not fit the {model} {connection} connection (it fits {fitting_connection})." = "{valve} nie pasuje do grzejnika {model} (podłączenie {connection}); pasuje do: {fitting_connection}."
 "{valve} is not made in {colour}." = "{valve} nie występuje w kolorze {colour}."

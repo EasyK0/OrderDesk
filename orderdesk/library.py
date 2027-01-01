@@ -154,6 +154,7 @@ REPLY_KEYS: dict[str, tuple[str, str, str]] = {
         "Model nie ma takiego podłączenia",
         "model connection available",
     ),
+    "size": ("Size that is not made", "Rozmiar spoza oferty", "model size height width"),
     "electric_valves": (
         "Valves ordered with an electric radiator",
         "Zawory do grzejnika elektrycznego",

@@ -60,6 +60,8 @@ def test_no_set_fits_offers_to_remove_it(pl):
          "Ilość w zamówieniu: Grzałka - 30 szt. Prosimy o potwierdzenie, czy jest prawidłowa."),
         ("Nowe zamówienie nr 18501\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\n"
          "Sposób płatności: przelew tradycyjny\nTelefon: 600 12 345", "Numer telefonu 600 12 345"),
+        ("Nowe zamówienie nr 18505\n1. Grzejnik Vega 2999x2999 biały, podłączenie boczne - 1 szt.\n"
+         "Sposób płatności: przelew tradycyjny", "Grzejnik Vega nie występuje w rozmiarze 2999x2999"),
         ("Ile kosztuje Orion 1800x600? Dziękuję", "Proszę jeszcze o informację: kolor"),
         ("Dzień dobry, grzejnik przyszedł z wgnieceniem na boku.", "Prosimy o przesłanie zdjęć"),
         ("Proszę o fakturę na firmę, NIP 123-456-78-90.", "Numer NIP 123-456-78-90 jest niepoprawny"),
