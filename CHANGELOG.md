@@ -10,6 +10,7 @@
 
 ### Fixed
 - The Polish demo showed the lead time with two full stops ("5-7 tyg.."). The catalogue now says "5-7 tygodni".
+- The hints for quotes, complaints and discount requests, in both demo shops, now match what the desk prepares. They named a snippet that does not exist and said there was no reply where one is proposed.
 
 ## [0.5.7] - 2027-01-01
 

@@ -96,7 +96,7 @@ phrases = [
 [categories.quote]
 label = "Prośba o wycenę"
 commands = ["wycena", "wycena-koniec"]   # used only when every product can be priced from the price list
-action = "Przygotuj wycenę z cennika. Tu nie ma formułki, odpowiedź piszesz sam."
+action = "Sprawdź ceny i przygotowaną odpowiedź, potem ją wyślij. Jeśli jej nie ma, napisz wycenę z cennika."
 phrases = [
   ["a quote", 1], ["o wycenę", 2], ["how much is", 2], ["prices for", 2], ["your prices", 3], ["po ile", 3],
   ["a price", 2], ["price on", 2], ["price of", 2], ["your price", 2], ["o cenę", 3], ["ile wyjdzie", 3], ["ile zapłacę", 3], ["ile będzie", 2],
@@ -138,7 +138,7 @@ phrases = [
 
 [categories.complaint]
 label = "Reklamacja lub uszkodzenie"
-action = "Bez formułki. Przeproś, poproś o zdjęcia i przekaż do działu zamówień."
+action = "Sprawdź proponowaną odpowiedź (przeprosiny, prośba o zdjęcia), wyślij ją i przekaż reklamację do działu zamówień."
 phrases = [
   ["you've sent me", 3], ["you sent me", 2],
   ["dent", 3], ["dented", 3], ["dents", 3], ["chipped", 3], ["cracked", 3], ["sent me the wrong", 4], ["received the wrong", 4], ["drips", 3], ["dripping", 3], ["odprysk*", 3], ["obtłucz*", 3], ["rozerwan*", 2], ["pogię*", 3], ["połaman*", 3], ["kapie", 3], ["przysłali* zł*", 4], ["nie ten kolor", 3],
@@ -178,7 +178,7 @@ phrases = [
 
 [categories.discount]
 label = "Prośba o rabat"
-action = "Zdecyduj o cenie. Zwykle pasuje formułka o braku rabatu."
+action = "Zdecyduj o cenie. Tu nie ma formułki, odpowiedź piszesz sam."
 phrases = [
   ["discount", 3], ["better price", 3], ["cheaper", 2], ["any reduction", 3], ["coupon", 2],
   ["rabat*", 3], ["zniżk*", 3], ["upust*", 3], ["taniej", 2], ["kod rabatowy", 3], ["promocj*", 1],
