@@ -87,6 +87,28 @@ def test_impossible_size_is_not_read(reader):
     assert "Vega: size" in card.missing
 
 
+@pytest.mark.parametrize("size", ["2999x2999", "2500x600", "1800x1200", "300x300"])
+def test_a_size_outside_the_range_is_flagged(reader, size):
+    card = reader.card(f"Vega {size} white, side, bank transfer")
+    assert card.issues == [f"Vega {size} is outside the size range (height 400-2200 mm, width 150-1000 mm)."]
+    assert card.commands == []
+
+
+@pytest.mark.parametrize("size", ["400x150", "2200x1000", "600x1800", "205x55 cm"])
+def test_sizes_at_the_limits_and_with_the_width_first_are_fine(reader, size):
+    card = reader.card(f"Vega {size} white, side, bank transfer")
+    assert card.issues == [] and card.commands
+
+
+@pytest.mark.parametrize("sizes", [None, {}, {"height": [], "width": []}, {"height": [400, 2200]}])
+def test_without_a_size_range_every_size_is_accepted(reader, sizes):
+    catalog = load_catalog(DEMO)
+    catalog.pop("sizes", None)
+    if sizes is not None:
+        catalog["sizes"] = sizes
+    assert Reader(reader.shop, catalog).card("Vega 2999x2999 white, side, bank transfer").issues == []
+
+
 def test_unnamed_valves_block_commands(reader):
     card = reader.card("Sigma 1200x500 biały, zapłacę przelewem. Dodajcie też zawory.")
     assert card.commands == []

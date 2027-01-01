@@ -19,6 +19,11 @@ electric = ["elektryczny", "elektryczna", "elektryczne", "electric"]
 "Sigma" = { connections = ["electric"], in_stock = ["Biały"] }
 "Fjord" = { connections = ["sx", "bottom50", "electric"], in_stock = [] }
 
+# Fictional size range in mm, the same for every radiator. Without it no size is checked.
+[sizes]
+height = [400, 2200]
+width = [150, 1000]
+
 [valves]
 "Aqua Trio" = { fits = ["sx"], command = "trio", fittings = true, colours = ["Biały", "Chrom", "Biały mat", "Czarny mat"] }
 "Aqua Duo" = { fits = ["bottom50"], command = "duo", colours = ["Biały", "Chrom", "Czarny mat", "Czarny połysk"] }

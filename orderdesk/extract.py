@@ -653,6 +653,8 @@ class Reader:
                 card.notes.append(f"{rad.name} is only made with a {rad.connection} connection.")
             if not rad.size:
                 card.missing.append(f"{rad.name}: size")
+            else:
+                self._check_size(card, rad)
             if not rad.colour:
                 card.missing.append(f"{rad.name}: colour")
             if not rad.connection:
@@ -786,6 +788,24 @@ class Reader:
         """How the shop writes a connection to a customer: the first word in the catalogue."""
         words = self.catalog.get("connections", {}).get(connection, [])
         return words[0] if words else connection
+
+    def _check_size(self, card: Card, rad: Item) -> None:
+        """A size outside [sizes] is not made; customers also write the width first."""
+        height, width = (self.catalog.get("sizes", {}).get(side) for side in ("height", "width"))
+        if not height or not width:
+            return
+        a, b = (int(x) for x in rad.size.split("x"))
+        if any(height[0] <= h <= height[1] and width[0] <= w <= width[1] for h, w in ((a, b), (b, a))):
+            return
+        height, width = (f"{low}-{high}" for low, high in (height, width))
+        card.flag(
+            "size",
+            f"{rad.name} {rad.size} is outside the size range (height {height} mm, width {width} mm).",
+            model=rad.name,
+            size=rad.size,
+            height=height,
+            width=width,
+        )
 
     def _heated(self, card: Card) -> list[Item]:
         """The radiators the heaters are for: only the electric ones, when that is clear."""

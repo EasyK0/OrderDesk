@@ -18,7 +18,7 @@ For each message in the inbox:
 
 1. **Sort it** (`triage`): new order, order by email, order details, confirmation, proof of payment, quote request, product question, change or cancellation, complaint, invoice request, reminder, discount request, customer will get back, returned email (wrong address), spam or unclear. Rules are weighted phrases in `triage.toml`; quoted replies are ignored, Polish letters and word endings do not matter, single typos in long words are tolerated.
 2. **Read the order** (`extract`): model, size (`1800x600`, `180x60 cm`, `wysokość 1800, szerokość 600`, `1800 high, 600 wide`), colour (with Polish endings and RAL codes), connection, quantity, valve sets, payment, order number and total, in any layout: shop notification, customer's own email, list or form with one detail per line, table with a header row, running text, HTML. In a list each line goes to its product, in a table each column gives one detail of the product in that row; when it is not clear which product is meant, a person decides.
-3. **Check it** against the catalogue: a connection the model is not made with, a valve set that fits none of the radiators it could be for, a valve colour that is not made or differs from the radiator, valves with an electric radiator, a budget valve set on a large order, a heater on a radiator that cannot take one or with the wrong power for its size, missing size, colour, connection or payment.
+3. **Check it** against the catalogue: a connection the model is not made with, a valve set that fits none of the radiators it could be for, a valve colour that is not made or differs from the radiator, a size outside the range the shop sells, valves with an electric radiator, a budget valve set on a large order, a heater on a radiator that cannot take one or with the wrong power for its size, missing size, colour, connection or payment.
    It also catches the customer's own mistakes: a phone number with the wrong number of digits, a mistyped e-mail provider ("gmial.com"), a malformed postcode, two colours for one radiator, two payment methods, an unusual quantity.
 4. **Help with the reply**: when nothing needs a person, a draft built from snippets; otherwise the problems in plain sentences, an "ask the customer" line with only what is missing, the valve sets that fit (when the order has none), catalogue facts for product questions, and a summary of what a change request asks for.
 
@@ -123,7 +123,7 @@ A shop is a folder:
 
 - `shop.toml`: name, language, email style, rule limits, colour aliases.
 - `snippets/*.txt`: one command per file (kinds: `opening`, `intro`, `valves`, `text`, `footer`).
-- `catalog.toml`: models and their connections and stock colours, valve sets (what they fit, colours, budget), connection words and descriptions, questions to ask, lead times.
+- `catalog.toml`: models and their connections and stock colours, the size range, valve sets (what they fit, colours, budget), connection words and descriptions, questions to ask, lead times.
 - `triage.toml`: categories, weighted phrases, payment words, and under `[understood]` the everyday words a message may contain and still get the standard reply. Without that table the every-sentence check is off.
 - `replies.toml`: proposed replies, which snippets answer which situation and one sentence per problem with `{placeholders}`.
 - `inbox/*.txt`: labelled demo messages.
