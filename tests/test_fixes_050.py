@@ -88,7 +88,7 @@ def test_an_extra_sentence_stops_the_draft_and_is_shown(desks, shop, base, extra
 
 def test_words_under_the_quoted_message_count_too(desks):
     quote = (
-        "\n\nOn Tue, 1.12.2026 at 13:43, Shop <a@shop.example> wrote:\n> Dear Customer,\n> please confirm.\n"
+        "\n\nOn Tue, 1.12.2026 at 13:43, Shop <a@shop.example> wrote:\n> Hello,\n> please say yes or no.\n"
     )
     assert desks["demo"].process("I confirm the order." + quote).draft_text
     r = desks["demo"].process("I confirm the order." + quote + "\nThe colour should be chrome.")
@@ -120,7 +120,7 @@ def test_an_overpayment_is_not_asked_for_more_money(booked):
     desk, doc = booked
     r = desk.process(f"Proof of payment for order {doc.number}: {doc.total + 500:.2f} PLN")
     assert "-500" not in r.proposal_text
-    assert "500.00 PLN" in r.proposal_text and "remaining" not in r.proposal_text
+    assert "500.00 PLN more" in r.proposal_text and "still to pay" not in r.proposal_text
 
 
 def test_a_payment_with_the_number_from_our_reminder_is_booked(booked):

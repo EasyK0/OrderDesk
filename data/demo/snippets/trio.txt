@@ -5,16 +5,12 @@ intro: valves
 ---
 @price White, Chrome = 370
 @price White Matt, Black Matt = 390
-The Aqua Trio set includes a thermostatic head, a three-axis thermostatic valve, a three-axis return valve, a cover set and fittings for your installation, all in one colour. Photos:
+Every part comes in the same colour: the thermostatic head, a three-axis thermostatic valve, a three-axis return valve, the covers and the fittings for your pipes. Have a look at the set:
 
 https://northwind-radiators.example/valves/aqua-trio
 
-To order the valves, please let me know:
+Before we pack it, we need to know:
 
-- the fitting type:
-a) PEX 16x2 mm;
-b) copper 15 mm;
-- which pipe is the supply, looking at the wall:
-a) left, the head goes on the left;
-b) right, the head goes on the right;
-@ifnocolour - the valve colour.
+1. What are your pipes made of, PEX (16x2 mm) or copper (15 mm)?
+2. When you face the wall, is the supply pipe (the hot one) on your left or on your right? The head goes on that same side.
+@ifnocolour 3. Which colour would you like?

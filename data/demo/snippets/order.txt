@@ -3,6 +3,8 @@ summary: Order sent, payment method unknown
 default_lead_time: 5-7 weeks
 footer: contact
 ---
-Dear Customer,
+Hello,
 
-Thank you for shopping with us. Your order is attached. Please check your details and the ordered items carefully. If everything is correct, reply to this message to confirm the order so that we can start it. We begin processing once the payment is booked. Bank transfer details are in the top left corner of the order. Please put your full name and the order number in the transfer title. If you chose cash on delivery, the amount will be collected when the goods arrive. !!Lead time is about {lead_time}.!!
+We start on your order only after you say yes, so please open the attachment. It shows what we have entered. Is everything you wanted in it, and did we get your contact details right? Then just answer this email and say that you confirm. If something is off, tell us what to change.
+
+If you pay by transfer, we also wait for the money to arrive. The account number is printed on the order, at the top on the left. In the transfer title, give the order number and your full name. If you pay on delivery, the courier takes the money at your door. !!Please allow about {lead_time} for the order.!!

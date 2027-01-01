@@ -3,4 +3,4 @@ summary: Wpłata: kwota się nie zgadza
 ---
 Dzień dobry,
 
-dziękujemy za wpłatę.
+Państwa przelew już dotarł, ale kwota jest inna niż na zamówieniu.

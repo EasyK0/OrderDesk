@@ -4,4 +4,4 @@ standalone: true
 ---
 Dzień dobry,
 
-nie widzimy jeszcze wpłaty za Państwa zamówienie. Czy przelew został już wykonany? Jeśli zamówienie jest nadal aktualne, prosimy o wpłatę lub przesłanie potwierdzenia przelewu. Jeśli nie, prosimy o informację, a anulujemy zamówienie.
+Państwa zamówienie czeka, bo do tej pory nie dotarły do nas pieniądze. Jeśli przelew już poszedł, wystarczy odesłać potwierdzenie z banku, a jeśli jeszcze nie, prosimy go zrobić. Plany się zmieniły? Wtedy też prosimy o krótką odpowiedź, a zamówienie anulujemy.

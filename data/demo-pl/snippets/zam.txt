@@ -5,4 +5,6 @@ footer: kontakt
 ---
 Dzień dobry,
 
-dziękujemy za zakupy w naszym sklepie. W załączniku przesyłam zamówienie. Proszę sprawdzić dane i zamówione produkty. Jeśli wszystko się zgadza, proszę odpisać na tę wiadomość, że potwierdza Pan/Pani zamówienie, wtedy je uruchomimy. Realizację zaczynamy po zaksięgowaniu wpłaty. Dane do przelewu są w lewym górnym rogu zamówienia, w tytule proszę wpisać imię, nazwisko i numer zamówienia. Przy płatności za pobraniem kwotę pobierze kurier. !!Czas realizacji to około {lead_time}.!!
+bez Państwa zgody niczego nie zaczynamy, dlatego prosimy zajrzeć do załącznika. Jest tam zamówienie w takiej postaci, w jakiej je wpisaliśmy. Czy jest w nim wszystko, czego Państwo chcieli, i czy dane kontaktowe są poprawne? Jeśli tak, w odpowiedzi wystarczy jedno słowo: potwierdzam. Jeśli nie, prosimy napisać, co zmienić.
+
+Jeśli płacą Państwo przelewem, czekamy jeszcze na pieniądze. Numer konta jest na zamówieniu, u góry z lewej strony, a w tytule przelewu prosimy podać numer zamówienia oraz imię i nazwisko. Jeśli wybrali Państwo pobranie, pieniądze weźmie kurier, gdy przywiezie paczkę. !!Prosimy liczyć około {lead_time} na realizację zamówienia.!!

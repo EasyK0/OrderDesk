@@ -46,7 +46,7 @@ def test_polish_lead_times(shop, span, unit, expected):
 
 def test_polish_valve_prices(shop):
     text = to_text(compose("przelew duo czarny mat 3-5 tyg", shop))
-    assert "Zestaw zaworów Aqua Duo Czarny mat - 499 PLN za komplet" in text
+    assert "Zestaw zaworów Aqua Duo Czarny mat - 499 PLN za zestaw" in text
     assert "3-5 tygodni" in text
 
 
@@ -65,7 +65,7 @@ def test_polish_order_gets_polish_draft(desk):
     rows = {r["id"]: r["text"] for r in demo_inbox(PL)}
     r = desk.process(rows["zamowienie-przelew"])
     assert r.commands == ["przelew", "2-4 dni"]
-    assert "Czas realizacji to około 2-4 dni." in r.draft_text
+    assert "Prosimy liczyć około 2-4 dni na realizację zamówienia." in r.draft_text
     assert r.offer_line == ""  # side connection: no valve set fits
 
 
@@ -82,13 +82,13 @@ def test_polish_email_order_asks_in_polish(desk):
         ("Polar", "Czarny mat", "bottom50", 2)
     ]
     assert r.commands == ["pobranie", "5-7 tygodni"] or r.commands == ["pobranie", "5-7 tyg."]
-    assert r.ask.startswith("Proszę jeszcze o informację: numer telefonu dla kuriera oraz adres dostawy")
+    assert r.ask.startswith("W odpowiedzi prosimy podać: numer telefonu dla kuriera oraz adres dostawy")
     assert r.offer_line.startswith("pobranie duo czarny mat")
 
 
 def test_polish_confirmation_draft(desk):
     r = desk.process("Dzień dobry, potwierdzam zamówienie. Pozdrawiam")
-    assert r.commands == ["potwierdzone"] and "dziękuję za potwierdzenie" in r.draft_text
+    assert r.commands == ["potwierdzone"] and "potwierdzenie do nas dotarło" in r.draft_text
 
 
 def test_polish_panel_inbox(shop, monkeypatch):

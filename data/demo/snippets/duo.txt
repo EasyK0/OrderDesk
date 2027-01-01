@@ -5,16 +5,12 @@ intro: valves
 ---
 @price White, Chrome = 470
 @price Black Matt, Black Gloss = 499
-The Aqua Duo set includes a thermostatic head, a thermostatic valve, a cover set and fittings for your installation, all in one colour. Photos:
+Every part comes in the same colour: the thermostatic head, the thermostatic valve, the covers and the fittings for your pipes. Have a look at the set:
 
 https://northwind-radiators.example/valves/aqua-duo
 
-To order the valves, please let me know:
+Before we pack it, we need to know:
 
-- the fitting type:
-a) PEX 16x2 mm;
-b) copper 15 mm;
-- which pipe is the supply, looking at the wall:
-a) left, the return and the head go on the right;
-b) right, the return and the head go on the left;
-@ifnocolour - the valve colour.
+1. What are your pipes made of, PEX (16x2 mm) or copper (15 mm)?
+2. When you face the wall, is the supply pipe (the hot one) on your left or on your right? The head goes on the opposite side, next to the return pipe.
+@ifnocolour 3. Which colour would you like?

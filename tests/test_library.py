@@ -35,8 +35,9 @@ def pl():
 def test_order_problem_gets_a_proposal_not_a_draft(pl):
     r = pl.process(VALVE_WRONG)
     assert not r.draft_text and r.proposal_line == "wyjasnienie"
-    assert "Zestaw Aqua Trio nie pasuje do grzejnika Orion" in r.proposal_text
-    assert "pasują zestawy: Aqua Duo, Lumo Angle" in r.proposal_text
+    assert "Państwa grzejnik Orion ma podłączenie dolne środkowe 50 mm" in r.proposal_text
+    assert "a zestaw Aqua Trio jest przeznaczony do innego: dolne sx" in r.proposal_text
+    assert "są do niego: Aqua Duo, Lumo Angle" in r.proposal_text
     # The valves are still open, so the fittings question waits.
     assert "PEX-AL" not in r.proposal_text
 
@@ -47,25 +48,25 @@ def test_no_set_fits_offers_to_remove_it(pl):
             "Orion 1800x600 biały, podłączenie dolne środkowe 50 mm", "Nova 780x500 biały, podłączenie boczne"
         )
     )
-    assert "nie mamy zestawu zaworów w ofercie" in r.proposal_text
+    assert "Żaden nasz zestaw nie będzie tu pasował" in r.proposal_text
 
 
 @pytest.mark.parametrize(
     ("text", "expect"),
     [
         ("Nowe zamówienie nr 18504\n1. Grzejnik Sigma 800x500 biały, elektryczny - 1 szt.\n"
-         "2. Grzałka 1200 W - 1 szt.\nSposób płatności: przelew tradycyjny", "Proponujemy grzałkę 400 W"),
+         "2. Grzałka 1200 W - 1 szt.\nSposób płatności: przelew tradycyjny", "Dobra będzie grzałka 400 W"),
         ("Nowe zamówienie nr 18504\n1. Grzejnik Sigma 1200x500 biały, elektryczny - 1 szt.\n"
          "2. Grzałka 600 W - 30 szt.\nSposób płatności: przelew tradycyjny",
-         "Ilość w zamówieniu: Grzałka - 30 szt. Prosimy o potwierdzenie, czy jest prawidłowa."),
+         "Zapisaliśmy: Grzałka, 30 szt. Czy tak ma być?"),
         ("Nowe zamówienie nr 18501\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\n"
-         "Sposób płatności: przelew tradycyjny\nTelefon: 600 12 345", "Numer telefonu 600 12 345"),
+         "Sposób płatności: przelew tradycyjny\nTelefon: 600 12 345", "w numerze, który mamy (600 12 345)"),
         ("Nowe zamówienie nr 18505\n1. Grzejnik Vega 2999x2999 biały, podłączenie boczne - 1 szt.\n"
-         "Sposób płatności: przelew tradycyjny", "Grzejnik Vega nie występuje w rozmiarze 2999x2999"),
-        ("Ile kosztuje Orion 1800x600? Dziękuję", "Proszę jeszcze o informację: kolor"),
-        ("Dzień dobry, grzejnik przyszedł z wgnieceniem na boku.", "Prosimy o przesłanie zdjęć"),
-        ("Proszę o fakturę na firmę, NIP 123-456-78-90.", "Numer NIP 123-456-78-90 jest niepoprawny"),
-        ("Dzień dobry, w zamówieniu 18400 proszę zmienić kolor na czarny mat.", "potwierdzimy zmianę"),
+         "Sposób płatności: przelew tradycyjny", "Nie zrobimy modelu Vega w rozmiarze 2999x2999"),
+        ("Ile kosztuje Orion 1800x600? Dziękuję", "W odpowiedzi prosimy podać: kolor"),
+        ("Dzień dobry, grzejnik przyszedł z wgnieceniem na boku.", "potrzebujemy zdjęcia naklejki z paczki"),
+        ("Proszę o fakturę na firmę, NIP 123-456-78-90.", "Sprawdziliśmy NIP 123-456-78-90"),
+        ("Dzień dobry, w zamówieniu 18400 proszę zmienić kolor na czarny mat.", "damy Państwu znać"),
     ],
 )  # fmt: skip
 def test_situations_with_a_proposal(pl, text, expect):
@@ -98,7 +99,8 @@ def test_clean_order_gets_a_draft_and_no_proposal(pl):
 def test_english_shop_has_the_same_situations():
     desk = make(DEMO)
     r = desk.process(VALVE_WRONG.replace("Orion 1800x600 biały", "Orion 1800x600 White"))
-    assert r.proposal_line == "clarify" and "The Aqua Trio set does not fit the Orion" in r.proposal_text
+    assert r.proposal_line == "clarify"
+    assert "Orion has a bottom 50 mm connection, and Aqua Trio is made for another one" in r.proposal_text
     pl_keys = tomllib.loads((PL / "replies.toml").read_text(encoding="utf-8"))
     en_keys = tomllib.loads((DEMO / "replies.toml").read_text(encoding="utf-8"))
     assert set(pl_keys["replies"]) == set(en_keys["replies"])
@@ -154,9 +156,9 @@ def test_own_snippet_is_saved_and_used(folder):
 
 def test_changed_sentence_is_used(folder):
     desk = make(folder)
-    replies = {**desk.shop.settings["replies"], "valve_fit": "Zestaw {valve} nie pasuje, proszę dzwonić."}
+    replies = {**desk.shop.settings["replies"], "valve_fit": "{valve} odpada, proszę dzwonić."}
     put_replies(desk.shop, desk.shop.settings["proposals"], replies, folder)
-    assert "Zestaw Aqua Trio nie pasuje, proszę dzwonić." in desk.process(VALVE_WRONG).proposal_text
+    assert "Aqua Trio odpada, proszę dzwonić." in desk.process(VALVE_WRONG).proposal_text
     assert tomllib.loads((folder / "replies.toml").read_text(encoding="utf-8"))["replies"][
         "valve_fit"
     ].endswith("dzwonić.")

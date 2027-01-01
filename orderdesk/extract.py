@@ -164,7 +164,7 @@ class Card:
     emails: list[str] = field(default_factory=list)
     ask: list[str] = field(default_factory=list)
     offer: list[str] = field(default_factory=list)
-    ask_words: tuple[str, str] = ("Please also let us know", "and")
+    ask_words: tuple[str, str] = ("We still need", "and")
     issues: list[str] = field(default_factory=list)
     codes: list[str] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)
@@ -181,7 +181,7 @@ class Card:
 
     @property
     def ask_sentence(self) -> str:
-        """One sentence the operator can paste: "Please also let us know: ..."."""
+        """One sentence the operator can paste: "We still need the size and the colour."."""
         if not self.ask:
             return ""
         prefix, conj = self.ask_words

@@ -1,4 +1,4 @@
 kind: intro
 summary: Wstęp przed tańszym zestawem zaworów (dodawany sam)
 ---
-**Do podłączenia grzejnika potrzebne są jeszcze zawory. Mogę zaproponować komplet zaworów:**
+**Woda dopływa do grzejnika przez zawory. Ten prosty zestaw ma wszystkie części potrzebne do podłączenia, a kosztuje mniej:**

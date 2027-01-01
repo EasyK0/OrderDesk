@@ -5,6 +5,6 @@ intro: zawory-tanie
 budget: true
 ---
 @price Biały, Czarny mat, Chrom = 229
-https://grzejniki-zorza.example/zawory/lumo-angle
+Maskownice są częścią zestawu. Tak to wygląda:
 
-+ MASKOWNICE
+https://grzejniki-zorza.example/zawory/lumo-angle

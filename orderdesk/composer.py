@@ -129,8 +129,8 @@ def _paragraphs(body: str) -> list[str]:
 
 
 PRICE_WORDS = {
-    "en": {"price": "PRICE", "per_set": "per set", "or": "or", "choice": "your choice"},
-    "pl": {"price": "CENA", "per_set": "za komplet", "or": "lub", "choice": "do wyboru"},
+    "en": {"price": "Price", "per_set": "for the set", "or": "or", "choice": "same price"},
+    "pl": {"price": "Cena", "per_set": "za zestaw", "or": "albo", "choice": "w tej samej cenie"},
 }
 
 

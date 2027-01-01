@@ -1,4 +1,4 @@
 kind: footer
 summary: End of a quote: how to order
 ---
-If the quote suits you, just reply to this email with the payment method, a phone number and the delivery address, and we will prepare the order.
+Would you like to go ahead? Then tell us three things: where to deliver, how you want to pay and which number the courier can ring. We will write the order and send it to you.

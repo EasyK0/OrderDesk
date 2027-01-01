@@ -1,6 +1,6 @@
 kind: text
 summary: Sorry for the wait
 ---
-Hello,
+Hi,
 
-we are sorry you had to wait for an answer. We are looking into it and will get back to you by tomorrow at the latest.
+You should have heard from us sooner, and we apologise. We are checking right now where things stand, and tomorrow is the latest day you will have our answer.

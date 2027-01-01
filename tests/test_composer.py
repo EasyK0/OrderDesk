@@ -28,13 +28,13 @@ def test_days_and_unknown_tokens(shop):
 def test_order_with_valves_adds_intro_and_single_colour(shop):
     email = compose("transfer duo black matt 3-5 weeks", shop)
     text = to_text(email)
-    assert "Lead time is about 3-5 weeks." in text
-    assert "complete, decorative valve set" in text
-    assert "Aqua Duo All-in-One valve set Black Matt - 499 PLN per set" in text
+    assert "Please allow about 3-5 weeks for the order." in text
+    assert "This decorative set has all the parts" in text
+    assert "Aqua Duo All-in-One valve set Black Matt - 499 PLN for the set" in text
     assert "470 PLN" not in text
-    assert "the valve colour" not in text
+    assert "Which colour would you like?" not in text
     assert "cash on delivery" not in text
-    assert text.endswith("Kind regards")
+    assert text.endswith("Best regards")
     assert email.warnings == []
 
 
@@ -46,9 +46,9 @@ def test_snippet_text_is_kept_word_for_word(shop):
 
 def test_missing_colour_keeps_all_prices_and_question(shop):
     text = to_text(compose("order trio 2 weeks", shop))
-    assert "White or Chrome (your choice) - 370 PLN" in text
-    assert "White Matt or Black Matt (your choice) - 390 PLN" in text
-    assert "- the valve colour." in text
+    assert "White or Chrome (same price) - 370 PLN" in text
+    assert "White Matt or Black Matt (same price) - 390 PLN" in text
+    assert "3. Which colour would you like?" in text
 
 
 def test_colour_not_offered_warns(shop):
@@ -61,7 +61,7 @@ def test_budget_set_above_limit_warns(shop):
     email = compose("paid lumoaxial white 2-3 days 1450 pln", shop)
     text = to_text(email)
     assert "LUMO AXIAL WHITE" in text
-    assert "complete valve set:" in text and "decorative" not in text
+    assert "This simple set has all the parts" in text and "decorative" not in text
     assert any("budget set" in w for w in email.warnings)
 
 
@@ -72,13 +72,13 @@ def test_budget_set_below_limit_is_fine(shop):
 
 def test_no_lead_time_uses_default_with_warning(shop):
     email = compose("transfer", shop)
-    assert "Lead time is about 5-7 weeks." in to_text(email)
+    assert "Please allow about 5-7 weeks for the order." in to_text(email)
     assert any("No lead time" in w for w in email.warnings)
 
 
 def test_quote_without_opening_has_no_intro(shop):
     text = to_text(compose("duo white", shop))
-    assert "A radiator is not everything" not in text
+    assert "Water gets into a radiator" not in text
 
 
 def test_two_openings_warn(shop):
@@ -88,7 +88,7 @@ def test_two_openings_warn(shop):
 
 def test_custom_sentence_goes_after_greeting(shop):
     email = compose("paid 2 days", shop, custom="We have added the brackets you asked for.")
-    assert email.paragraphs[0] == "Dear Customer,"
+    assert email.paragraphs[0] == "Hello,"
     assert email.paragraphs[1] == "We have added the brackets you asked for."
 
 
@@ -171,8 +171,8 @@ def test_duplicate_command_used_once(shop):
 
 def test_opening_moves_to_the_start(shop):
     email = compose("trio paid white 2 weeks", shop)
-    assert email.paragraphs[0] == "Dear Customer,"
-    assert to_text(email).index("Thank you for shopping") < to_text(email).index("Aqua Trio")
+    assert email.paragraphs[0] == "Hello,"
+    assert to_text(email).index("only after you say yes") < to_text(email).index("Aqua Trio")
 
 
 def test_punctuation_and_case_are_ignored(shop):
@@ -232,5 +232,5 @@ def test_random_input_never_crashes(shop):
 def test_closing_goes_before_the_footer(shop):
     from orderdesk.render import to_text
 
-    text = to_text(compose("transfer 2-4 days", shop, closing="Please also let us know the colour."))
-    assert text.index("Lead time") < text.index("Please also let us know") < text.index("For questions about")
+    text = to_text(compose("transfer 2-4 days", shop, closing="We still need the colour."))
+    assert text.index("Please allow") < text.index("We still need") < text.index("how far your order is")

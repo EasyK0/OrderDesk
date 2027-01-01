@@ -1,7 +1,7 @@
 # Demo shop. Everything here is fictional.
 [shop]
 name = "Northwind Radiators"
-sign_off = "Kind regards"
+sign_off = "Best regards"
 currency = "PLN"
 
 [style]

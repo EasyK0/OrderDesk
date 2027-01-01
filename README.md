@@ -137,8 +137,8 @@ intro: valves
 ---
 @price White, Chrome = 470
 @price Black Matt, Black Gloss = 499
-The Aqua Duo set includes ...
-@ifnocolour - the valve colour.
+Every part comes in the same colour: ...
+@ifnocolour 3. Which colour would you like?
 ```
 
 In the text `**bold**` is bold and `!!text!!` is red bold.

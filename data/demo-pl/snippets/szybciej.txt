@@ -1,4 +1,4 @@
 kind: text
 summary: Potwierdzenie przelewu przyspieszy start
 ---
-Jeśli prześle Pan/Pani potwierdzenie przelewu, od razu przekażę zamówienie do realizacji.
+Zależy Państwu na czasie? Wystarczy dołączyć do odpowiedzi potwierdzenie z banku, a zamówienie od razu pójdzie dalej.
