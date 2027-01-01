@@ -1,10 +1,9 @@
 """A simulated sales system: the order card becomes a sales document.
 
-At the shop this step was done by hand: the order was retyped into the sales
-program line by line. Here the checked order card is turned into a document
-with prices from the catalogue, stored in SQLite. Only a clean card (no
-problems, nothing missing) can become a document, and the same order is never
-entered twice.
+Nobody has to retype the order line by line: the checked order card is turned
+into a document with prices from the catalogue, stored in SQLite. Only a clean
+card (no problems, nothing missing) can become a document, and the same order
+is never entered twice.
 """
 
 from __future__ import annotations

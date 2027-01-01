@@ -1,7 +1,7 @@
 # Polish copy of data/demo/triage.toml: same rules, Polish labels and command names.
 # Rules for sorting incoming messages. Phrases are matched as whole words,
 # case-insensitive. Each hit adds its weight to the category score.
-# English and Polish phrases, because the modelled workflow was run in Polish.
+# English and Polish phrases: customers write in both languages.
 # Matching ignores case and Polish letters. A word ending in * matches any
 # ending, which covers Polish cases: "uszkodz*" finds uszkodzony, uszkodzona...
 

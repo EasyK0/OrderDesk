@@ -14,9 +14,9 @@ link = "#1155cc"
 [rules]
 # Budget valve sets are not offered with orders above this amount.
 budget_limit = 1000
-phone_digits = 9      # the modelled shop is Polish; a different count is flagged
+phone_digits = 9      # Polish numbers; a different count is flagged
 # Orders paid by bank transfer that have no payment after this many hours get a reminder.
-unpaid_hours = 24      # no payment 24 hours after the order: ask "have you paid, or should we cancel?"
+unpaid_hours = 24      # no payment 24 hours after the order: a reminder is drafted
 unusual_qty = 10       # this many of one product is checked with the customer
 postcode = "\\d{2}-\\d{3}"   # Polish postcodes; a malformed one is flagged
 unpaid_payments = ["transfer"]
@@ -25,7 +25,7 @@ default_time_unit = "weeks"
 
 # Canonical colour -> words the operator may type.
 [colours]
-# Polish words are accepted too, because the workflow this models was run in Polish.
+# Polish words are accepted too: the demo shop gets mail in both languages.
 "White" = ["white", "biały", "bialy"]
 "White Matt" = ["white matt", "white mat", "matt white", "biały mat", "bialy mat"]
 "Black Matt" = ["black matt", "black mat", "matt black", "czarny mat"]
