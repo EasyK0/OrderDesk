@@ -10,7 +10,7 @@ dist/
 /site/
 /package/
 pyodide-*.tgz
-# Real shop data never goes into the repository.
+# Private shop data never goes into the repository.
 data/private/
 .env
 

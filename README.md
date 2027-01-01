@@ -10,7 +10,7 @@ OrderDesk is a simulation of a web shop's order desk. It sorts incoming email, r
 
 ## Why
 
-This is a personal project based on the order-desk work I did at a radiator web shop: a dozen or more emails a day, orders checked by hand (payment method, valves that fit, colours, products) and typed into the sales system. Most of those emails are fixed text plus a few facts, so OrderDesk does them with plain code: the same result every time, and rules that can be tested.
+A small web shop gets a dozen or more emails a day. Someone checks every order by hand (payment method, valves that fit, colours, products) and types it into the sales system, and most of the replies are fixed text plus a few facts. OrderDesk does that part with plain code: the same result every time, and rules that can be tested.
 
 Everything in this repository is invented: the shops ("Northwind Radiators" and the Polish "Grzejniki Zorza"), products, prices, customers and messages, the test messages included.
 
@@ -90,7 +90,7 @@ A shop is a folder, so the same code runs both demo shops ([`data/demo`](data/de
 - `snippets/*.txt`: the texts of the emails, one command per file.
 - `inbox/*.txt`: labelled demo messages.
 
-Real shop data would live in `data/private/`, which is git-ignored.
+Your own shop folder can go in `data/private/`, which is git-ignored.
 
 ## Install
 

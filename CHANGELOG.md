@@ -135,7 +135,7 @@
 - "Poproszę Atlas 1200x500…" was unclear; "poproszę" now counts as an order by email (the order check still asks for what is missing).
 
 ### Added
-- Simulated sales system (`orderdesk.sales`, SQLite): a checked order card becomes a sales document (`SO 0001/2026`) with catalogue prices, the step that used to be retyped by hand. Only a clean card can be entered, the same order is never entered twice (order number or same message), and a total in the email that differs from the price list is flagged. "Enter the order" button in the inbox, `GET/POST /api/sales`; the database path is `ORDERDESK_DB` (default `.orderdesk/sales.sqlite`, git-ignored).
+- Simulated sales system (`orderdesk.sales`, SQLite): a checked order card becomes a sales document (`SO 0001/2026`) with catalogue prices, so nobody has to retype it. Only a clean card can be entered, the same order is never entered twice (order number or same message), and a total in the email that differs from the price list is flagged. "Enter the order" button in the inbox, `GET/POST /api/sales`; the database path is `ORDERDESK_DB` (default `.orderdesk/sales.sqlite`, git-ignored).
 - An order that is already in the sales system gets no second order email when the customer sends it again (same order number or same text); the desk says which document it is.
 - The day simulation now enters clean orders in a simulated sales system and has customers resend some orders; the report shows how many were entered and how many duplicates were stopped.
 - On a phone the inbox list is shorter and opening a message scrolls to it.
@@ -164,7 +164,7 @@
 - One-letter typos are tolerated for long words (not for spam phrases).
 - New categories: order by email, order details from the customer, invoice request, customer will get back (no reply), reminder from the customer, discount request.
 - `orderdesk.mailgen`: fictional, labelled email generator with noise (no Polish letters, lower case, typos, signatures, quoted replies).
-- Two realistic held-out sets (66 messages) paraphrased from real order-desk mail shapes with fictional details.
+- Two realistic held-out sets (66 messages) with fictional details.
 - Order reader (`orderdesk.extract`): finds models, sizes (`1800x600`, `1800 x 600`, `180x60 cm`, `wysokość 1800 ... szerokość 600`), colours (with Polish endings and RAL codes), connection, quantity, valve sets, payment, order number and total anywhere in a message.
 - Order check against a fictional catalogue (`data/demo/catalog.toml`): connection the model is not made with, valve set that does not fit the connection, valve colour not made, valve colour different from the radiator, valves on an electric radiator, budget valve set on a large order, missing size, colour, connection, payment or valve set name.
 - Typo correction for product, colour and payment words of five letters or more ("Poalr" is read as Polar), with a note; short names are left alone ("nowa" is not "Nova").
