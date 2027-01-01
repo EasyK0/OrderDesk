@@ -45,7 +45,6 @@ class Triage:
     reply_allowed: bool
     commands: list[str] = field(default_factory=list)
     reasons: list[str] = field(default_factory=list)
-    scores: dict[str, float] = field(default_factory=dict)
     negated: bool = False  # "I do not confirm", "I have not paid"
 
 
@@ -225,9 +224,7 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
 
     if not text.strip():
         label = settings.get("empty_label", "Empty message")
-        return Triage(
-            "empty", label, settings.get("empty_action", "Nothing to do."), "high", False, scores=scores
-        )
+        return Triage("empty", label, settings.get("empty_action", "Nothing to do."), "high", False)
     if best_score < settings.get("min_score", 2.0):
         why = "no clear signal" if best_score <= 0 else f"only a weak signal for {best}"
         return Triage(
@@ -237,7 +234,6 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
             "low",
             False,
             reasons=[why] + (["mentions " + ", ".join(vocabulary[:3])] if vocabulary else []),
-            scores=scores,
         )
 
     spec = categories[best]
@@ -270,7 +266,6 @@ def classify(message: str, shop: Shop, rules: dict) -> Triage:
         reply_allowed,
         commands if reply_allowed else [],
         reasons,
-        scores,
         negated,
     )
 

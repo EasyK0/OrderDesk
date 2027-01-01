@@ -134,10 +134,8 @@ PRICE_WORDS = {
 }
 
 
-def _valve_paragraphs(
-    snippet: Snippet, colour: str | None, warnings: list[str], shop: Shop | None = None
-) -> list[str]:
-    settings = shop.settings if shop else {}
+def _valve_paragraphs(snippet: Snippet, colour: str | None, warnings: list[str], shop: Shop) -> list[str]:
+    settings = shop.settings
     words = PRICE_WORDS.get(settings.get("shop", {}).get("language", "en"), PRICE_WORDS["en"])
     words = {**words, **settings.get("texts", {}).get("prices", {})}
     cur = settings.get("shop", {}).get("currency", "PLN")

@@ -12,6 +12,8 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
+from .sales import radiator_price
+
 MODELS = ["Vega", "Orion", "Lyra", "Nova", "Atlas", "Cirrus", "Polar", "Delta Line", "Sigma", "Fjord"]
 SIZES = ["1140x500", "1200x500", "600x1000", "1380x430", "1800x600", "780x500", "1500x180", "900x400"]
 COLOURS = {
@@ -51,7 +53,6 @@ class Mail:
     text: str
     commands: list[str] = field(default_factory=list)
     facts: dict = field(default_factory=dict)
-    lang: str = "pl"
 
 
 class Generator:
@@ -149,7 +150,7 @@ class Generator:
                 f"Shipping address: {self.name()}, {self.r.randint(1, 99)} Sample Street, {self.pick(CITIES)}\n"
                 f"Subtotal: {self.r.randint(300, 6000)}.00 PLN"
             )
-        return Mail("order", text, [payment], {**p, "order_no": no, "payment": payment}, lang)
+        return Mail("order", text, [payment], {**p, "order_no": no, "payment": payment})
 
     def order_request(self) -> Mail:
         p, lang = self.product(), self.pick(["pl", "en"])
@@ -172,7 +173,7 @@ class Generator:
                 ]
             )
         body = body.format(**p, valve=self.pick(VALVES))
-        return Mail("order_request", self.wrap(body, lang), [], p, lang)
+        return Mail("order_request", self.wrap(body, lang), [], p)
 
     def confirmation(self) -> Mail:
         lang = self.pick(["pl", "en"])
@@ -192,9 +193,7 @@ class Generator:
                 "Yes, all good, go ahead with the order.",
             ]
         ).format(no=self.order_no())
-        return Mail(
-            "confirmation", self.wrap(body, lang, quote=self.r.random() < 0.6), ["confirmed"], {}, lang
-        )
+        return Mail("confirmation", self.wrap(body, lang, quote=self.r.random() < 0.6), ["confirmed"])
 
     def payment(self) -> Mail:
         lang = self.pick(["pl", "en"])
@@ -211,7 +210,7 @@ class Generator:
                 "Payment sent today for order {no}.",
             ]
         ).format(no=self.order_no())
-        return Mail("payment", self.wrap(body, lang, quote=self.r.random() < 0.5), ["confirmed"], {}, lang)
+        return Mail("payment", self.wrap(body, lang, quote=self.r.random() < 0.5), ["confirmed"])
 
     def details(self) -> Mail:
         lang = self.pick(["pl", "en"])
@@ -238,7 +237,6 @@ class Generator:
             self.wrap(body, lang, quote=self.r.random() < 0.6),
             [],
             {"side": side, "fit": fit},
-            lang,
         )
 
     def quote(self) -> Mail:
@@ -262,7 +260,7 @@ class Generator:
             ]
         ).format(**p, city=self.pick(CITIES))
         # A quote is drafted only when everything can be priced; then it is these two snippets.
-        return Mail("quote", self.wrap(body, lang), ["quote", "quote-end"], p, lang)
+        return Mail("quote", self.wrap(body, lang), ["quote", "quote-end"], p)
 
     def question(self) -> Mail:
         p, lang = self.product(), self.pick(["pl", "en"])
@@ -285,7 +283,7 @@ class Generator:
                 "Can I add a heating element to the {model} later?",
             ]
         ).format(**p)
-        return Mail("question", self.wrap(body, lang, quote=self.r.random() < 0.2), [], p, lang)
+        return Mail("question", self.wrap(body, lang, quote=self.r.random() < 0.2), [], p)
 
     def change(self) -> Mail:
         p, lang, no = self.product(), self.pick(["pl", "en"]), self.order_no()
@@ -305,7 +303,7 @@ class Generator:
                 "I gave the wrong delivery address in order {no}.",
             ]
         ).format(**p, no=no)
-        return Mail("change", self.wrap(body, lang, quote=self.r.random() < 0.4), [], {"order_no": no}, lang)
+        return Mail("change", self.wrap(body, lang, quote=self.r.random() < 0.4), [], {"order_no": no})
 
     def complaint(self) -> Mail:
         p, lang = self.product(), self.pick(["pl", "en"])
@@ -324,7 +322,7 @@ class Generator:
                 "The cover set is missing from the parcel.",
             ]
         ).format(**p)
-        return Mail("complaint", self.wrap(body, lang, quote=self.r.random() < 0.3), [], p, lang)
+        return Mail("complaint", self.wrap(body, lang, quote=self.r.random() < 0.3), [], p)
 
     def invoice(self) -> Mail:
         lang = self.pick(["pl", "en"])
@@ -340,7 +338,7 @@ class Generator:
                 "Please correct the invoice for order {no}, the company name is wrong.",
             ]
         ).format(no=self.order_no())
-        return Mail("invoice", self.wrap(body, lang), [], {}, lang)
+        return Mail("invoice", self.wrap(body, lang))
 
     def spam(self) -> Mail:
         text = self.pick(
@@ -357,7 +355,7 @@ class Generator:
                 "Hello, I am a lawyer. An inheritance of USD {n},000,000 is waiting for you. Reply urgently.",
             ]
         ).format(n=self.r.randint(2, 99))
-        return Mail("spam", text, [], {}, "en")
+        return Mail("spam", text)
 
     def unclear(self) -> Mail:
         text = self.pick(
@@ -376,7 +374,7 @@ class Generator:
                 "See attached.",
             ]
         )
-        return Mail("unclear", text, [], {}, "en")
+        return Mail("unclear", text)
 
     KINDS = [
         "order",
@@ -454,8 +452,6 @@ VALVE_PRICES = {"Aqua Trio": {"White": 370, "Chrome": 370, "White Matt": 390, "B
 
 def order_total(items: list[dict]) -> float:
     """What the demo price list says the order costs (valves in a colour that is not made cost 0)."""
-    from .sales import radiator_price
-
     total = 0.0
     for item in items:
         if item["kind"] == "radiator":
@@ -474,13 +470,9 @@ CASES = ["ok", "ok", "ok", "ok", "connection", "valve_fit", "valve_colour", "col
 @dataclass
 class OrderCase:
     text: str
-    case: str
     items: list[dict]
-    payment: str | None
-    total: float
     expect_codes: set[str]
     expect_commands: list[str]
-    lang: str
 
 
 class OrderCases:
@@ -567,8 +559,7 @@ class OrderCases:
             valve["name"] = "Aqua Trio" if rad["connection"] == "sx" else "Aqua Duo"
             if valve["colour"] not in CAT_VALVES[valve["name"]][1]:
                 valve["colour"] = "White"
-                if case != "colour_mismatch":
-                    rad["colour"] = "White"
+                rad["colour"] = "White"
         total = order_total(items)
 
         codes = {
@@ -579,8 +570,6 @@ class OrderCases:
             "electric_valves": {"electric_valves"},
             "budget": {"budget"},
         }.get(case, set())
-        if case == "valve_colour" and valve and rad["colour"] == valve["colour"]:
-            pass  # same colour on both: only the valve colour problem
         if valve and valve["name"].startswith("Lumo") and total > 1000:
             codes = codes | {"budget"}  # the order grew past the budget limit on its own
         commands: list[str] = []
@@ -592,7 +581,7 @@ class OrderCases:
             commands.append("2-4 days" if stock else "5-7 weeks")
 
         text = self._text(items, payment, total, lang)
-        return OrderCase(text, case, items, payment, total, codes, commands, lang)
+        return OrderCase(text, items, codes, commands)
 
     def _text(self, items: list[dict], payment: str | None, total: float, lang: str) -> str:
         g, rad = self.g, items[0]
@@ -684,4 +673,4 @@ class OrderCases:
         if not wrong:
             stock = all(r["colour"] in IN_STOCK.get(r["name"], []) for r in rads)
             commands = [payment, "2-4 days" if stock else "5-7 weeks"]
-        return OrderCase(text, "multi", rads, payment, 0.0, codes, commands, lang)
+        return OrderCase(text, rads, codes, commands)
