@@ -5,12 +5,14 @@ intro: zawory
 ---
 @price Biały, Chrom = 470
 @price Czarny mat, Czarny połysk = 499
-Wszystkie części mają ten sam kolor: głowica termostatyczna, zawór termostatyczny, maskownice i złączki do Państwa rur. Tak wygląda cały zestaw:
+Tak wygląda cały zestaw:
 
 https://grzejniki-zorza.example/zawory/aqua-duo
 
-Zanim go spakujemy, chcemy wiedzieć:
+Złączki do rur i maskownice też są w pudełku, w tym samym kolorze co zawór termostatyczny i jego głowica.
 
-1. Z czego są rury: PEX 16x2 mm czy miedź 15 mm?
-2. Proszę stanąć przodem do ściany: czy rura zasilająca (ciepła) jest po lewej, czy po prawej? Głowica trafi na drugą stronę, przy rurze powrotnej.
+Zanim spakujemy zestaw, chcemy wiedzieć:
+
+1. Proszę stanąć przodem do ściany: czy rura zasilająca (ciepła) jest po lewej, czy po prawej? Głowica trafi na drugą stronę, przy rurze powrotnej.
+2. Z czego są rury: miedź 15 mm czy PEX 16x2 mm?
 @ifnocolour 3. Jaki kolor wybrać?

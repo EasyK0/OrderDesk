@@ -5,12 +5,14 @@ intro: zawory
 ---
 @price Biały, Chrom = 370
 @price Biały mat, Czarny mat = 390
-Wszystkie części mają ten sam kolor: głowica termostatyczna, termostatyczny zawór trójosiowy, zawór powrotny, maskownice i złączki do Państwa rur. Tak wygląda cały zestaw:
+Tak wygląda cały zestaw:
 
 https://grzejniki-zorza.example/zawory/aqua-trio
 
-Zanim go spakujemy, chcemy wiedzieć:
+Złączki do rur i maskownice też są w pudełku, w tym samym kolorze co oba zawory. Jeden z nich jest trójosiowy i ma głowicę termostatyczną, drugi to zawór powrotny.
 
-1. Z czego są rury: PEX 16x2 mm czy miedź 15 mm?
-2. Proszę stanąć przodem do ściany: czy rura zasilająca (ciepła) jest po lewej, czy po prawej? Głowica trafi na tę samą stronę.
+Zanim spakujemy zestaw, chcemy wiedzieć:
+
+1. Proszę stanąć przodem do ściany: czy rura zasilająca (ciepła) jest po lewej, czy po prawej? Głowica trafi na tę samą stronę.
+2. Z czego są rury: miedź 15 mm czy PEX 16x2 mm?
 @ifnocolour 3. Jaki kolor wybrać?
