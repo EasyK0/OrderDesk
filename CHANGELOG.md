@@ -5,7 +5,7 @@
 ## [0.5.7] - 2027-01-01
 
 ### Changed
-- The two sets of realistic messages (`realistic_messages.txt` and `realistic_messages_2.txt`, 66 messages) were replaced by newly written, invented messages. They were written from the category list and the demo catalogue, without looking at the rules, and scored once: 49 of 66 sorted right, 10 left as "unclear", 7 in a wrong category, no draft. The rules were not changed for them. The limit in the test is now this first score, and the seven misses stay in the set.
+- The two sets of realistic messages (`realistic_messages.txt` and `realistic_messages_2.txt`, 66 messages) were replaced by newly written, invented messages. They were written from the category list and the demo catalogue, without looking at the rules, and scored once: 49 of 66 sorted right, 10 left as "unclear", 7 in a wrong category, no draft in the inbox. The rules were not changed for them. The limit in the test is now this first score, and the seven misses stay in the set.
 - One greeting of the mail generator has no first name any more. The results of the five simulated days in the README are unchanged.
 - The notes in the test files, the generator and the README now say the same: every message in the repository is invented.
 - The README is shorter, with a CI badge and the Windows form of `ORDERDESK_DATA`. The full results moved to `docs/measured-results.md`.
@@ -13,7 +13,7 @@
 - New screenshots of the inbox, the sales document and the composer, which looked different by now. Two pictures that no page used are gone.
 
 ### Fixed
-- Sizes were never checked against the catalogue, so an order for "Vega 2999x2999" got a ready draft and could be entered as a sale. Both demo catalogues now have a fictional size range (`[sizes]`: height 400-2200 mm, width 150-1000 mm). A size outside it is flagged in the order card, gets no draft and no sales document, and the proposed reply tells the customer which sizes are possible (new sentence `size` in `replies.toml`). A size with the width written first (600x1800) is fine. A catalogue without `[sizes]` works as before. No message in the test sets, demo samples and five simulated days got a different answer.
+- Sizes were never checked against the catalogue, so an order for "Vega 2999x2999" got a ready draft and could be entered as a sale. Both demo catalogues now have a fictional size range (`[sizes]`: height 400-2200 mm, width 150-1000 mm). A size outside it is flagged in the order card, gets no draft and no sales document, and for an order the proposed reply tells the customer which sizes are possible (new sentence `size` in `replies.toml`). A size with the width written first (600x1800) is fine. A catalogue without `[sizes]` works as before. No message in the test sets, demo samples and five simulated days got a different answer.
 
 ## [0.5.6] - 2026-12-25
 

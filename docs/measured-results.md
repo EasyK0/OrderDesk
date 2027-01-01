@@ -27,7 +27,7 @@ Generated messages share the generator's habits, so the more honest numbers come
 
 | Held-out set | Before tuning | After |
 | --- | --- | --- |
-| Everyday and rarer mail (`realistic_messages.txt` and `realistic_messages_2.txt`, 66) | 49/66 sorted, 10 left as "unclear", 7 in a wrong category, 0 drafts | rules not changed |
+| Everyday and rarer mail (`realistic_messages.txt` and `realistic_messages_2.txt`, 66) | 49/66 sorted by the rules alone, 10 left as "unclear", 7 in a wrong category; 0 drafts in the inbox | rules not changed |
 | Orders (`realistic_orders.toml`, 20) | 14/20 right, 0 wrong suggestions | 20/20 |
 | Connection descriptions (`connection_descriptions.toml`, 10) | 5/10 right, 0 wrong | 10/10 |
 | Change requests (`change_messages.toml`, 12) | 11/12 | 12/12 |
@@ -37,7 +37,7 @@ Generated messages share the generator's habits, so the more honest numbers come
 | Lists, 18 of them only look like an order (`desk_round18.toml`, 32) | 11 of 14 clear orders read right, 3 drafted, 0 wrong drafts | 14 of 14, 7 drafted, 0 wrong drafts |
 | Tables with a header row, 16 of them only look like an order (`desk_round19.toml`, 30) | 13 of 14 clear orders read right, 1 drafted, 0 wrong drafts | 14 of 14, 5 drafted, 0 wrong drafts |
 
-**The 66 messages** were written in January 2027 from the list of categories and the demo catalogue only, without looking at the rules. They ramble, mix topics and have typos. The rules were not changed for them: the test keeps the first score as its limit, and the seven messages in a wrong category stay in the set. None of the 66 gets a draft, so none of the seven gets a wrong reply, but the easy ones have to be answered by a person too.
+**The 66 messages** were written in January 2027 from the list of categories and the demo catalogue only, without looking at the rules. They ramble, mix topics and have typos. The rules were not changed for them: the test keeps the first score as its limit, and the seven messages in a wrong category stay in the set. In the inbox none of the 66 gets a draft (the sales book knows none of the orders they mention), so none of the seven gets a wrong reply, but the easy ones have to be answered by a person too.
 
 **The set of 40** found the seven wrong drafts of version 0.4.2: standard replies to customers who had also asked for something else. That led to the rule that every sentence must be understood. On the 50 new messages version 0.4.2 made 4 wrong drafts and the new rule none, but it also stopped 16 of the 20 replies that would have been fine; adding everyday words brought back 11 of them. That is the intended trade: a reply that was not drafted takes a minute to write, a wrong one has to be explained to the customer.
 
