@@ -5,6 +5,7 @@
 ### Changed
 - Sample messages in the tests and the browser demo use 555 phone numbers only.
 - The browser demo is published with a notice of the licences of Pyodide and CPython.
+- The README is shorter; the code steps, the shop folder and the snippet format moved to `docs/how-it-works.md`.
 - Test sets and test files are named by subject, and the version number is only in `pyproject.toml` (`orderdesk.__version__` is gone).
 
 ## [0.5.7] - 2027-01-01

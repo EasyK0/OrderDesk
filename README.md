@@ -2,30 +2,23 @@
 
 [![CI](https://github.com/EasyK0/OrderDesk/actions/workflows/ci.yml/badge.svg)](https://github.com/EasyK0/OrderDesk/actions/workflows/ci.yml)
 
-OrderDesk is a simulation of a web shop's order desk. It sorts incoming email, reads the orders, checks them against the catalogue and drafts the routine replies from fixed snippets. Nothing is sent: every draft waits for a person.
+OrderDesk is a simulation of the order desk of a small web shop that sells radiators. It sorts incoming email, reads the orders, checks them against the catalogue and drafts the routine replies from fixed text snippets. It never sends anything: every draft waits for a person.
 
-**Try it in your browser: [easyk0.github.io/OrderDesk](https://easyk0.github.io/OrderDesk/)** (English and Polish; the same Python code, nothing to install).
+You can try it in the browser at [easyk0.github.io/OrderDesk](https://easyk0.github.io/OrderDesk/), in English or Polish. The page runs the same Python code; there is nothing to install.
 
 ![Simulated inbox: an order for a radiator that is not made with the wanted connection is stopped, with a proposed reply](docs/inbox-check.png)
 
-## Why
-
-A small web shop gets a dozen or more emails a day. Someone checks every order by hand (payment method, valves that fit, colours, products) and types it into the sales system, and most of the replies are fixed text plus a few facts. OrderDesk does that part with plain code: the same result every time, and rules that can be tested.
-
 Everything in this repository is invented: the shops ("Northwind Radiators" and the Polish "Grzejniki Zorza"), products, prices, customers and messages, the test messages included.
-
-Two words from the trade: the **connection** is the place where the pipes reach a radiator (at the side, at the bottom), and a **valve set** fits only some connections. Most order mistakes are about these two.
 
 ## What it does
 
-1. **Sorts** each message into one of 16 groups: new order, question, quote request, change, complaint, proof of payment, spam, unclear and so on.
-2. **Reads the order** in any layout: shop notification, running text, list, form, table or HTML, in English and Polish, with typos.
-3. **Checks it** against the catalogue: connection, valve set, colour, size, heater power, missing details. It also catches the customer's own mistakes, such as a phone number with a digit missing, "gmial.com", two colours for one radiator or an unusual quantity.
-4. **Drafts the reply** from snippets when nothing needs a person. Otherwise it lists the problems in plain sentences and proposes a reply that asks the customer the right question.
-5. **Enters the order** in a simulated sales system with catalogue prices. The same order is never entered twice, and a total that differs from the price list is flagged.
-6. **Follows the payment**: a bank-transfer order with no payment after 24 hours gets a reminder draft, and a proof of payment is booked only when the order number and the amount match.
+Each message goes into one of 16 groups, such as new order, question, quote request, change, complaint, proof of payment, spam or unclear. Orders are read from shop notifications, running text, lists, forms, tables and HTML, in English and Polish, also with typos.
 
-It also prices quote requests, answers catalogue questions with facts for the operator, sums up what a change request asks for, finds the failed address in a returned email and verifies the check digit of a Polish tax number (NIP). Snippets and reply texts can be changed in the panel (`/library`).
+An order is then checked against the catalogue. Most mistakes are about two things: the connection (where the pipes reach the radiator, at the side or at the bottom) and the valve set, which fits only some connections. OrderDesk also checks colour, size and heater power, asks for missing details, and notices a phone number with a digit missing, a mistyped address like "gmial.com", two colours for one radiator or an unusual quantity.
+
+If nothing is wrong, the reply is drafted. Otherwise the problems are listed in plain sentences and, where a standard question fits, a reply to the customer is proposed. A checked order can be entered in a simulated sales system with catalogue prices. The same order is never entered twice, and a total that differs from the price list is flagged. A bank-transfer order that is still unpaid after 24 hours gets a reminder draft, and a proof of payment is booked only when the order number and the amount match.
+
+Quote requests, catalogue questions, change requests, returned emails and Polish tax numbers (NIP) are handled too. The snippets and reply texts can be edited in the panel.
 
 <details>
 <summary>More screenshots</summary>
@@ -42,57 +35,31 @@ The Polish demo shop. The customer did not name the connection, only that the pi
 
 ![Polish demo: email order with the connection read from the customer's description](docs/inbox-pl.png)
 
+The composer, where a person builds an email from snippet commands:
+
+![OrderDesk composer with a warning about a budget valve set on a large order](docs/panel.png)
+
 </details>
 
-## Safety rules
+## When it stops
 
-A wrong reply costs more than a missing one, so the desk stops when it is not sure. All of this is covered by tests:
+A wrong reply costs more than a missing one, so OrderDesk leaves the message to a person when it is not sure. The tests cover these rules:
 
+- A draft is made only when every sentence was understood. An order that ends with "can the courier carry it upstairs?" goes to a person, with that sentence quoted.
 - Spam, empty, unclear and "will get back" messages never get a draft, and neither does an order with a problem, a missing product detail or no payment method.
-- A draft is made only when every sentence was understood. An order with "can the courier carry it upstairs?" at the end goes to a person, with that sentence quoted.
-- A message that matches nothing well goes to "unclear" instead of a wrong guess.
-- A typo is only corrected in words of five letters or more and is always shown as a note. A mistyped colour finish ("white mtat") is asked for, never read as the shorter colour.
+- A message that matches no group well is marked "unclear".
+- A corrected typo is always shown as a note. A mistyped colour finish ("white mtat") is asked for, never read as the shorter colour.
 - In a list, a line that fits two products, or repeats a detail with another value, stops the draft.
-- Unknown input (binary, emoji, 200,000 characters, a repeated word) never crashes and never gets a draft.
 
 ## Measured results
 
-| What was measured | Result |
-| --- | --- |
-| Five simulated days of 1,000 generated messages | 99.6-99.9% sorted right, 495 of 495 planted order mistakes caught, 0 wrong drafts |
-| 66 everyday messages the rules had never seen | 49 sorted right by the rules alone, 10 left as "unclear", 7 in a wrong category; 0 drafts in the inbox |
-| 50 everyday messages, before and after tuning | 31, then 48 sorted right; 0 wrong drafts both times |
-| 46 clear orders written as lists, forms and tables, before and after tuning | 36, then 46 read right; 0 wrong drafts both times |
+Over five simulated days of 1,000 generated messages, 99.6-99.9% were sorted right, all 495 planted order mistakes were caught and no draft was wrong. Generated messages share the habits of their generator, so separate sets say more about new mail: of 66 everyday messages the rules had never seen, 49 were sorted right by the rules alone, 10 were left as "unclear" and 7 went to a wrong category, with 0 drafts in the inbox.
 
-Generated messages share the habits of their generator, so the second row says more about new mail than the first. The sets are small and made up: they show the method, not a guarantee. [All sets, and what each one changed in the program](docs/measured-results.md).
+The sets are small and made up: they show the method, not a guarantee. [All sets, before and after tuning](docs/measured-results.md).
 
-## How it works
+## Install and run
 
-Python 3.11+ and its standard library (`re`, `tomllib`, `sqlite3`), Flask for the local panel, plain HTML and JavaScript for the pages, pytest and ruff in GitHub Actions. The browser demo runs the same package with [Pyodide](https://pyodide.org) on GitHub Pages.
-
-| Step | Files |
-| --- | --- |
-| HTML and tables become plain lines | [`plain.py`](orderdesk/plain.py), [`tables.py`](orderdesk/tables.py) |
-| Weighted phrases pick the category; quoted replies are ignored | [`triage.py`](orderdesk/triage.py) |
-| Products and their details are found anywhere in the text and checked | [`extract.py`](orderdesk/extract.py) |
-| Sentences that nothing accounts for are found | [`unread.py`](orderdesk/unread.py) |
-| All of it is joined: draft, proposed reply or no reply | [`desk.py`](orderdesk/desk.py), [`composer.py`](orderdesk/composer.py) |
-| Orders, payments and reminders | [`sales.py`](orderdesk/sales.py) |
-| Messages with known answers, and the scored day | [`mailgen.py`](orderdesk/mailgen.py), [`simulate.py`](orderdesk/simulate.py) |
-| Panel and browser demo | [`app.py`](orderdesk/app.py), [`web-demo/`](web-demo/README.md) |
-
-A shop is a folder, so the same code runs both demo shops ([`data/demo`](data/demo), [`data/demo-pl`](data/demo-pl)):
-
-- `shop.toml`: name, language, email style, rule limits, colour aliases.
-- `catalog.toml`: models with connections and stock colours, size range, valve sets, prices, questions to ask, lead times.
-- `triage.toml`: categories with weighted phrases, payment words, and the everyday words a message may contain and still get a draft.
-- `replies.toml`: proposed replies and one sentence per problem, with `{placeholders}`.
-- `snippets/*.txt`: the texts of the emails, one command per file.
-- `inbox/*.txt`: labelled demo messages.
-
-Your own shop folder can go in `data/private/`, which is git-ignored.
-
-## Install
+You need Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/EasyK0/OrderDesk.git
@@ -100,18 +67,18 @@ cd OrderDesk
 python -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
+python -m orderdesk serve
 ```
 
-## Use
+The panel answers only on this computer: the composer at http://127.0.0.1:5050, the simulated inbox at `/inbox` and the snippet editor at `/library`.
 
 ```bash
-python -m orderdesk serve              # http://127.0.0.1:5050 (composer), /inbox (simulated inbox)
-python -m orderdesk simulate           # a fictional day, scored
-python -m orderdesk "paid trio white 2 weeks"
-python -m orderdesk check              # validate the shop data
+python -m orderdesk simulate                   # a fictional day, scored
+python -m orderdesk "paid trio white 2 weeks"  # one email from snippet commands
+python -m orderdesk check                      # validate the shop data
 ```
 
-The Polish demo shop is another data folder:
+A shop is a folder of text files, so the same code runs both demo shops. The Polish one is chosen with an environment variable:
 
 ```bash
 ORDERDESK_DATA=data/demo-pl python -m orderdesk serve              # Linux, macOS
@@ -121,28 +88,7 @@ ORDERDESK_DATA=data/demo-pl python -m orderdesk serve              # Linux, macO
 $env:ORDERDESK_DATA = "data/demo-pl"; python -m orderdesk serve    # Windows PowerShell
 ```
 
-### The composer
-
-Type `transfer duo black matt 3-5 weeks` and you get a finished, formatted email: the bank-transfer order opening, the valve-set introduction, only the black matt price line, the lead time in red, the order desk contact and the sign-off. Snippets are pasted word for word; your facts only select or fill in parts of them. Anything the composer cannot decide becomes a warning, never a guess.
-
-![OrderDesk composer with a warning about a budget valve set on a large order](docs/panel.png)
-
-A snippet is a text file with a short header:
-
-```text
-kind: valves
-summary: Aqua Duo thermostatic set, 50 mm centre connection
-name: Aqua Duo All-in-One valve set
-intro: valves
----
-@price White, Chrome = 470
-@price Black Matt, Black Gloss = 499
-Have a look at the set:
-...
-@ifnocolour 3. Which colour would you like?
-```
-
-In the text `**bold**` is bold and `!!text!!` is red bold.
+[How it works](docs/how-it-works.md) describes the steps in the code, the files of a shop folder and the snippet format.
 
 ## Tests
 
@@ -150,8 +96,12 @@ In the text `**bold**` is bold and `!!text!!` is red bold.
 ruff check . && ruff format --check . && pytest -q
 ```
 
-About 1,300 tests. CI runs them on Python 3.11, 3.13 and 3.15. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+There are about 1,300 tests. GitHub Actions runs them on Python 3.11, 3.13 and 3.15. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## Built with
+
+Python and its standard library (`re`, `tomllib`, `sqlite3`), [Flask](https://flask.palletsprojects.com) for the local panel, plain HTML and JavaScript for the pages, pytest and ruff. The [browser demo](web-demo/README.md) runs on [Pyodide](https://pyodide.org).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The published browser demo also contains files of Pyodide (MPL-2.0) and CPython (PSF licence), see [web-demo/README.md](web-demo/README.md).
