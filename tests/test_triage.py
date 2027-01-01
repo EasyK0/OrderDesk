@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from orderdesk.desk import Desk
+from orderdesk.sales import SalesBook
 from orderdesk.snippets import load_shop
 from orderdesk.triage import classify, load_rules
 
@@ -106,6 +107,11 @@ def test_realistic_message_is_acceptable_or_unclear(allowed, message, ctx):
 def test_realistic_accuracy(ctx):
     right = sum(classify(message, *ctx).category in allowed for allowed, message in REALISTIC)
     assert right >= 49  # of 66: the first score, see MISSED
+
+
+def test_a_realistic_message_gets_no_draft_in_the_inbox(ctx):
+    desk = Desk(*ctx, book=SalesBook(":memory:"))  # like the panel: the sales book knows none of these orders
+    assert [i for i, (_, message) in enumerate(REALISTIC) if desk.process(message).draft_text] == []
 
 
 def test_a_realistic_message_in_a_wrong_category_gets_no_draft(ctx):

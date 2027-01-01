@@ -60,7 +60,7 @@ A wrong reply costs more than a missing one, so the desk stops when it is not su
 | What was measured | Result |
 | --- | --- |
 | Five simulated days of 1,000 generated messages | 99.6-99.9% sorted right, 495 of 495 planted order mistakes caught, 0 wrong drafts |
-| 66 everyday messages the rules had never seen | 49 sorted right, 10 left as "unclear", 7 in a wrong category, 0 drafts |
+| 66 everyday messages the rules had never seen | 49 sorted right by the rules alone, 10 left as "unclear", 7 in a wrong category; 0 drafts in the inbox |
 | 50 everyday messages, before and after tuning | 31, then 48 sorted right; 0 wrong drafts both times |
 | 46 clear orders written as lists, forms and tables, before and after tuning | 36, then 46 read right; 0 wrong drafts both times |
 
