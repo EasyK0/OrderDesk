@@ -48,7 +48,7 @@ bottom50 = ["rozstaw 50", "rozstaw 5 cm", "50 mm od siebie", "5 cm od siebie", "
 side = ["z boku", "po bokach", "z obu stron", "po obu stronach", "na bokach", "from the sides", "on both sides",
         "at both sides", "at the sides"]
 
-# What to ask the customer when something is missing ("Ask the customer about: ...").
+# What to ask the customer when something is missing ("We still need ...").
 # One line per thing, asked only when that product needs it and the message does not say it.
 [questions]
 size = "the size"
