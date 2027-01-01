@@ -88,7 +88,7 @@ def _rows(name):
 
 
 REALISTIC = _rows("realistic_messages.txt") + _rows("realistic_messages_2.txt")
-# Scored once with rules that had never seen these messages: 49 of 66 right, 10 in "unclear" and these
+# Scored once with rules that were not tuned on these messages: 49 of 66 right, 10 in "unclear" and these
 # seven in a wrong category. The rules were not changed for them, so the misses stay in the set.
 MISSED = {0, 10, 39, 43, 48, 50, 53}
 

@@ -1,4 +1,4 @@
-# Second set of invented messages, written the same way: shorter, with more of the rarer categories.
+# Second set: shorter, with more of the rarer categories.
 # Format as realistic_messages.txt. Never used to tune the rules.
 quote,question | Good afternoon, we are opening a small guest house with six bathrooms and would like the same radiator in each one, probably the Vega in white matt, roughly 1500 by 500. Could you tell me what six of them would cost with valves included, whether you deliver to one address in two batches, and if the lead time is the same for all of them? Our builder needs an answer from us by the end of the month.
 waiting | Dzień dobry,\n\ndziękuję za ofertę, muszę to jeszcze przegadać z żoną i z kierownikiem budowy.\nNajwcześniej po weekendzie dam znać, co wybieramy.\n\nKrzysztof Wzorcowy

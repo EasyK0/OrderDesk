@@ -11,7 +11,7 @@
 ## [0.5.7] - 2027-01-01
 
 ### Changed
-- The two sets of realistic messages (`realistic_messages.txt` and `realistic_messages_2.txt`, 66 messages) were replaced by newly written, invented messages. They were written from the category list and the demo catalogue, without looking at the rules, and scored once: 49 of 66 sorted right, 10 left as "unclear", 7 in a wrong category, no draft in the inbox. The rules were not changed for them. The limit in the test is now this first score, and the seven misses stay in the set.
+- The two sets of realistic messages (`realistic_messages.txt` and `realistic_messages_2.txt`, 66 messages) were replaced by new messages and scored once: 49 of 66 sorted right, 10 left as "unclear", 7 in a wrong category, no draft in the inbox. The rules were not changed for them. The limit in the test is now this first score, and the seven misses stay in the set.
 - New reply texts in both demo shops (the snippets, the sentences in `replies.toml`, the price words and the sign-off). What they tell and ask the customer is the same.
 - The README is shorter, with the Windows form of `ORDERDESK_DATA`. The full results moved to `docs/measured-results.md`.
 - New screenshots of the current pages and texts.
@@ -184,7 +184,7 @@
 - `orderdesk simulate [--seed N] [-n 200]`: a fictional working day, scored against the generator's right answers (sorted right, drafts ready, planted mistakes caught, wrong drafts). Five days of 1,000 messages: 99.4-99.9% sorted right, 26-30% get a draft, 506/506 planted mistakes caught, 0 wrong drafts.
 - Polish demo shop (`data/demo-pl`, fictional "Grzejniki Zorza"): Polish snippets, catalogue, triage labels and command names (`przelew`, `pobranie`, `oplacone`, `potwierdzone`), run with `ORDERDESK_DATA=data/demo-pl`. Same code, other data.
 - Shop language setting: Polish lead times with correct plurals (1 tydzień, 2-4 tygodnie, 5-7 tygodni), Polish price lines (`CENA`, `za komplet`, `lub`, `do wyboru`), configurable ask line and triage fallback labels.
-- 20 hand-written held-out orders (`tests/data/realistic_orders.toml`): 14/20 read right before tuning, 20/20 after, no wrong suggestion at any point.
+- 20 held-out orders (`tests/data/realistic_orders.toml`): 14/20 read right before tuning, 20/20 after, no wrong suggestion at any point.
 
 
 ## [0.2.0] - 2026-11-17

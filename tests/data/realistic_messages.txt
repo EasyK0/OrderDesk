@@ -1,4 +1,4 @@
-# Invented messages, written for this repository from the category list and the demo catalogue only.
+# Everyday messages with fictional customers and products.
 # Format: allowed categories (comma separated, first = best) | message. "\n" means a new line.
 # Long, rambling, multi-topic and badly typed on purpose. Never used to tune the rules.
 details,order_request | Dzień dobry,\npo wczorajszym telefonie przesyłam to, czego brakowało:\n\n- Vega 1400x500, biały mat\n- podłączenie dolne środkowe, zasilanie od prawej strony patrząc na grzejnik\n- rury idą z podłogi, nie ze ściany\n- rurki miedziane 15\n- zawory Aqua Duo, zwykłe białe\n\nGdyby trzeba było coś jeszcze, proszę dzwonić po 16, bo wcześniej jestem na hali i nic nie słyszę.\nZofia Zmyślona, tel. 555 010 201

@@ -8,7 +8,7 @@ You can try it in the browser at [easyk0.github.io/OrderDesk](https://easyk0.git
 
 ![Simulated inbox: an order for a radiator that is not made with the wanted connection is stopped, with a proposed reply](docs/inbox-check.png)
 
-Everything in this repository is invented: the shops ("Northwind Radiators" and the Polish "Grzejniki Zorza"), products, prices, customers and messages, the test messages included.
+The data in this repository is fictional: the shops ("Northwind Radiators" and the Polish "Grzejniki Zorza"), products, prices, and the customers in the messages.
 
 ## What it does
 
@@ -53,7 +53,7 @@ A wrong reply costs more than a missing one, so OrderDesk leaves the message to 
 
 ## Measured results
 
-Over five simulated days of 1,000 generated messages, 99.6-99.9% were sorted right, all 495 planted order mistakes were caught and no draft was wrong. Generated messages share the habits of their generator, so separate sets say more about new mail: of 66 everyday messages the rules had never seen, 49 were sorted right by the rules alone, 10 were left as "unclear" and 7 went to a wrong category, with 0 drafts in the inbox.
+Over five simulated days of 1,000 generated messages, 99.6-99.9% were sorted right, all 495 planted order mistakes were caught and no draft was wrong. Generated messages share the habits of their generator, so separate sets say more about new mail: of 66 everyday messages the rules were not tuned on, 49 were sorted right by the rules alone, 10 were left as "unclear" and 7 went to a wrong category, with 0 drafts in the inbox.
 
 The sets are small and made up: they show the method, not a guarantee. [All sets, before and after tuning](docs/measured-results.md).
 

@@ -1,4 +1,4 @@
-# Hand-written order emails, written before the order reader was tuned on them.
+# Order emails, scored before the order reader was tuned on them.
 # Fictional people and data. Each case says what a careful person would read
 # from it. `commands = []` means the reader must not suggest a reply.
 # `radiators` lists [model, size, colour, connection]; "" means not stated.

@@ -1,6 +1,6 @@
 # Measured results
 
-How well OrderDesk sorts mail, reads orders and avoids wrong replies, and how that was measured. All messages are invented. A short version is in the [README](../README.md#measured-results).
+How well OrderDesk sorts mail, reads orders and avoids wrong replies, and how that was measured. The customers in the messages are fictional. A short version is in the [README](../README.md#measured-results).
 
 ## Simulated days
 
@@ -32,12 +32,12 @@ Generated messages share the generator's habits, so the more honest numbers come
 | Connection descriptions (`connection_descriptions.toml`, 10) | 5/10 right, 0 wrong | 10/10 |
 | Change requests (`change_messages.toml`, 12) | 11/12 | 12/12 |
 | Customers who add something (`orders_with_extras.toml`, 40) | 17/40 sorted, 7 wrong drafts | 40/40, 0 wrong drafts |
-| Everyday mail, written without seeing the rules (`everyday_mail.toml`, 50) | 31/50 sorted, 0 wrong drafts, 4 of 20 possible drafts made | 48/50, 0 wrong drafts, 16 of 20 made |
+| Everyday mail (`everyday_mail.toml`, 50) | 31/50 sorted, 0 wrong drafts, 4 of 20 possible drafts made | 48/50, 0 wrong drafts, 16 of 20 made |
 | Orders as a list or a form (`orders_as_lists.toml`, 24) | 12 of 18 clear orders read right, 2 drafted, 0 wrong drafts | 18 of 18, 16 drafted, 0 wrong drafts |
 | Lists, 18 of them only look like an order (`lists_and_lookalikes.toml`, 32) | 11 of 14 clear orders read right, 3 drafted, 0 wrong drafts | 14 of 14, 7 drafted, 0 wrong drafts |
 | Tables with a header row, 16 of them only look like an order (`orders_as_tables.toml`, 30) | 13 of 14 clear orders read right, 1 drafted, 0 wrong drafts | 14 of 14, 5 drafted, 0 wrong drafts |
 
-**The 66 messages** were written in January 2027 from the list of categories and the demo catalogue only, without looking at the rules. They ramble, mix topics and have typos. The rules were not changed for them: the test keeps the first score as its limit, and the seven messages in a wrong category stay in the set. In the inbox none of the 66 gets a draft (the sales book knows none of the orders they mention), so none of the seven gets a wrong reply, but the easy ones have to be answered by a person too.
+**The 66 messages** were added in January 2027. They ramble, mix topics and have typos. The rules were not changed for them: the test keeps the first score as its limit, and the seven messages in a wrong category stay in the set. In the inbox none of the 66 gets a draft (the sales book knows none of the orders they mention), so none of the seven gets a wrong reply, but the easy ones have to be answered by a person too.
 
 **The set of 40** found the seven wrong drafts of version 0.4.2: standard replies to customers who had also asked for something else. That led to the rule that every sentence must be understood. On the 50 new messages version 0.4.2 made 4 wrong drafts and the new rule none, but it also stopped 16 of the 20 replies that would have been fine; adding everyday words brought back 11 of them. That is the intended trade: a reply that was not drafted takes a minute to write, a wrong one has to be explained to the customer.
 
