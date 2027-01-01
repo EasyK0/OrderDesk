@@ -168,7 +168,7 @@ def test_ask_line_lists_only_what_is_missing(reader):
     card = reader.card(
         "Zamawiam Vega 1800x600, boczne, przelew. Tel. 555 123 456, adres: ul. Testowa 1, Testowo"
     )
-    assert card.ask_sentence == "Please also let us know the colour."
+    assert card.ask_sentence == "We still need the colour."
 
 
 def test_ask_line_for_valves_with_fittings(reader):

@@ -3,6 +3,8 @@ summary: Order sent, cash on delivery
 default_lead_time: 5-7 weeks
 footer: contact
 ---
-Dear Customer,
+Hello,
 
-Thank you for shopping with us. Your order is attached. Please check your details and the ordered items carefully. If everything is correct, reply to this message to confirm the order so that we can start it. The amount will be collected when the goods arrive. !!Lead time is about {lead_time}.!!
+We start on your order only after you say yes, so please open the attachment. It shows what we have entered. Is everything you wanted in it, and did we get your contact details right? Then just answer this email and say that you confirm. If something is off, tell us what to change.
+
+There is nothing to pay now: the courier takes the money at your door. !!Please allow about {lead_time} for the order.!!

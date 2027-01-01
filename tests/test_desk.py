@@ -113,7 +113,7 @@ def test_fittings_are_not_asked_twice(desk):
         "1 x Aqua Trio valve set, white\nPayment method: Bank transfer\nTotal: 900.00 PLN"
     )
     assert r.commands == ["transfer", "trio", "white", "2-4 days"]
-    assert "PEX-AL" not in r.ask and "the fitting type" in r.draft_text
+    assert "PEX-AL" not in r.ask and "What are your pipes made of" in r.draft_text
 
 
 ROUND9 = __import__("tomllib").loads(

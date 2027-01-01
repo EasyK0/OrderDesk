@@ -34,14 +34,14 @@ PAYMENTS = {
 
 SHOP_QUOTE_PL = (
     "\n\nW dniu {date} o 13:43 Northwind Radiators <orders@northwind-radiators.example> napisał:\n"
-    "> Szanowni Państwo\n> Dziękujemy za dokonanie zakupów w naszym sklepie internetowym. W załączniku wysyłam "
-    "zamówienie. Nowe zamówienie, numer zamówienia {no}. Sposób płatności: przelew. Proszę o potwierdzenie.\n"
-    "> Grzejnik to nie wszystko, polecam zestaw zaworów. Czy mam dodać zawory? Wycena ile kosztuje dostawa?\n"
+    "> Dzień dobry,\n> bez Państwa zgody niczego nie zaczynamy. Nowe zamówienie, numer zamówienia {no}. Sposób "
+    "płatności: przelew. W odpowiedzi wystarczy jedno słowo: potwierdzam.\n"
+    "> Woda dopływa do grzejnika przez zawory. Czy dodać zestaw? Wycena: ile kosztuje dostawa?\n"
 )
 SHOP_QUOTE_EN = (
     "\n\nOn Tue, {date} at 13:43, Northwind Radiators <orders@northwind-radiators.example> wrote:\n"
-    "> Dear Customer, your order is attached. New order no. {no}. Payment method: bank transfer.\n"
-    "> Please confirm the order. Do you need a quote for valves? Which valves would you like?\n"
+    "> Hello,\n> We start on your order only after you say yes. New order no. {no}. Payment method: bank transfer.\n"
+    "> Just say that you confirm the order. Do you need a quote for valves? Which valves would you like?\n"
 )
 
 

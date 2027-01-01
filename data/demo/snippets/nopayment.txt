@@ -2,6 +2,6 @@ kind: text
 summary: Payment reminder
 standalone: true
 ---
-Hello,
+Hi,
 
-We have not booked a payment for your radiator order yet. Have you already made the transfer? Should we cancel the order?
+Your order is on hold: no money for it has reached our account so far. Is a transfer on its way, or would you rather cancel?

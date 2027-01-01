@@ -2,7 +2,7 @@
 # and products. It shows that the engine runs on data: same code, other language.
 [shop]
 name = "Grzejniki Zorza"
-sign_off = "Pozdrawiam"
+sign_off = "Z pozdrowieniami"
 currency = "PLN"
 language = "pl"
 
@@ -24,7 +24,7 @@ unpaid_reminder = "nieoplacone"
 default_time_unit = "weeks"
 
 [texts]
-ask_prefix = "Proszę jeszcze o informację:"
+ask_prefix = "W odpowiedzi prosimy podać:"
 ask_and = "oraz"
 order_ref = "Numer zamówienia: {order_no}, kwota: {total} zł."
 quote_line = "{item}: {price} zł brutto/szt., czas realizacji {lead}"

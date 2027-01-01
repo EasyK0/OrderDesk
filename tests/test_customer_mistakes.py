@@ -91,7 +91,7 @@ def test_bounce_quoting_our_order_email_is_still_a_bounce(desk):
     text = (
         "Delivery Status Notification (Failure)\nYour message wasn't delivered to ewa@exmaple.com.\n\n"
         "----- Original message -----\nFrom: orders@northwind-radiators.example\n"
-        "Subject: Your order 18400\nThank you for your order. Please pay by bank transfer."
+        "Subject: Your order 18400\nWe start on your order when your bank transfer arrives."
     )
     assert desk.process(text).triage.category == "bounce"
 
@@ -206,7 +206,7 @@ def test_unpaid_transfer_gets_a_reminder_after_24_hours():
     assert desk.reminders(datetime(2026, 11, 6, 14, 29)) == []
     [row] = desk.reminders(datetime(2026, 11, 6, 14, 30))
     assert row["order_no"] == "18400" and row["hours"] == 24
-    assert "Should we cancel the order?" in row["draft_text"]
+    assert "would you rather cancel?" in row["draft_text"]
     assert "Order number: 18400, amount: 519.99 PLN." in row["draft_text"]
 
 

@@ -3,4 +3,4 @@ summary: Faktura: niepoprawny NIP
 ---
 Dzień dobry,
 
-dziękujemy za dane do faktury.
+przygotowywaliśmy już Państwa fakturę, ale zatrzymał nas jeden numer.

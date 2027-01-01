@@ -2,6 +2,6 @@ kind: text
 summary: Customer confirmed, order passed on
 standalone: true
 ---
-Hello,
+Hi,
 
-Thank you for the confirmation. Your order has been passed to our order desk. For questions about the status of your order, contact our order desk at orders@northwind-radiators.example or call 555 010 200.
+Got it, and noted. Your order is now in the hands of the order desk. If you would like to hear how it is going, write to orders@northwind-radiators.example or ring 555 010 200.

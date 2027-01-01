@@ -1,6 +1,6 @@
 kind: text
 summary: Questions before the order goes ahead
 ---
-Hello,
+Hi,
 
-thank you for your order. Before we pass it on, please let us know:
+Your order has arrived. We went through it and found something to clear up with you first.

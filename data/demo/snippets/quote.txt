@@ -1,6 +1,6 @@
 kind: text
 summary: Quote from the price list (prices are filled in by the desk)
 ---
-Hello,
+Hi,
 
-thank you for your enquiry. Prices from our price list:
+This is what the products you asked about cost at our list prices:

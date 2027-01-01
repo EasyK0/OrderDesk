@@ -1,4 +1,4 @@
 kind: footer
 summary: Koniec wyceny: jak zamówić
 ---
-Jeśli wycena Państwu odpowiada, wystarczy odpisać na tego maila z wybranym sposobem płatności, numerem telefonu i adresem dostawy, a przygotujemy zamówienie.
+Chcą Państwo zamówić? Prosimy wtedy napisać trzy rzeczy: dokąd wysłać paczkę, jak chcą Państwo zapłacić i pod jaki numer może zadzwonić kurier. Zamówienie wypiszemy my.

@@ -4,4 +4,4 @@ standalone: true
 ---
 Dzień dobry,
 
-dziękuję za potwierdzenie. Zamówienie zostało przekazane do realizacji. W sprawie statusu zamówienia prosimy o kontakt z działem zamówień: zamowienia@grzejniki-zorza.example, tel. 555 020 300.
+potwierdzenie do nas dotarło i zamówieniem zajmuje się już dział zamówień. Tam też dowiedzą się Państwo, na jakim jest etapie: tel. 555 020 300 albo zamowienia@grzejniki-zorza.example.

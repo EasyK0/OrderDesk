@@ -1,6 +1,6 @@
 kind: text
 summary: Payment: the amount does not match
 ---
-Hello,
+Hi,
 
-thank you for your payment.
+Your transfer has arrived, but the sum is not the one we expected.

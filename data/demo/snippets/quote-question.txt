@@ -1,6 +1,6 @@
 kind: text
 summary: A quote needs more details
 ---
-Hello,
+Hi,
 
-thank you for your enquiry. To prepare the quote I need a few more details.
+We would like to give you a price, but your message does not say everything we need for it.

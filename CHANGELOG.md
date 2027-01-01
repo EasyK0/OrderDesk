@@ -6,6 +6,7 @@
 
 ### Changed
 - The two sets of realistic messages (`realistic_messages.txt` and `realistic_messages_2.txt`, 66 messages) were replaced by newly written, invented messages. They were written from the category list and the demo catalogue, without looking at the rules, and scored once: 49 of 66 sorted right, 10 left as "unclear", 7 in a wrong category, no draft in the inbox. The rules were not changed for them. The limit in the test is now this first score, and the seven misses stay in the set.
+- The reply texts of both demo shops (the snippets, the sentences in `replies.toml`, the price words and the sign-off) are written anew. What they tell and ask the customer is the same.
 - One greeting of the mail generator has no first name any more. The results of the five simulated days in the README are unchanged.
 - The notes in the test files, the generator and the README now say the same: every message in the repository is invented.
 - The README is shorter, with a CI badge and the Windows form of `ORDERDESK_DATA`. The full results moved to `docs/measured-results.md`.
