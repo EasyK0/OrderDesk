@@ -77,7 +77,7 @@ Generated messages share the generator's habits, so the more honest numbers come
 | Orders (`tests/data/realistic_orders.toml`, 20) | 14/20 right, 0 wrong suggestions | 20/20 |
 | Connection descriptions (10) | 5/10 right, 0 wrong | 10/10 |
 | Change requests (12) | 11/12 | 12/12 |
-| Realistic messages, set 2 (30) | 15/30 sorted, 1 wrong | 30/30 |
+| Everyday and rarer mail (`realistic_messages.txt` and `realistic_messages_2.txt`, 66) | 49/66 sorted, 10 left as "unclear", 7 in a wrong category, 0 drafts | rules not changed |
 | Customers who add something (`desk_round15.toml`, 40) | 17/40 sorted, 7 wrong drafts | 40/40, 0 wrong drafts |
 | Everyday mail, written without seeing the rules (`desk_round16.toml`, 50) | 31/50 sorted, 0 wrong drafts, 4 of 20 possible drafts made | 48/50, 0 wrong drafts, 16 of 20 made |
 | Orders as a list or a form (`desk_round17.toml`, 24) | 12 of 18 clear orders read right, 2 drafted, 0 wrong drafts | 18 of 18, 16 drafted, 0 wrong drafts |

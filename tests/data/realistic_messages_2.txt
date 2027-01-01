@@ -1,32 +1,32 @@
-# Second held-out set: paraphrased from a fresh sample of real order-desk mail, fictional details.
-# Written before the rules for these message types existed. Format as realistic_messages.txt.
-quote,question | Dzień dobry, szukam grzejnika dekoracyjnego do sypialni 25 m2, wysokość pomieszczenia ok. 2,5 m. Biały, poziomy, przyłącze prawe dolne (rozstaw 50 mm). Dom ogrzewany gazem. Czy ten grzejnik sprawdzi się w takiej przestrzeni? https://northwind-radiators.example/atlas-592 Jeśli tak, jaki będzie koszt i czas oczekiwania?
-waiting | Dzień dobry,\n\nDziękuję bardzo za odpowiedź i wskazówki. Muszę potwierdzić informacje u wykonawcy i wrócę do Państwa po ustaleniu wszystkich kwestii.\n\nPozdrawiam,
-order_request,invoice | Witam\nNawiązując do rozmowy telefonicznej proszę o zamówienie. Grzejnik + zestaw Aqua Duo w kolorze heban, podejście środkowe (zasilanie po prawej, gałka po lewej). Proszę o fakturę imienną.
-details,quote | Dzień dobry,\nTak, 55°C w sezonie grzewczym potwierdzone.\nDoprecyzowując, proszę o podłączenie lewe boczne z odpowietrznikiem po prawej stronie.\n\nwt., 13 paź 2026, 13:26 użytkownik Northwind Radiators <orders@northwind-radiators.example> napisał:\nDzień dobry,\nCzy jest Pan pewien, że temperatura zasilania z sieci miejskiej wynosi 55°C? Proszę o wycenę.
-confirmation,order_request | Dzień dobry!\nPotwierdzam, że na przesłanym zamówieniu jest właściwy grzejnik.\nMam pytanie o zawieszki, będą mi potrzebne. Jeśli to odrębne zamówienie, to zamawiam. Zawory instalator ma.
-details,order_request,invoice | Dzień dobry ,\nJestem po rozmowie z hydraulikiem.\nZamawiamy zawory Aqua Trio chrom, podłączenia jak do PEX 16. Hydraulik sam zamówi adaptery.\nCzekam na fakturę i numer konta do opłaty zamówienia.\n\nPozdrawiam,\nIwona Mock\n\nSent from my iPhone\n\nOn 26 Oct 2026, at 08:44, Northwind Radiators <orders@northwind-radiators.example> wrote:\n\nDzień dobry, w porządku, czekam w takim razie na wiadomość po spotkaniu z hydraulikiem.
-order_request,question | Dzień dobry,\n\nChciałabym zakupić u Państwa grzejnik do łazienki, dokładnie taki: Lyra 1390x500 kolor Soft 9005. Znalazłam go na stronie: https://northwind-radiators.example/lyra-1390\nChciałabym tylko potwierdzić, że to ten, zanim złożę zamówienie. Potrzebowałabym też zaworów.
-chase | Dzień dobry,\nCzy mogę prosić o odpowiedź w sprawie zaworów i koloru grzejników?\nPozdrawiam
-discount,quote | Witam. Jestem mocno zainteresowany zakupem grzejnika. Czy jest szansa na rabat? Czy zamknąłbym się w cenie 550 zł z wysyłką za pobraniem?
-question | Dzień dobry! Mam pytanie, jaką moc grzałki wybrać przy grzejniku drabinkowym o szerokości ok. 55 cm i wysokości 122 cm?
-change | Dzień dobry Panie Dawidzie,\n\nDopisze mi Pan jeszcze do zamówienia komplet jak na załączonych zdjęciach?
-payment | Hello,\n\nThank you, I made a payment of 111 EUR, it should arrive today or tomorrow.\n\nBest regards,
-unclear,question | Dzień dobry Panie Dawidzie, proszę o ważną informację, kiedy był zakupiony ten grzejnik Atlas? To ważne z powodu różnicy w produkcji, jeśli był kupiony w tym roku, to będzie inny indeks.
-quote | Dzień dobry,\nPotrzebuję grzejników widocznych na zdjęciach w załączniku w kolorze Blush. Mogłabym prosić o wycenę wraz z zaworami i orientacyjny czas realizacji?\nPozdrawiam
-waiting | Dzień dobry ,\nDziękuję za wiadomość. Będę widziała się z hydraulikiem we wtorek. Odezwę się, jak tylko będę miała konkretne informacje.\nPozdrawiam ,
-waiting,change | Dzień dobry,\n\nCo do droższych zaworów to odpada, to już zaporowa cena. Kolor zostaje Quartz 1. Co do kolorów zaworów proszę dać mi jeszcze chwilę.\nPozdrawiam
-question | Dzień dobry, jestem zainteresowana zakupem grzejników Sigma elektrycznych i mam pytanie, jaka jest różnica między modelem DW a V? Czy macie Państwo możliwość dostarczenia towaru do sklepu stacjonarnego, żeby odebrać go na miejscu?
-question | Dzień dobry,\nCzy mają Państwo zdjęcie grzejnika Sigma w kolorze niebieskim? Jaki będzie czas realizacji przy kolorze z palety RAL? Czy taki grzejnik nadaje się do łazienki?\nDziękuję.
-order_request,question | Dzień dobry,\n\nnic nie szkodzi :) Poproszę ten trójnik. Poproszę też o wysyłkę grzejnika i grzałki w najszybszym możliwym terminie. Trójnik mogę odebrać sam albo poproszę o wysyłkę, gdy się pojawi.\n\nKiedy możecie wysłać grzejnik i grzałkę?
-question,unclear | Dzień dobry,\n\nDziękuję za odpowiedź. Szukam rozwiązania dla salonu z aneksem kuchennym, dwoma dużymi oknami od podłogi i ścianą telewizyjną. W projekcie grzejnik jest za sofą. Nie widzę tam miejsca, szukam innego rozwiązania. Czy jest jakiś grzejnik, który zmieści się pod oknem o wysokości 20 cm?
-chase | Dzień dobry, piszę ponownie, bo nie dostałem odpowiedzi na poprzedniego maila w sprawie wyceny. Czy jest jakaś informacja?
-chase,payment | Dzień dobry, minął tydzień od wpłaty, a nie mam informacji o wysyłce. Kiedy grzejnik zostanie wysłany?
-discount | Dzień dobry, czy przy zakupie trzech grzejników mogę liczyć na jakąś zniżkę? Widziałem je taniej w innym sklepie.
-waiting | Dziękuję, przemyślę to i dam znać.
-change | Dzień dobry, proszę jeszcze dodać do zamówienia zestaw zawiesi. Dopłacę przelewem.
-question | Hello, is the Atlas radiator suitable for a bathroom? And can it be painted in a RAL colour?
-complaint | Dzień dobry, po zamontowaniu grzejnik ma przeciek przy zaworze powrotnym. Hydraulik twierdzi, że to wada gwintu. Proszę o informację, co dalej.
-spam | Dzień dobry, w imieniu firmy Demo Leasing oferujemy finansowanie dla sklepów internetowych. Decyzja w 24h, bez zaświadczeń. Zapraszam do rozmowy, kliknij tutaj.
-spam | Hi, I noticed your website has several SEO issues. I can fix them for a small fee. Can I send you a free report?
-order | Nowe zamówienie nr 10702\nProdukty: Polar 1800x600 antracyt x1, Lumo Angle antracyt x1\nPłatność: przelew tradycyjny\nDostawa: kurier\nRazem: 2390,00 zł
+# Second set of invented messages, written the same way: shorter, with more of the rarer categories.
+# Format as realistic_messages.txt. Never used to tune the rules.
+quote,question | Good afternoon, we are opening a small guest house with six bathrooms and would like the same radiator in each one, probably the Vega in white matt, roughly 1500 by 500. Could you tell me what six of them would cost with valves included, whether you deliver to one address in two batches, and if the lead time is the same for all of them? Our builder needs an answer from us by the end of the month.
+waiting | Dzień dobry,\n\ndziękuję za ofertę, muszę to jeszcze przegadać z żoną i z kierownikiem budowy.\nNajwcześniej po weekendzie dam znać, co wybieramy.\n\nKrzysztof Wzorcowy
+order_request,invoice | Zamawiam Lyrę 1300x500 w kolorze białym, podłączenie dolne środkowe, komplet Lumo Angle biały, płatność przelewem.\nFaktura na: Hydro Test s.c., ul. Wymyślona 41, 00-006 Demowo, NIP 222-222-22-22.
+details,quote | Witam ponownie,\njuż mam wymiary, o które Pani pytała:\nszerokość wnęki 72 cm\nwysokość od podłogi do parapetu 95 cm\nrurki wychodzą z podłogi, odstęp między nimi 5 cm\nkolor taki jak ściana, czyli biały\nCzy w tej sytuacji zmieści się tam Orion 800x600 i ile wyniósłby mnie razem z zaworami? Może też być Vega, jeśli będzie taniej.
+confirmation,order_request | Hi, yes, the Nova 1100x500 in white is what we want, please put the order through.\nWe'll pay on delivery.\nDeliver it to: Sample House, 3 Fictional Lane, 00-007 Demowo. Phone 555 010 412.
+details,order_request,invoice | Dzień dobry, poniżej komplet danych do zamówienia:\n\nGrzejnik: Polar\nWysokość: 1700\nSzerokość: 500\nKolor: czarny mat\nPodłączenie: dolne sx, zasilanie po prawej\nZawory: Aqua Trio czarny mat\nZłączki: pex\nIlość: 1\nPłatność: przelew\nFirma: Test Instal, ul. Nibylandzka 9, 00-008 Demowo\nNIP: 333-333-33-33\n\nFakturę najlepiej mailem na biuro@test-instal.example. Dostawa może być na ten sam adres, od 8 do 15 zawsze ktoś jest.
+order_request,question | Dzień dobry, biorę tego Fjorda elektrycznego 1200x450 w bieli, z grzałką 600 W.\nZapłacę przelewem jeszcze dziś, tylko proszę o numer konta.\nI proszę napisać, czy grzałka jest już wkręcona, czy muszę wołać do tego fachowca?\nElżbieta Umowna
+chase | Dzień dobry,\nto już trzeci mail w tej sprawie. Kiedy dostanę odpowiedź?\nJ. Testowy
+discount,quote | Jeżeli wezmę od razu trzy sztuki Delta Line zamiast jednej, to na jaki rabat mogę liczyć? Znajomy mówił, że jemu coś opuściliście.
+question | Do you ship to Ireland, and if so, does the courier carry the parcel up to the second floor or only leave it at the kerb?
+change | Proszę o zmianę adresu dostawy w zamówieniu 32290.\nNowy adres: ul. Niedawna 17, 00-009 Demowo.\nReszta zostaje.
+payment | Hello,\nthe transfer for order 32318 went out this morning.\nReceipt attached.\nRegards,\nMoira
+unclear,details | Dzień dobry, mąż prosił, żeby napisać w sprawie tego co ostatnio, że jednak miał rację i że pasuje od drugiej strony. Ja tego nie rozumiem, może Państwo będą wiedzieli, o co chodzi, bo on jest w delegacji i nie odbiera.
+quote | Poproszę o wycenę:\nCirrus 1400x500 chrom, zawory Aqua Trio chrom, dostawa do Demowa.\nOferta może być mailem, firma Zmyślone Wnętrza.
+waiting | Thank you for the quote. The bathroom won't be ready before summer, so I will contact you again when the tiles are done.\nNo need to hold anything for me.
+waiting,change | Dzień dobry,\nproszę na razie wstrzymać się z wysyłką zamówienia 32377.\nWyjeżdżamy na dwa tygodnie i nie będzie komu odebrać, odezwę się po powrocie.
+question,complaint | Mam pytanie trochę z innej beczki, grzejnik Nova wisi u nas od jesieni i grzeje tylko do połowy, góra gorąca, a dół zimny. Odpowietrzałam już dwa razy. To tak ma być, czy trzeba coś ustawić na zaworze?
+question | Hello,\nwhich pipe fittings come with the Lumo Axial set?\nOur pipes are PEX-AL 20x2 and I don't want to find out on the day that something is missing.
+order_request,question | Dzień dobry,\nchcę kupić Vegę 1800x500 czarny połysk, podłączenie 50 mm.\nProszę też dobrać do niej zawór w tym samym kolorze.\nCzy mogę zapłacić połowę teraz, a połowę przy dostawie?\nKamil Umowny, 555 010 518
+question,unclear | Witam, kupiliśmy mieszkanie od dewelopera i w łazience zostały po nim dwie rurki i puszka elektryczna, nikt nie wie, co tam miało wisieć. Projektantka narysowała coś, co przypomina Fjorda, ale nie jest pewna.\nCzy po zdjęciu jesteście w stanie powiedzieć, co by tam pasowało?\nZdjęcie wyślę, jak będę na miejscu.
+chase | I ordered on the 3rd, it's now the 28th and I haven't heard a thing since. Where is my radiator and when will it be sent? Order 31988.
+chase,payment | Przelew zrobiłam w poniedziałek, a status dalej "oczekuje na wpłatę". Doszło coś, czy mam się martwić?
+discount | Da się coś urwać z tej ceny? U konkurencji widziałem podobny o stówkę taniej, ale wolałbym kupić u was.
+waiting | Ok, zastanowię się i napiszę.
+change | Rezygnuję z zaworów, hydraulik ma swoje. Sam grzejnik proszę wysłać normalnie.
+bounce | Mail delivery failed: your message to zofia.zmyslona@poczta-test.example could not be delivered. 550 user unknown.
+complaint | Zamiast czarnego matu przyszedł biały, a w papierach stoi jak byk czarny mat. Kurier nie chciał zabrać go spowrotem. Kiedy wymienicie?
+spam | Szanowni Państwo, oferujemy szybki kredyt dla firm bez BIK i zaświadczeń, decyzja w 15 minut. Wypełnij wniosek: http://kredyt-expres.example
+spam | FINAL NOTICE: your domain name expires today. Renew it now with a 70% bonus or lose it forever: http://renew-domain-now.example/pay
+order | Zamówienie ze sklepu nr 32411\n1 szt. Orion 1400x500 biały, podłączenie dolne 50 mm\n1 kpl. Aqua Duo biały\nMetoda płatności: przelew\nWartość: 1365,00 zł
