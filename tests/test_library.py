@@ -54,7 +54,7 @@ def test_no_set_fits_offers_to_remove_it(pl):
          "2. Grzałka 600 W - 30 szt.\nSposób płatności: przelew tradycyjny",
          "Zapisaliśmy: Grzałka, 30 szt. Czy tak ma być?"),
         ("Nowe zamówienie nr 18501\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\n"
-         "Sposób płatności: przelew tradycyjny\nTelefon: 600 12 345", "w numerze, który mamy (600 12 345)"),
+         "Sposób płatności: przelew tradycyjny\nTelefon: 555 12 345", "w numerze, który mamy (555 12 345)"),
         ("Nowe zamówienie nr 18505\n1. Grzejnik Vega 2999x2999 biały, podłączenie boczne - 1 szt.\n"
          "Sposób płatności: przelew tradycyjny", "Nie zrobimy modelu Vega w rozmiarze 2999x2999"),
         ("Ile kosztuje Orion 1800x600? Dziękuję", "W odpowiedzi prosimy podać: kolor"),

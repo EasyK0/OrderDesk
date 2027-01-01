@@ -204,7 +204,7 @@ def test_saving_nothing_keeps_the_replies(client):
 def test_a_customer_note_is_reported_once():
     message = (
         "New order no. 18402\n1. Nova radiator 780x500 white, side connection - 1 pc\n"
-        "Payment method: bank transfer\nPhone: 600 123 456\n"
+        "Payment method: bank transfer\nPhone: 555 123 456\n"
         "Customer note: we live on the third floor. Can the courier carry it up?"
     )
     result = make_desk().process(message)
@@ -235,7 +235,7 @@ def test_a_number_of_sets_is_a_quantity(desks):
 
 BASE = {
     "order": "New order no. 18400\n1. Nova radiator 780x500 white, side connection - 1 pc\n"
-    "Payment method: bank transfer\nPhone: 600 123 456\n",
+    "Payment method: bank transfer\nPhone: 555 123 456\n",
     "confirmation": "I confirm order 18400.\n",
     "payment": "Hello, proof of transfer attached.\n",
     "quote": "Hello, please send me a quote for a Vega radiator 1800x600 in white.\n",

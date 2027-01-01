@@ -4,7 +4,7 @@
 
 [[case]]
 id = "bounce-mistyped-provider"
-text = """Wiadomość nie została dostarczona do jan.nowak@gmial.com
+text = """Wiadomość nie została dostarczona do jan.testowy@gmial.com
 Adres nie istnieje lub nie może odbierać poczty.
 Mail Delivery Subsystem"""
 category = ["bounce"]
@@ -22,7 +22,7 @@ id = "phone-eight-digits"
 text = """Nowe zamówienie nr 18501
 1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.
 Sposób płatności: przelew tradycyjny
-Telefon: 600 12 345"""
+Telefon: 555 12 345"""
 category = ["order"]
 draft = false
 flags = ["phone"]
@@ -32,7 +32,7 @@ id = "phone-ten-digits"
 text = """New order no. 18510
 1. Radiator Nova 780x500 White, side connection - 1 pc.
 Payment method: bank transfer
-Phone: 600 123 4567"""
+Phone: 555 123 4567"""
 category = ["order"]
 draft = false
 flags = ["phone"]
@@ -42,7 +42,7 @@ id = "phone-with-country-code-ok"
 text = """New order no. 18511
 1. Radiator Nova 780x500 White, side connection - 1 pc.
 Payment method: bank transfer
-Phone: +48 600 123 456"""
+Phone: +48 555 123 456"""
 category = ["order"]
 draft = true
 commands = ["transfer", "2-4 days"]
@@ -52,7 +52,7 @@ id = "email-mistyped-provider"
 text = """Nowe zamówienie nr 18507
 1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.
 Sposób płatności: przelew tradycyjny
-E-mail: jan.nowak@wp.p"""
+E-mail: jan.testowy@wp.p"""
 category = ["order"]
 draft = false
 flags = ["email"]
@@ -99,7 +99,7 @@ flags = ["heater_power"]
 
 [[case]]
 id = "heater-on-water-radiator"
-text = "Dzień dobry, chcę zamówić grzejnik Nova 780x500 biały z grzałką 600W, płatność przelewem. Tel. 600 123 456, adres: ul. Testowa 1, 00-950 Testowo"
+text = "Dzień dobry, chcę zamówić grzejnik Nova 780x500 biały z grzałką 600W, płatność przelewem. Tel. 555 123 456, adres: ul. Testowa 1, 00-950 Testowo"
 category = ["order_request"]
 draft = false
 flags = ["heater_radiator"]
@@ -155,7 +155,7 @@ flags = ["quantity"]
 [[case]]
 id = "postcode-malformed"
 text = """Dzień dobry, chcę zamówić Nova 780x500 biały, podłączenie boczne, płatność przelewem.
-Tel. 600 123 456
+Tel. 555 123 456
 Adres: ul. Testowa 1, 00-95 Testowo"""
 category = ["order_request"]
 draft = false
@@ -163,7 +163,7 @@ flags = ["postcode"]
 
 [[case]]
 id = "two-colours-one-radiator"
-text = "Dzień dobry, chcę zamówić Vega 1800x600 białą, a właściwie czarny mat, podłączenie boczne, płatność przelewem. Tel. 600 123 456, adres: ul. Testowa 1, 00-950 Testowo"
+text = "Dzień dobry, chcę zamówić Vega 1800x600 białą, a właściwie czarny mat, podłączenie boczne, płatność przelewem. Tel. 555 123 456, adres: ul. Testowa 1, 00-950 Testowo"
 category = ["order_request"]
 draft = false
 flags = ["colour_conflict"]
@@ -179,7 +179,7 @@ draft = false
 
 [[case]]
 id = "two-payment-methods-in-text"
-text = "Chcę zamówić Nova 780x500 biały, boczne, zapłacę przelewem albo za pobraniem. Tel. 600 123 456, adres: ul. Testowa 1, 00-950 Testowo"
+text = "Chcę zamówić Nova 780x500 biały, boczne, zapłacę przelewem albo za pobraniem. Tel. 555 123 456, adres: ul. Testowa 1, 00-950 Testowo"
 category = ["order_request"]
 draft = false
 flags = ["payment_conflict"]

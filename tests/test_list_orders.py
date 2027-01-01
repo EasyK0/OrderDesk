@@ -10,8 +10,8 @@ from orderdesk.extract import Card
 from orderdesk.plain import plain_text
 
 DATA = Path(__file__).parent / "data"
-PL = "\n\nPłatność: przelew\nTelefon: 600 123 456\nAdres dostawy: ul. Testowa 5, 00-001 Testowo"
-EN = "\n\nPayment: bank transfer\nPhone: 600 123 456\nDelivery address: 5 Sample Street, 00-001 Demo City"
+PL = "\n\nPłatność: przelew\nTelefon: 555 123 456\nAdres dostawy: ul. Testowa 5, 00-001 Testowo"
+EN = "\n\nPayment: bank transfer\nPhone: 555 123 456\nDelivery address: 5 Sample Street, 00-001 Demo City"
 HELD_OUT = [
     pytest.param(case, id=f"{name}-{case['id']}")
     for name in ("orders_as_lists", "lists_and_lookalikes", "orders_as_tables")
@@ -202,8 +202,8 @@ def test_a_quantity_can_name_its_product(desks):
     assert result.draft_html, result.blocked
 
 
-PL_BARE = "\n\nPłatność przelewem\nJan Testowy\nul. Testowa 5\n00-001 Testowo\n600 123 456"
-EN_BARE = "\n\nBank transfer\nJohn Sample\n5 Sample Street\n00-001 Demo City\n600 123 456"
+PL_BARE = "\n\nPłatność przelewem\nJan Testowy\nul. Testowa 5\n00-001 Testowo\n555 123 456"
+EN_BARE = "\n\nBank transfer\nJohn Sample\n5 Sample Street\n00-001 Demo City\n555 123 456"
 
 
 def bare(desks, text, end=EN_BARE):
@@ -368,7 +368,7 @@ def test_a_quantity_under_every_product_is_clear(desks):
     ],
 )
 def test_payment_and_address_labels(desks, line):
-    text = "I would like to order:\nVega 1800x600 white, side\n" + line + "\nPhone: 600 123 456"
+    text = "I would like to order:\nVega 1800x600 white, side\n" + line + "\nPhone: 555 123 456"
     result = desks["demo"].process(text)
     assert result.draft_html, result.blocked
 
@@ -452,7 +452,7 @@ def test_the_label_can_say_height_by_width(desks, text):
     ],
 )
 def test_ways_to_pay_above_the_address(desks, line, command):
-    address = "Ann Sample\n5 Sample Street\n00-001 Demo City\n600 123 456"
+    address = "Ann Sample\n5 Sample Street\n00-001 Demo City\n555 123 456"
     result = desks["demo"].process(f"I would like to order:\nVega 1800x600 white, side\n{line}\n\n{address}")
     assert result.card.payment == command
     assert result.draft_html, result.blocked
@@ -461,7 +461,7 @@ def test_ways_to_pay_above_the_address(desks, line, command):
 @pytest.mark.parametrize("label", ["Odbiorca", "Recipient", "Wysyłka", "Delivery"])
 def test_the_address_label(desks, label):
     text = "I would like to order:\nVega 1800x600 white, side\nBank transfer\n"
-    end = "Ann Sample, 5 Sample Street, 00-001 Demo City\n600 123 456\nPozdrawiam serdecznie\nAnn Sample"
+    end = "Ann Sample, 5 Sample Street, 00-001 Demo City\n555 123 456\nPozdrawiam serdecznie\nAnn Sample"
     result = desks["demo"].process(f"{text}{label}: {end}")
     assert result.draft_html, result.blocked
 
@@ -472,11 +472,11 @@ ORDER = "I would like to order:\nVega 1800x600 white, side, 2 pcs\nBank transfer
 @pytest.mark.parametrize(
     "contact",
     [
-        "Ann Sample, 5 Sample Street, 00-001 Demo City, 600 123 456",
-        "Ann Sample\n5 Sample Street\n00-001 Demo City\n600123456",
-        "Anna Testowa\nul. Testowa 5/12\n00-001 Testowo\n+48 600-123-456",
-        "Flat 2, 19 Sample Walk, 00-001 Demo City\nPhone: 600 123 456",
-        "os. Testowe 5 m. 12, 00-001 Testowo, tel 600 123 456",
+        "Ann Sample, 5 Sample Street, 00-001 Demo City, 555 123 456",
+        "Ann Sample\n5 Sample Street\n00-001 Demo City\n555123456",
+        "Anna Testowa\nul. Testowa 5/12\n00-001 Testowo\n+48 555-123-456",
+        "Flat 2, 19 Sample Walk, 00-001 Demo City\nPhone: 555 123 456",
+        "os. Testowe 5 m. 12, 00-001 Testowo, tel 555 123 456",
     ],
 )
 def test_an_address_and_phone_without_a_label_are_not_asked_for(desks, contact):
@@ -488,8 +488,8 @@ def test_an_address_and_phone_without_a_label_are_not_asked_for(desks, contact):
 @pytest.mark.parametrize(
     "contact, asked",
     [
-        ("Ann Sample\n00-001 Demo City\n600 123 456", "the delivery address"),  # no street
-        ("600 123 456\n00-001 Demo City", "the delivery address"),
+        ("Ann Sample\n00-001 Demo City\n555 123 456", "the delivery address"),  # no street
+        ("555 123 456\n00-001 Demo City", "the delivery address"),
         ("Ann Sample, 5 Sample Street, 00-001 Demo City", "a phone number"),
     ],
 )

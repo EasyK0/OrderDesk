@@ -17,7 +17,7 @@ DEMO = Path(__file__).parent.parent / "data" / "demo"
 PL = Path(__file__).parent.parent / "data" / "demo-pl"
 ORDER = (
     "New order no. 18400\n1. Vega 1800x600 white, side connection - 1 pcs\nPayment method: bank transfer\n"
-    "Phone: 600 123 456\nShipping address: Test 1, 00-950 Testowo"
+    "Phone: 555 123 456\nShipping address: Test 1, 00-950 Testowo"
 )
 
 

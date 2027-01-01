@@ -2,7 +2,7 @@
 
 import pytest
 
-END = "\nBank transfer\nAnn Sample, 5 Sample Street, 00-001 Demo City, 600 123 456"
+END = "\nBank transfer\nAnn Sample, 5 Sample Street, 00-001 Demo City, 555 123 456"
 
 
 @pytest.mark.parametrize(
@@ -14,7 +14,7 @@ def test_a_name_is_not_a_scratch(desks, name):
     assert confirmed.draft_html, confirmed.blocked
     order = desks["demo-pl"].process(
         "Poproszę grzejnik Vega 1800x600 biały, boczne, przelew.\n"
-        f"{name}, ul. Testowa 5, 00-001 Testowo, 600 123 456"
+        f"{name}, ul. Testowa 5, 00-001 Testowo, 555 123 456"
     )
     assert order.triage.category == "order_request"
     assert order.draft_html, order.blocked

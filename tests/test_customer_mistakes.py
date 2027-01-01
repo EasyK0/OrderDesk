@@ -43,13 +43,13 @@ def test_customer_mistake(desk, case):
 @pytest.mark.parametrize(
     ("phone", "flagged"),
     [
-        ("600 123 456", False),
-        ("+48 600 123 456", False),
-        ("0048600123456", False),
-        ("600-123-456", False),
-        ("600 12 345", True),
-        ("600 123 4567", True),
-        ("+48 600 12 345", True),
+        ("555 123 456", False),
+        ("+48 555 123 456", False),
+        ("0048555123456", False),
+        ("555-123-456", False),
+        ("555 12 345", True),
+        ("555 123 4567", True),
+        ("+48 555 12 345", True),
     ],
 )
 def test_phone_digits(desk, phone, flagged):
@@ -90,7 +90,7 @@ def test_bounce_quoting_our_order_email_is_still_a_bounce(desk):
 
 
 def test_postcode_format(desk):
-    base = "I'd like to order a Nova 780x500 white, side, bank transfer. Phone 600 123 456.\nAddress: "
+    base = "I'd like to order a Nova 780x500 white, side, bank transfer. Phone 555 123 456.\nAddress: "
     assert "postcode" in desk.reader.card(base + "Test St 1, 00-95 Testville").codes
     assert "postcode" in desk.reader.card(base + "Test St 1, 00950 Testville").codes
     assert "postcode" not in desk.reader.card(base + "Test St 1, 00-950 Testville").codes
@@ -122,7 +122,7 @@ def test_mistyped_finish_asks_for_the_colour(desk):
 
 def test_two_payment_methods(desk):
     card = desk.reader.card(
-        "I'd like a Nova 780x500 white, side. I'll pay by bank transfer or cash on delivery. Tel 600 123 456"
+        "I'd like a Nova 780x500 white, side. I'll pay by bank transfer or cash on delivery. Tel 555 123 456"
     )
     assert "payment_conflict" in card.codes
 

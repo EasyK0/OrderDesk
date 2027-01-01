@@ -7,19 +7,19 @@
      "name": "Correct order (bank transfer)",
      "hint": "draft ready",
      "expect": "draft",
-     "text": "New order no. 18400\n1. Nova radiator 780x500 white, side connection - 1 pc\nPayment method: bank transfer\nPhone: 600 123 456\nShipping address: 5 Sample Street, 00-001 Demo City"
+     "text": "New order no. 18400\n1. Nova radiator 780x500 white, side connection - 1 pc\nPayment method: bank transfer\nPhone: 555 123 456\nShipping address: 5 Sample Street, 00-001 Demo City"
     },
     {
      "name": "Correct order with Aqua Duo valves",
      "hint": "draft with the valve set",
      "expect": "draft",
-     "text": "New order no. 18401\n1. Lyra radiator 1500x500 white, bottom centre 50 mm - 1 pc\n2. Aqua Duo valve set white - 1 pc\nPayment method: bank transfer\nPhone: 601 234 567\nShipping address: 7 Sample Street, 00-001 Demo City"
+     "text": "New order no. 18401\n1. Lyra radiator 1500x500 white, bottom centre 50 mm - 1 pc\n2. Aqua Duo valve set white - 1 pc\nPayment method: bank transfer\nPhone: 555 234 567\nShipping address: 7 Sample Street, 00-001 Demo City"
     },
     {
      "name": "Order by email, no colour",
      "hint": "asks the customer",
      "expect": "person",
-     "text": "Hello, I would like to order an Orion radiator 1200x500, the pipes come out of the floor 5 cm apart. I will pay cash on delivery.\nPhone 602 345 678, address: 2 Field Street, 00-950 Demo City"
+     "text": "Hello, I would like to order an Orion radiator 1200x500, the pipes come out of the floor 5 cm apart. I will pay cash on delivery.\nPhone 555 345 678, address: 2 Field Street, 00-950 Demo City"
     }
    ]
   },
@@ -48,37 +48,37 @@
      "name": "Heater in a water radiator",
      "hint": "Nova is not electric",
      "expect": "person",
-     "text": "Hello, I would like to order a Nova radiator 780x500 white with a 600W heater, payment by bank transfer.\nPhone 600 123 456, address: 1 Sample Street, 00-950 Demo City"
+     "text": "Hello, I would like to order a Nova radiator 780x500 white with a 600W heater, payment by bank transfer.\nPhone 555 123 456, address: 1 Sample Street, 00-950 Demo City"
     },
     {
      "name": "Phone number with 8 digits",
-     "hint": "600 12 345",
+     "hint": "555 12 345",
      "expect": "person",
-     "text": "New order no. 18501\n1. Nova radiator 780x500 white, side connection - 1 pc\nPayment method: bank transfer\nPhone: 600 12 345"
+     "text": "New order no. 18501\n1. Nova radiator 780x500 white, side connection - 1 pc\nPayment method: bank transfer\nPhone: 555 12 345"
     },
     {
      "name": "Typo in the email address",
      "hint": "gmial.com",
      "expect": "person",
-     "text": "New order no. 18507\n1. Nova radiator 780x500 white, side connection - 1 pc\nPayment method: bank transfer\nE-mail: anna.example@gmial.com\nPhone: +48 600 123 456"
+     "text": "New order no. 18507\n1. Nova radiator 780x500 white, side connection - 1 pc\nPayment method: bank transfer\nE-mail: anna.example@gmial.com\nPhone: +48 555 123 456"
     },
     {
      "name": "Wrong postcode",
      "hint": "00-95",
      "expect": "person",
-     "text": "Hello, I would like to order a Nova 780x500 white, side connection, payment by bank transfer.\nPhone 600 123 456\nAddress: 1 Sample Street, 00-95 Demo City"
+     "text": "Hello, I would like to order a Nova 780x500 white, side connection, payment by bank transfer.\nPhone 555 123 456\nAddress: 1 Sample Street, 00-95 Demo City"
     },
     {
      "name": "Two colours for one radiator",
      "hint": "“white, or rather black matt”",
      "expect": "person",
-     "text": "Hello, I would like to order a Vega 1800x600 white, or rather black matt, side connection, payment by bank transfer.\nPhone 600 123 456, address: 1 Sample Street, 00-950 Demo City"
+     "text": "Hello, I would like to order a Vega 1800x600 white, or rather black matt, side connection, payment by bank transfer.\nPhone 555 123 456, address: 1 Sample Street, 00-950 Demo City"
     },
     {
      "name": "Two payment methods",
      "hint": "transfer or cash on delivery",
      "expect": "person",
-     "text": "Hello, I would like to order a Nova 780x500 white, side connection, I will pay by bank transfer or cash on delivery.\nPhone 600 123 456, address: 1 Sample Street, 00-950 Demo City"
+     "text": "Hello, I would like to order a Nova 780x500 white, side connection, I will pay by bank transfer or cash on delivery.\nPhone 555 123 456, address: 1 Sample Street, 00-950 Demo City"
     },
     {
      "name": "Unusual quantity",
@@ -125,7 +125,7 @@
      "name": "An order with one more question",
      "hint": "for a person",
      "expect": "person",
-     "text": "New order no. 18402\n1. Nova radiator 780x500 white, side connection - 1 pc\nPayment method: bank transfer\nPhone: 600 123 456\nCustomer note: can the courier carry it up to the third floor?"
+     "text": "New order no. 18402\n1. Nova radiator 780x500 white, side connection - 1 pc\nPayment method: bank transfer\nPhone: 555 123 456\nCustomer note: can the courier carry it up to the third floor?"
     },
     {
      "name": "Complaint",
@@ -167,19 +167,19 @@
      "name": "Poprawne zamówienie (przelew)",
      "hint": "szkic gotowy",
      "expect": "draft",
-     "text": "Nowe zamówienie nr 18400\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\nSposób płatności: przelew tradycyjny\nTelefon: 600 123 456\nAdres dostawy: ul. Testowa 5, 00-001 Testowo"
+     "text": "Nowe zamówienie nr 18400\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\nSposób płatności: przelew tradycyjny\nTelefon: 555 123 456\nAdres dostawy: ul. Testowa 5, 00-001 Testowo"
     },
     {
      "name": "Poprawne z zaworami Aqua Duo",
      "hint": "szkic z zaworami",
      "expect": "draft",
-     "text": "Nowe zamówienie nr 18401\n1. Grzejnik Lyra 1500x500 biały, podłączenie dolne środkowe 50 mm - 1 szt.\n2. Zestaw zaworów Aqua Duo biały - 1 szt.\nSposób płatności: przelew tradycyjny\nTelefon: 601 234 567\nAdres dostawy: ul. Testowa 7, 00-001 Testowo"
+     "text": "Nowe zamówienie nr 18401\n1. Grzejnik Lyra 1500x500 biały, podłączenie dolne środkowe 50 mm - 1 szt.\n2. Zestaw zaworów Aqua Duo biały - 1 szt.\nSposób płatności: przelew tradycyjny\nTelefon: 555 234 567\nAdres dostawy: ul. Testowa 7, 00-001 Testowo"
     },
     {
      "name": "Zamówienie mailem, bez koloru",
      "hint": "pytanie do klienta",
      "expect": "person",
-     "text": "Dzień dobry, chciałbym zamówić grzejnik Orion 1200x500, rurki mam z podłogi 5 cm od siebie. Zapłacę za pobraniem.\nTel. 602 345 678, adres: ul. Polna 2, 00-950 Testowo"
+     "text": "Dzień dobry, chciałbym zamówić grzejnik Orion 1200x500, rurki mam z podłogi 5 cm od siebie. Zapłacę za pobraniem.\nTel. 555 345 678, adres: ul. Polna 2, 00-950 Testowo"
     }
    ]
   },
@@ -208,37 +208,37 @@
      "name": "Grzałka do grzejnika wodnego",
      "hint": "Nova nie jest elektryczna",
      "expect": "person",
-     "text": "Dzień dobry, chcę zamówić grzejnik Nova 780x500 biały z grzałką 600W, płatność przelewem.\nTel. 600 123 456, adres: ul. Testowa 1, 00-950 Testowo"
+     "text": "Dzień dobry, chcę zamówić grzejnik Nova 780x500 biały z grzałką 600W, płatność przelewem.\nTel. 555 123 456, adres: ul. Testowa 1, 00-950 Testowo"
     },
     {
      "name": "Telefon ma 8 cyfr",
-     "hint": "600 12 345",
+     "hint": "555 12 345",
      "expect": "person",
-     "text": "Nowe zamówienie nr 18501\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\nSposób płatności: przelew tradycyjny\nTelefon: 600 12 345"
+     "text": "Nowe zamówienie nr 18501\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\nSposób płatności: przelew tradycyjny\nTelefon: 555 12 345"
     },
     {
      "name": "Literówka w adresie e-mail",
      "hint": "wp.p zamiast wp.pl",
      "expect": "person",
-     "text": "Nowe zamówienie nr 18507\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\nSposób płatności: przelew tradycyjny\nE-mail: jan.nowak@wp.p\nTelefon: +48 600 123 456"
+     "text": "Nowe zamówienie nr 18507\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\nSposób płatności: przelew tradycyjny\nE-mail: jan.testowy@wp.p\nTelefon: +48 555 123 456"
     },
     {
      "name": "Zły kod pocztowy",
      "hint": "00-95",
      "expect": "person",
-     "text": "Dzień dobry, chcę zamówić Nova 780x500 biały, podłączenie boczne, płatność przelewem.\nTel. 600 123 456\nAdres: ul. Testowa 1, 00-95 Testowo"
+     "text": "Dzień dobry, chcę zamówić Nova 780x500 biały, podłączenie boczne, płatność przelewem.\nTel. 555 123 456\nAdres: ul. Testowa 1, 00-95 Testowo"
     },
     {
      "name": "Dwa kolory jednego grzejnika",
      "hint": "„biała, a właściwie…”",
      "expect": "person",
-     "text": "Dzień dobry, chcę zamówić Vega 1800x600 białą, a właściwie czarny mat, podłączenie boczne, płatność przelewem.\nTel. 600 123 456, adres: ul. Testowa 1, 00-950 Testowo"
+     "text": "Dzień dobry, chcę zamówić Vega 1800x600 białą, a właściwie czarny mat, podłączenie boczne, płatność przelewem.\nTel. 555 123 456, adres: ul. Testowa 1, 00-950 Testowo"
     },
     {
      "name": "Dwie metody płatności",
      "hint": "przelew albo pobranie",
      "expect": "person",
-     "text": "Chcę zamówić Nova 780x500 biały, boczne, zapłacę przelewem albo za pobraniem.\nTel. 600 123 456, adres: ul. Testowa 1, 00-950 Testowo"
+     "text": "Chcę zamówić Nova 780x500 biały, boczne, zapłacę przelewem albo za pobraniem.\nTel. 555 123 456, adres: ul. Testowa 1, 00-950 Testowo"
     },
     {
      "name": "Nietypowa ilość",
@@ -267,7 +267,7 @@
      "name": "Zwrot maila (zły adres)",
      "hint": "gmial.com",
      "expect": "none",
-     "text": "Wiadomość nie została dostarczona do jan.nowak@gmial.com\nAdres nie istnieje lub nie może odbierać poczty.\nMail Delivery Subsystem"
+     "text": "Wiadomość nie została dostarczona do jan.testowy@gmial.com\nAdres nie istnieje lub nie może odbierać poczty.\nMail Delivery Subsystem"
     },
     {
      "name": "Faktura ze złym NIP",
@@ -285,7 +285,7 @@
      "name": "Zamówienie z dodatkowym pytaniem",
      "hint": "do człowieka",
      "expect": "person",
-     "text": "Nowe zamówienie nr 18402\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\nSposób płatności: przelew tradycyjny\nTelefon: 600 123 456\nUwagi klienta: czy kurier wniesie paczkę na trzecie piętro?"
+     "text": "Nowe zamówienie nr 18402\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\nSposób płatności: przelew tradycyjny\nTelefon: 555 123 456\nUwagi klienta: czy kurier wniesie paczkę na trzecie piętro?"
     },
     {
      "name": "Reklamacja",

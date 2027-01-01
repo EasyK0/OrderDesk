@@ -4,7 +4,7 @@ import pytest
 
 from orderdesk.plain import plain_text
 
-END = "\nBank transfer\nAnn Sample, 5 Sample Street, 00-001 Demo City, 600 123 456"
+END = "\nBank transfer\nAnn Sample, 5 Sample Street, 00-001 Demo City, 555 123 456"
 HTML_END = "".join(f"<p>{line}</p>" for line in END.split("\n") if line)
 VEGA = "Vega 1800x600 white, side"
 NOVA = "Nova 780x500 white, side"

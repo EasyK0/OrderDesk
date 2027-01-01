@@ -4,7 +4,7 @@ import pytest
 
 from orderdesk.plain import plain_text
 
-END = "\n\nBank transfer\nAnn Sample, 5 Sample Street, 00-001 Demo City, 600 123 456"
+END = "\n\nBank transfer\nAnn Sample, 5 Sample Street, 00-001 Demo City, 555 123 456"
 HEAD = ["Model", "Size", "Colour", "Connection", "Qty"]
 VEGA = ["Vega", "1800x600", "white", "side", "2"]
 NOVA = ["Nova", "780x500", "white", "side", "3"]
@@ -201,14 +201,14 @@ def test_the_contact_details_can_be_a_table_too(desks):
         ["Payment", "bank transfer"],
         ["Recipient", "Ann Sample"],
         ["Address", "Ann Sample<br>5 Sample Street<br>00-001 Demo City"],
-        ["Phone", "600 123 456"],
+        ["Phone", "555 123 456"],
     ]
     result = desks["demo"].process(f"<p>I would like to order:</p>{html(HEAD, VEGA)}<br>{html(*contact)}")
     assert result.draft_html, result.blocked
     assert result.ask == ""
     text = "I would like to order:\n\n" + pipes(HEAD, VEGA) + "\n\nPayment | bank transfer\n"
     result = desks["demo"].process(
-        text + "Address | Ann Sample, 5 Sample Street, 00-001 Demo City\nPhone | 600 123 456"
+        text + "Address | Ann Sample, 5 Sample Street, 00-001 Demo City\nPhone | 555 123 456"
     )
     assert result.draft_html, result.blocked
 
