@@ -11,9 +11,10 @@
 - The notes in the test files, the generator and the README now say the same: every message in the repository is invented.
 - The README is shorter, with a CI badge and the Windows form of `ORDERDESK_DATA`. The full results moved to `docs/measured-results.md`.
 - The package description says what the program does today.
-- New screenshots of the inbox, the sales document and the composer, which looked different by now. Two pictures that no page used are gone.
+- All five screenshots are new and show the current pages and texts. Two pictures that no page used are gone.
 
 ### Fixed
+- Two requests at the same moment, for example the inbox open in two tabs, could end in an error page or miss an order that was already entered. The sales book read its database from several threads at once; reading now waits its turn like writing. New test with eight threads.
 - Sizes were never checked against the catalogue, so an order for "Vega 2999x2999" got a ready draft and could be entered as a sale. Both demo catalogues now have a fictional size range (`[sizes]`: height 400-2200 mm, width 150-1000 mm). A size outside it is flagged in the order card, gets no draft and no sales document, and for an order the proposed reply tells the customer which sizes are possible (new sentence `size` in `replies.toml`). A size with the width written first (600x1800) is fine. A catalogue without `[sizes]` works as before. No message in the test sets, demo samples and five simulated days got a different answer.
 
 ## [0.5.6] - 2026-12-25
