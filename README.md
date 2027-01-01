@@ -137,7 +137,8 @@ intro: valves
 ---
 @price White, Chrome = 470
 @price Black Matt, Black Gloss = 499
-Every part comes in the same colour: ...
+Have a look at the set:
+...
 @ifnocolour 3. Which colour would you like?
 ```
 

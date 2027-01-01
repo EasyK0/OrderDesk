@@ -5,12 +5,14 @@ intro: valves
 ---
 @price White, Chrome = 370
 @price White Matt, Black Matt = 390
-Every part comes in the same colour: the thermostatic head, a three-axis thermostatic valve, a three-axis return valve, the covers and the fittings for your pipes. Have a look at the set:
+Have a look at the set:
 
 https://northwind-radiators.example/valves/aqua-trio
 
-Before we pack it, we need to know:
+The pipe fittings and the covers are in the box too, in the same colour as the two valves. Both valves are three-axis: one has the thermostatic head, the other is for the return pipe.
 
-1. What are your pipes made of, PEX (16x2 mm) or copper (15 mm)?
-2. When you face the wall, is the supply pipe (the hot one) on your left or on your right? The head goes on that same side.
+Before we pack the set, we need to know:
+
+1. When you face the wall, is the supply pipe (the hot one) on your left or on your right? The head goes on that same side.
+2. What are your pipes made of, copper (15 mm) or PEX (16x2 mm)?
 @ifnocolour 3. Which colour would you like?
