@@ -9,3 +9,5 @@ python -m http.server -d site                               # open http://localh
 ```
 
 `samples.json` holds the sample emails of both languages and what each one should lead to; `tests/test_web_demo.py` checks them. The browser build of Python has no `sqlite3`, so `demo.py` swaps the sales system for an in-memory book with the same methods. The program writes its notes in English; `notes-pl.toml` holds what the Polish page shows instead. `.github/workflows/pages.yml` builds and publishes the page from `main`.
+
+The published page includes files of [Pyodide](https://github.com/pyodide/pyodide) (Mozilla Public License 2.0), which contain [CPython](https://github.com/python/cpython) and its standard library ([PSF licence](https://www.python.org/psf/license/)). `pyodide-notice.txt` says so and is published next to them as `py/NOTICE.txt`; update the versions in it together with Pyodide.

@@ -24,4 +24,5 @@ for path in (here / "index.html", here / "samples.json", repo / "orderdesk" / "s
     shutil.copy(path, site)
 for name in ("pyodide.js", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"):
     shutil.copy(pyodide / name, site / "py")
+shutil.copy(here / "pyodide-notice.txt", site / "py" / "NOTICE.txt")
 print(len(bundle), "files packed into", site)

@@ -1,0 +1,9 @@
+The files in this folder are copied unchanged from the npm package pyodide 314.0.8.
+
+Pyodide
+  Licence: Mozilla Public License 2.0, https://www.mozilla.org/MPL/2.0/
+  Source:  https://github.com/pyodide/pyodide
+
+CPython 3.14.2 and its standard library (in pyodide.asm.wasm and python_stdlib.zip)
+  Licence: PSF licence, https://www.python.org/psf/license/
+  Source:  https://github.com/python/cpython
