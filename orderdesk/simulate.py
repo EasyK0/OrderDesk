@@ -38,7 +38,9 @@ class Report:
     examples: list[str] = field(default_factory=list)
 
     def lines(self) -> list[str]:
-        pct = lambda a, b: f"{100 * a / b:.1f}%" if b else "-"  # noqa: E731
+        def pct(a, b):
+            return f"{100 * a / b:.1f}%" if b else "-"
+
         out = [
             f"Messages:            {self.total}",
             f"Sorted right:        {self.sorted_right} ({pct(self.sorted_right, self.total)})",

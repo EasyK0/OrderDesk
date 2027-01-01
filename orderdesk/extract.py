@@ -135,7 +135,7 @@ ADDRESS_RE = re.compile(r"(?:adres dostawy|shipping address|address|adres)\s*:",
 
 @dataclass
 class Item:
-    kind: str  # radiator | valves
+    kind: str  # radiator | valves | heater
     name: str
     size: str | None = None
     colour: str | None = None
@@ -304,10 +304,10 @@ class Reader:
             for m in rx.finditer(text)
         )
         out, end = [], -1
-        for start, _neg, colour, stop in found:
+        for start, _neg, name, stop in found:
             if start >= end:
-                if colour not in out:
-                    out.append(colour)
+                if name not in out:
+                    out.append(name)
                 end = stop
         return out
 

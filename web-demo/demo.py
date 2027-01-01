@@ -10,7 +10,6 @@ import re
 import sys
 import tomllib
 import types
-from dataclasses import asdict
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -20,8 +19,11 @@ except ImportError:  # sales.py imports it; MemoryBook replaces it
     sys.modules["sqlite3"] = types.ModuleType("sqlite3")
 
 from orderdesk import sales  # noqa: E402
+from orderdesk.composer import compose as _compose  # noqa: E402
 from orderdesk.desk import Desk  # noqa: E402
 from orderdesk.extract import load_catalog  # noqa: E402
+from orderdesk.library import LibraryError, describe, put_replies, put_snippet, remove_snippet  # noqa: E402
+from orderdesk.render import to_html, to_text  # noqa: E402
 from orderdesk.snippets import load_shop  # noqa: E402
 from orderdesk.triage import load_rules  # noqa: E402
 
@@ -214,7 +216,6 @@ def process(shop, message):
     d = desk_for(shop)
     r = d.process(message)
     out = r.to_dict()
-    out["card"] = asdict(r.card) if r.card else None
     out["entered"] = any(note.startswith("Already entered") for note in r.blocked)
     card, change = out["card"] or {}, out["change"] or {}
     for part, keys in (
@@ -257,11 +258,6 @@ def state():
 
 
 # -- snippet editor ----------------------------------------------------------------
-from orderdesk.composer import compose as _compose  # noqa: E402
-from orderdesk.library import LibraryError, describe, put_replies, put_snippet, remove_snippet  # noqa: E402
-from orderdesk.render import to_html, to_text  # noqa: E402
-
-
 def library(shop):
     d = desk_for(shop)
     return json.dumps(describe(d.shop, d.rules))

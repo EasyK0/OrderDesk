@@ -124,7 +124,7 @@ def price_lines(card: Card, shop: Shop, catalog: dict) -> tuple[list[Line], list
                 continue
             price = radiator_price(spec, item.size, item.colour, standard, surcharge)
             desc = f"{item.name} {item.size} {item.colour or ''} {item.connection or ''}".split()
-            lines.append(Line(" ".join(desc), item.qty, round(price, 2), item))
+            lines.append(Line(" ".join(desc), item.qty, price, item))
         elif item.kind == "heater":
             price = catalog.get("heaters", {}).get("prices", {}).get(str(item.power))
             if price is None:

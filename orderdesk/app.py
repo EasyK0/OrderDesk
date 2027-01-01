@@ -1,7 +1,8 @@
-"""Local web panel: type commands, see the email, copy it with formatting."""
+"""Local web panel: the composer, the simulated inbox and the snippet editor."""
 
 from __future__ import annotations
 
+from datetime import datetime
 from urllib.parse import urlsplit
 
 from flask import Flask, abort, jsonify, request, send_from_directory
@@ -111,8 +112,6 @@ def create_app(shop: Shop | None = None, root=None) -> Flask:
     @app.get("/api/reminders")
     def reminders():
         """Unpaid transfer orders with a reminder draft, as of `at` (YYYY-MM-DDTHH:MM, default: now)."""
-        from datetime import datetime
-
         desk: Desk = app.config["DESK"]
         try:
             at = datetime.fromisoformat(request.args["at"]) if request.args.get("at") else None

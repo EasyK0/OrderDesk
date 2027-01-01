@@ -17,7 +17,7 @@
     en: {
       inMail: "Snippets in this email", add: "Add a snippet…", about: "About this message (edit freely)",
       copy: "Copy text", copied: "Copied", select: "Select the text and copy it",
-      snippets: "Snippets", newSnippet: "New snippet", name: "Name (command)", kind: "Kind", summary: "What it is for",
+      newSnippet: "New snippet", name: "Name (command)", kind: "Kind", summary: "What it is for",
       body: "Text", save: "Save", del: "Delete", delAsk: "Delete the snippet {name}?", loseAsk: "The changes to this snippet are not saved. Leave them?", saved: "Saved", deleted: "Deleted",
       when: "Which snippets answer which situation", whenHelp: "Snippet names, like a composer line. Empty: no proposal for that situation.",
       sentences: "Sentences about problems", sentencesHelp: "Filled from the order. Placeholders you can use:",
@@ -28,7 +28,7 @@
     pl: {
       inMail: "Formułki w tym mailu", add: "Dodaj formułkę…", about: "O tej wiadomości (możesz zmienić)",
       copy: "Kopiuj tekst", copied: "Skopiowano", select: "Zaznacz tekst i skopiuj",
-      snippets: "Formułki", newSnippet: "Nowa formułka", name: "Nazwa (komenda)", kind: "Rodzaj", summary: "Do czego służy",
+      newSnippet: "Nowa formułka", name: "Nazwa (komenda)", kind: "Rodzaj", summary: "Do czego służy",
       body: "Treść", save: "Zapisz", del: "Usuń", delAsk: "Usunąć formułkę {name}?", loseAsk: "Zmiany w tej formułce nie są zapisane. Porzucić je?", saved: "Zapisano", deleted: "Usunięto",
       when: "Jakie formułki w jakiej sytuacji", whenHelp: "Nazwy formułek, jak w kompozytorze. Puste pole: brak propozycji w tej sytuacji.",
       sentences: "Zdania o problemach", sentencesHelp: "Uzupełniane danymi z zamówienia. Możesz użyć:",
