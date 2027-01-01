@@ -157,8 +157,9 @@ class SalesBook:
             path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(str(path), check_same_thread=False)
         # The panel serves requests on several threads; a double click on "Enter the order"
-        # must not create the order twice or give two documents the same number.
-        self._lock = threading.Lock()
+        # must not create the order twice or give two documents the same number, and two threads
+        # must not read through the shared connection at the same time either.
+        self._lock = threading.RLock()
         self.db.executescript(SCHEMA)
         columns = {row[1] for row in self.db.execute("PRAGMA table_info(documents)")}
         for column in ("paid_on", "created_at"):  # a book made before payments were tracked
@@ -184,7 +185,8 @@ class SalesBook:
 
     def find(self, message: str, card: Card) -> Document | None:
         """The document this order was already entered as, if any."""
-        return self._find(card.order_no, _digest(message))
+        with self._lock:
+            return self._find(card.order_no, _digest(message))
 
     def create(
         self,
@@ -250,31 +252,34 @@ class SalesBook:
         return doc
 
     def list(self, limit: int = 50) -> list[dict]:
-        rows = self.db.execute(
-            "SELECT number, created, order_no, payment, total, email_total FROM documents "
-            "ORDER BY id DESC LIMIT ?",
-            (limit,),
-        )
+        with self._lock:
+            rows = self.db.execute(
+                "SELECT number, created, order_no, payment, total, email_total FROM documents "
+                "ORDER BY id DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
         keys = ("number", "created", "order_no", "payment", "total", "email_total")
         return [dict(zip(keys, row, strict=True)) for row in rows]
 
     def by_order(self, order_no: str) -> Document | None:
         """By the shop's order number or our document number ("SO 0002/2026")."""
-        return self._find(order_no.upper(), "")
+        with self._lock:
+            return self._find(order_no.upper(), "")
 
     def mark_paid(self, order_no: str, today: date | None = None) -> str | None:
         """Book a payment for an order. Returns the document number, or None if there is none."""
         key = order_no.upper()
-        row = self.db.execute(
-            "SELECT number FROM documents WHERE order_no = ? OR number = ?", (key, key)
-        ).fetchone()
-        if not row:
-            return None
-        with self.db:
-            self.db.execute(
-                "UPDATE documents SET paid_on = COALESCE(paid_on, ?) WHERE number = ?",
-                ((today or date.today()).isoformat(), row[0]),
-            )
+        with self._lock:
+            row = self.db.execute(
+                "SELECT number FROM documents WHERE order_no = ? OR number = ?", (key, key)
+            ).fetchone()
+            if not row:
+                return None
+            with self.db:
+                self.db.execute(
+                    "UPDATE documents SET paid_on = COALESCE(paid_on, ?) WHERE number = ?",
+                    ((today or date.today()).isoformat(), row[0]),
+                )
         return row[0]
 
     def unpaid(self, payments: list[str], hours: int, now: datetime | None = None) -> list[dict]:
@@ -283,11 +288,12 @@ class SalesBook:
         cutoff = (now - timedelta(hours=hours)).isoformat(timespec="minutes")
         marks = ", ".join("?" * len(payments)) or "''"
         since = "COALESCE(created_at, created || 'T00:00')"
-        rows = self.db.execute(
-            f"SELECT number, {since}, order_no, payment, total FROM documents "
-            f"WHERE paid_on IS NULL AND payment IN ({marks}) AND {since} <= ? ORDER BY {since}, id",
-            (*payments, cutoff),
-        )
+        with self._lock:
+            rows = self.db.execute(
+                f"SELECT number, {since}, order_no, payment, total FROM documents "
+                f"WHERE paid_on IS NULL AND payment IN ({marks}) AND {since} <= ? ORDER BY {since}, id",
+                (*payments, cutoff),
+            ).fetchall()
         keys = ("number", "created", "order_no", "payment", "total")
         out = [dict(zip(keys, row, strict=True)) for row in rows]
         for row in out:
