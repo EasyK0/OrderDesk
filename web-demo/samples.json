@@ -220,7 +220,7 @@
      "name": "Literówka w adresie e-mail",
      "hint": "wp.p zamiast wp.pl",
      "expect": "person",
-     "text": "Nowe zamówienie nr 18507\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\nSposób płatności: przelew tradycyjny\nE-mail: jan.kowalski@wp.p\nTelefon: +48 600 123 456"
+     "text": "Nowe zamówienie nr 18507\n1. Grzejnik Nova 780x500 biały, podłączenie boczne - 1 szt.\nSposób płatności: przelew tradycyjny\nE-mail: jan.nowak@wp.p\nTelefon: +48 600 123 456"
     },
     {
      "name": "Zły kod pocztowy",
@@ -267,7 +267,7 @@
      "name": "Zwrot maila (zły adres)",
      "hint": "gmial.com",
      "expect": "none",
-     "text": "Wiadomość nie została dostarczona do jan.kowalsky@gmial.com\nAdres nie istnieje lub nie może odbierać poczty.\nMail Delivery Subsystem"
+     "text": "Wiadomość nie została dostarczona do jan.nowak@gmial.com\nAdres nie istnieje lub nie może odbierać poczty.\nMail Delivery Subsystem"
     },
     {
      "name": "Faktura ze złym NIP",
