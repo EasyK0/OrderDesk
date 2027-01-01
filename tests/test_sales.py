@@ -2,14 +2,13 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from conftest import make_desk
 
 from orderdesk.app import create_app
-from orderdesk.desk import Desk
 from orderdesk.extract import load_catalog
 from orderdesk.mailgen import OrderCases
 from orderdesk.sales import NotReady, SalesBook
 from orderdesk.snippets import load_shop
-from orderdesk.triage import load_rules
 
 DEMO = Path(__file__).parent.parent / "data" / "demo"
 PL = Path(__file__).parent.parent / "data" / "demo-pl"
@@ -18,11 +17,6 @@ ORDER = """Nowe zamówienie nr 18802
 2. Zestaw zaworów Aqua Trio, biały - 1 szt.
 Sposób płatności: za pobraniem
 Suma: 1 179,99 zł"""
-
-
-@pytest.fixture()
-def desk():
-    return Desk(load_shop(DEMO), load_rules(DEMO), load_catalog(DEMO))
 
 
 def enter(book, desk, text, **kw):
@@ -91,7 +85,7 @@ def test_colour_surcharge(desk):
 
 
 def test_polish_shop_uses_polish_names():
-    desk = Desk(load_shop(PL), load_rules(PL), load_catalog(PL))
+    desk = make_desk(PL)
     doc = enter(
         SalesBook(":memory:"), desk, "Zamawiam Orion 1200x500 biały, dolne SX, Aqua Trio biały, przelew"
     )
@@ -141,7 +135,7 @@ def test_generator_valve_prices_match_the_snippets():
 
 def test_desk_stops_a_second_order_email_for_a_resent_order():
     book = SalesBook(":memory:")
-    desk = Desk(load_shop(DEMO), load_rules(DEMO), load_catalog(DEMO), book=book)
+    desk = make_desk(book=book)
     first = desk.process(ORDER)
     assert first.draft_text
     book.create(ORDER, first.card, desk.shop, desk.reader.catalog)
@@ -152,7 +146,7 @@ def test_desk_stops_a_second_order_email_for_a_resent_order():
 def test_simulation_counts_resent_orders():
     from orderdesk.simulate import simulate
 
-    report = simulate(Desk(load_shop(DEMO), load_rules(DEMO), load_catalog(DEMO)), seed=2, n=400)
+    report = simulate(make_desk(), seed=2, n=400)
     assert report.resent and report.duplicates_stopped >= report.resent
     assert report.wrong_drafts == 0
 

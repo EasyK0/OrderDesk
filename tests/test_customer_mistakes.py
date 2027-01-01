@@ -9,13 +9,12 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+from conftest import make_desk
 
 from orderdesk.app import create_app
-from orderdesk.desk import Desk
-from orderdesk.extract import load_catalog
 from orderdesk.sales import SalesBook
 from orderdesk.snippets import load_shop
-from orderdesk.triage import load_rules, strip_quoted
+from orderdesk.triage import strip_quoted
 
 DEMO = Path(__file__).parent.parent / "data" / "demo"
 PL = Path(__file__).parent.parent / "data" / "demo-pl"
@@ -23,15 +22,6 @@ ROUND14 = tomllib.loads((Path(__file__).parent / "data" / "desk_round14.toml").r
 TRANSFER_ORDER = """New order no. 18400
 1. Radiator Nova 780x500 White, side connection - 1 pc.
 Payment method: bank transfer"""
-
-
-def make_desk(root=DEMO, book=None):
-    return Desk(load_shop(root), load_rules(root), load_catalog(root), book=book)
-
-
-@pytest.fixture(scope="module")
-def desk():
-    return make_desk()
 
 
 @pytest.mark.parametrize("case", ROUND14["case"], ids=[c["id"] for c in ROUND14["case"]])

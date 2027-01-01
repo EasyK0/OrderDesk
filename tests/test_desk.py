@@ -3,18 +3,11 @@ from pathlib import Path
 import pytest
 
 from orderdesk.app import create_app
-from orderdesk.desk import Desk, demo_inbox
-from orderdesk.extract import load_catalog
+from orderdesk.desk import demo_inbox
 from orderdesk.mailgen import Generator, OrderCases
 from orderdesk.snippets import load_shop
-from orderdesk.triage import load_rules
 
 DEMO = Path(__file__).parent.parent / "data" / "demo"
-
-
-@pytest.fixture(scope="module")
-def desk():
-    return Desk(load_shop(DEMO), load_rules(DEMO), load_catalog(DEMO))
 
 
 def test_clean_order_gets_a_draft(desk):

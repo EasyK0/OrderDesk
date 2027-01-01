@@ -1,20 +1,7 @@
-from pathlib import Path
-
 import pytest
 
 from orderdesk.__main__ import main
-from orderdesk.desk import Desk
-from orderdesk.extract import load_catalog
 from orderdesk.simulate import simulate
-from orderdesk.snippets import load_shop
-from orderdesk.triage import load_rules
-
-DEMO = Path(__file__).parent.parent / "data" / "demo"
-
-
-@pytest.fixture(scope="module")
-def desk():
-    return Desk(load_shop(DEMO), load_rules(DEMO), load_catalog(DEMO))
 
 
 @pytest.mark.parametrize("seed", [1, 2, 3])

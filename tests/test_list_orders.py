@@ -6,11 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from orderdesk.desk import Desk
-from orderdesk.extract import Card, load_catalog
+from orderdesk.extract import Card
 from orderdesk.plain import plain_text
-from orderdesk.snippets import load_shop
-from orderdesk.triage import load_rules
 
 DATA = Path(__file__).parents[1] / "data"
 PL = "\n\nPłatność: przelew\nTelefon: 600 123 456\nAdres dostawy: ul. Testowa 5, 00-001 Testowo"
@@ -23,14 +20,6 @@ ROUNDS = [
     ]
 ]
 VEGA = ("Vega", "1800x600", "white", "side", 1)
-
-
-@pytest.fixture(scope="module")
-def desks():
-    return {
-        name: Desk(load_shop(DATA / name), load_rules(DATA / name), load_catalog(DATA / name))
-        for name in ("demo", "demo-pl")
-    }
 
 
 def read(desks, text):

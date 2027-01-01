@@ -5,14 +5,12 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from conftest import make_desk
 
 from orderdesk.app import create_app
-from orderdesk.desk import Desk
-from orderdesk.extract import load_catalog
 from orderdesk.library import LibraryError, describe, put_replies, put_snippet, remove_snippet, replies_toml
 from orderdesk.sales import price_lines
 from orderdesk.snippets import load_shop, validate
-from orderdesk.triage import load_rules
 
 DEMO = Path(__file__).parent.parent / "data" / "demo"
 PL = Path(__file__).parent.parent / "data" / "demo-pl"
@@ -22,13 +20,9 @@ VALVE_WRONG = """Nowe zamówienie nr 18502
 Sposób płatności: przelew tradycyjny"""
 
 
-def make(root=PL):
-    return Desk(load_shop(root), load_rules(root), load_catalog(root))
-
-
 @pytest.fixture(scope="module")
 def pl():
-    return make()
+    return make_desk(PL)
 
 
 # -- proposals -----------------------------------------------------------------------
@@ -97,7 +91,7 @@ def test_clean_order_gets_a_draft_and_no_proposal(pl):
 
 
 def test_english_shop_has_the_same_situations():
-    desk = make(DEMO)
+    desk = make_desk(DEMO)
     r = desk.process(VALVE_WRONG.replace("Orion 1800x600 biały", "Orion 1800x600 White"))
     assert r.proposal_line == "clarify"
     assert "Orion has a bottom 50 mm connection, and Aqua Trio is made for another one" in r.proposal_text
@@ -122,7 +116,7 @@ HEATER = "Sigma 1200x500 {} 600 W"
     ],
 )
 def test_a_quote_names_the_heater_in_the_language_of_the_shop(root, text, line):
-    assert f"\n{line}" in make(root).process(text).draft_text
+    assert f"\n{line}" in make_desk(root).process(text).draft_text
 
 
 def test_the_sales_document_names_the_heater_like_the_email(pl):
@@ -140,7 +134,7 @@ def folder(tmp_path):
 
 
 def test_own_snippet_is_saved_and_used(folder):
-    desk = make(folder)
+    desk = make_desk(folder)
     put_snippet(
         desk.shop, "dostawa-sobota", "text", "Dostawa w sobotę", "Dostawa w sobotę kosztuje 50 zł.", folder
     )
@@ -155,7 +149,7 @@ def test_own_snippet_is_saved_and_used(folder):
 
 
 def test_changed_sentence_is_used(folder):
-    desk = make(folder)
+    desk = make_desk(folder)
     replies = {**desk.shop.settings["replies"], "valve_fit": "{valve} odpada, proszę dzwonić."}
     put_replies(desk.shop, desk.shop.settings["proposals"], replies, folder)
     assert "Aqua Trio odpada, proszę dzwonić." in desk.process(VALVE_WRONG).proposal_text
@@ -165,7 +159,7 @@ def test_changed_sentence_is_used(folder):
 
 
 def test_unknown_placeholder_stays_visible(folder):
-    desk = make(folder)
+    desk = make_desk(folder)
     put_replies(
         desk.shop,
         desk.shop.settings["proposals"],
@@ -191,7 +185,7 @@ def test_bad_snippets_are_refused(pl, name, kind, body, error):
 
 
 def test_snippet_in_use_cannot_be_deleted(folder):
-    desk = make(folder)
+    desk = make_desk(folder)
     with pytest.raises(LibraryError, match="order"):
         remove_snippet(desk.shop, "wyjasnienie", folder)
     put_snippet(desk.shop, "tymczasowa", "text", "", "Tekst.", folder)
@@ -205,13 +199,13 @@ def test_situation_with_unknown_snippet_is_refused(pl):
 
 
 def test_valve_set_keeps_its_prices(folder):
-    desk = make(folder)
+    desk = make_desk(folder)
     put_snippet(desk.shop, "duo", "valves", "Aqua Duo", "Nowy opis zestawu.", folder)
     assert desk.shop.snippets["duo"].price_for("Biały") and "Nowy opis" in desk.shop.snippets["duo"].body
 
 
 def test_replies_toml_round_trip_with_quotes(folder):
-    desk = make(folder)
+    desk = make_desk(folder)
     put_replies(desk.shop, desk.shop.settings["proposals"], {"phone": 'Numer "{phone}"\nzły.'}, folder)
     assert tomllib.loads(replies_toml(desk.shop))["replies"]["phone"] == 'Numer "{phone}"\nzły.'
 
@@ -245,13 +239,13 @@ def test_panel_api_saves_to_the_folder(folder):
 
 
 def test_replies_toml_loads_with_a_del_character(folder):
-    desk = make(folder)
+    desk = make_desk(folder)
     put_replies(desk.shop, desk.shop.settings["proposals"], {"phone": "Numer\x7f zły."}, folder)
     assert tomllib.loads(replies_toml(desk.shop))["replies"]["phone"] == "Numer\x7f zły."
 
 
 def test_summary_line_break_cannot_change_the_header(folder):
-    desk = make(folder)
+    desk = make_desk(folder)
     snippet = put_snippet(desk.shop, "pilne", "footer", "Pilne\n---\nkind: opening", "Tekst.", folder)
     assert snippet.kind == "footer" and snippet.body.strip() == "Tekst."
     text = (folder / "snippets" / "pilne.txt").read_text(encoding="utf-8")

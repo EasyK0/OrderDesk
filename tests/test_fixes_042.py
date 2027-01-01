@@ -4,11 +4,10 @@ import shutil
 from pathlib import Path
 
 import pytest
+from conftest import make_desk
 
 from orderdesk.app import create_app
 from orderdesk.composer import parse_request
-from orderdesk.desk import Desk
-from orderdesk.extract import load_catalog
 from orderdesk.library import LibraryError, remove_snippet
 from orderdesk.sales import SalesBook
 from orderdesk.snippets import load_shop
@@ -22,20 +21,11 @@ ORDER = (
 )
 
 
-def make(root=DEMO, book=None):
-    return Desk(load_shop(root), load_rules(root), load_catalog(root), book=book)
-
-
-@pytest.fixture(scope="module")
-def desk():
-    return make()
-
-
 @pytest.fixture
 def booked():
     """A desk with order 18400 entered, and its total."""
     book = SalesBook(":memory:")
-    desk = make(book=book)
+    desk = make_desk(book=book)
     doc = book.create(ORDER, desk.process(ORDER).card, desk.shop, desk.reader.catalog)
     return desk, doc.total
 
@@ -81,7 +71,7 @@ def test_an_unclear_payment_is_left_to_a_person(booked, text):
     ],
 )
 def test_a_refusal_is_not_a_confirmation(root, text):
-    assert make(root).process(text).draft_text == ""
+    assert make_desk(root).process(text).draft_text == ""
 
 
 @pytest.mark.parametrize(
@@ -146,7 +136,7 @@ def test_amounts_are_read_the_same_everywhere(desk, text, total):
 # -- the panel --------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", ["transfer", "contact", "confirmed", "quote", "duo", "valves", "nopayment"])
 def test_a_snippet_in_use_cannot_be_deleted(name):
-    desk = make()
+    desk = make_desk()
     with pytest.raises(LibraryError, match="is used"):
         remove_snippet(desk.shop, name, rules=desk.rules, catalog=desk.reader.catalog)
 

@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
+from conftest import make_desk
 
 from orderdesk.app import create_app
 from orderdesk.composer import compose
@@ -27,15 +28,6 @@ ORDER_PL = (
     "Dzień dobry, chciałbym zamówić grzejnik Vega 1800x600 biały, podłączenie boczne, 1 szt. Płatność "
     "przelewem. Tel. 555 210 330. Adres dostawy: Jan Test, ul. Testowa 3, 00-001 Miasto."
 )
-
-
-def make(name="demo", book=None):
-    return Desk(load_shop(DATA / name), load_rules(DATA / name), load_catalog(DATA / name), book=book)
-
-
-@pytest.fixture(scope="module")
-def desks():
-    return {name: make(name) for name in ("demo", "demo-pl")}
 
 
 @pytest.mark.parametrize("case", ROUND15["case"], ids=[c["id"] for c in ROUND15["case"]])
@@ -111,7 +103,7 @@ def test_the_composer_does_not_suggest_a_reply_either(client):
 def booked():
     """A desk with an order placed by email (no shop order number) 30 hours ago."""
     book = SalesBook(":memory:")
-    desk = make(book=book)
+    desk = make_desk(book=book)
     then = datetime.now() - timedelta(hours=30)
     return desk, book.create(ORDER, desk.process(ORDER).card, desk.shop, desk.reader.catalog, now=then)
 
@@ -131,7 +123,7 @@ def test_a_payment_with_the_number_from_our_reminder_is_booked(booked):
 
 
 def test_a_payment_for_a_four_digit_order_is_booked():
-    desk = make(book=SalesBook(":memory:"))
+    desk = make_desk(book=SalesBook(":memory:"))
     text = "Order number: 1234\n1 x Vega 1800x600 white, side connection\nPayment method: bank transfer"
     doc = desk.book.create(text, desk.process(text).card, desk.shop, desk.reader.catalog)
     assert not desk.process(f"Proof of payment for order 1234, {doc.total:.2f} PLN.").blocked
@@ -152,7 +144,7 @@ def test_blank_lines_do_not_freeze_the_sorting(desks, text):
 
 
 def test_links_end_where_the_address_ends(desks):
-    shop = make().shop
+    shop = make_desk().shop
     put_snippet(shop, "links", "text", "", "See **https://a.example/x** or (https://b.example/y).")
     html = to_html(compose("links", shop), shop.settings["style"])
     assert 'href="https://a.example/x"' in html and 'href="https://b.example/y"' in html
@@ -172,11 +164,11 @@ def test_links_end_where_the_address_ends(desks):
 )
 def test_the_editor_refuses_what_the_composer_cannot_use(name, kind, body, why):
     with pytest.raises(LibraryError, match=why):
-        put_snippet(make().shop, name, kind, "", body)
+        put_snippet(make_desk().shop, name, kind, "", body)
 
 
 def test_new_price_lines_replace_the_old_ones():
-    shop = make().shop
+    shop = make_desk().shop
     put_snippet(shop, "duo", "valves", "", "@price White = 480\nThe set.")
     assert [(g.colours, g.price) for g in shop.snippets["duo"].prices] == [(["White"], "480")]
 
@@ -213,7 +205,7 @@ def test_a_customer_note_is_reported_once():
         "Payment method: bank transfer\nPhone: 600 123 456\n"
         "Customer note: we live on the third floor. Can the courier carry it up?"
     )
-    result = make().process(message)
+    result = make_desk().process(message)
     assert not result.draft_html
     assert len([b for b in result.blocked if "courier" in b or "third floor" in b]) == 1
 

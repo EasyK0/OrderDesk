@@ -1,29 +1,14 @@
 """Orders in a table with a header row: every row is one product, every column one detail."""
 
-from pathlib import Path
-
 import pytest
 
-from orderdesk.desk import Desk
-from orderdesk.extract import load_catalog
 from orderdesk.plain import plain_text
-from orderdesk.snippets import load_shop
-from orderdesk.triage import load_rules
 
-DATA = Path(__file__).parents[1] / "data"
 END = "\n\nBank transfer\nAnn Sample, 5 Sample Street, 00-001 Demo City, 600 123 456"
 HEAD = ["Model", "Size", "Colour", "Connection", "Qty"]
 VEGA = ["Vega", "1800x600", "white", "side", "2"]
 NOVA = ["Nova", "780x500", "white", "side", "3"]
 READ = [("Vega", "1800x600", "White", "side", 2), ("Nova", "780x500", "White", "side", 3)]
-
-
-@pytest.fixture(scope="module")
-def desks():
-    return {
-        name: Desk(load_shop(DATA / name), load_rules(DATA / name), load_catalog(DATA / name))
-        for name in ("demo", "demo-pl")
-    }
 
 
 def pipes(*rows):

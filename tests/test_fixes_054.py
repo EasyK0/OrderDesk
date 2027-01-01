@@ -1,26 +1,14 @@
 """Crossed-out text, a price that is not the total, and a heater for one of two radiators."""
 
-from pathlib import Path
-
 import pytest
 
-from orderdesk.desk import Desk
-from orderdesk.extract import load_catalog
 from orderdesk.plain import plain_text
-from orderdesk.snippets import load_shop
-from orderdesk.triage import load_rules
 
-DATA = Path(__file__).parents[1] / "data" / "demo"
 END = "\nBank transfer\nAnn Sample, 5 Sample Street, 00-001 Demo City, 600 123 456"
 HTML_END = "".join(f"<p>{line}</p>" for line in END.split("\n") if line)
 VEGA = "Vega 1800x600 white, side"
 NOVA = "Nova 780x500 white, side"
 SIGMA = "Sigma 1200x500 white, electric"
-
-
-@pytest.fixture(scope="module")
-def desk():
-    return Desk(load_shop(DATA), load_rules(DATA), load_catalog(DATA))
 
 
 def order(desk, text):

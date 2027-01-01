@@ -3,13 +3,12 @@
 from pathlib import Path
 
 import pytest
+from conftest import make_desk
 
 from orderdesk.composer import compose
-from orderdesk.desk import Desk, demo_inbox
-from orderdesk.extract import load_catalog
+from orderdesk.desk import demo_inbox
 from orderdesk.render import to_text
 from orderdesk.snippets import load_shop, validate
-from orderdesk.triage import load_rules
 
 PL = Path(__file__).parent.parent / "data" / "demo-pl"
 
@@ -20,8 +19,8 @@ def shop():
 
 
 @pytest.fixture(scope="module")
-def desk(shop):
-    return Desk(shop, load_rules(PL), load_catalog(PL))
+def desk():
+    return make_desk(PL)
 
 
 def test_polish_shop_is_valid(shop):

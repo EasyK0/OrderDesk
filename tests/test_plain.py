@@ -1,14 +1,6 @@
-from pathlib import Path
-
 import pytest
 
-from orderdesk.desk import Desk
-from orderdesk.extract import load_catalog
 from orderdesk.plain import MAX_CHARS, plain_text
-from orderdesk.snippets import load_shop
-from orderdesk.triage import load_rules
-
-DEMO = Path(__file__).parent.parent / "data" / "demo"
 
 HTML_ORDER = """<html><head><style>p{color:red}</style></head><body>
 <div dir="ltr"><p>Dzień&nbsp;dobry,</p><p>zamawiam Vega 1800x600 bia&#322;y, pod&#322;&#261;czenie boczne.<br>
@@ -16,11 +8,6 @@ P&#322;atno&#347;&#263;: przelew tradycyjny.</p>
 <p>Pozdrawiam<br>Ewa</p></div>
 <blockquote>Proponujemy też Polar 900x400 i zawory Lumo Axial.</blockquote>
 </body></html>"""
-
-
-@pytest.fixture(scope="module")
-def desk():
-    return Desk(load_shop(DEMO), load_rules(DEMO), load_catalog(DEMO))
 
 
 def test_html_email_becomes_text():

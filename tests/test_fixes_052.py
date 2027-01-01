@@ -1,24 +1,8 @@
 """0.5.2: a first name is not a complaint, and a valve set belongs to the radiator it fits."""
 
-from pathlib import Path
-
 import pytest
 
-from orderdesk.desk import Desk
-from orderdesk.extract import load_catalog
-from orderdesk.snippets import load_shop
-from orderdesk.triage import load_rules
-
-DATA = Path(__file__).parents[1] / "data"
 END = "\nBank transfer\nAnn Sample, 5 Sample Street, 00-001 Demo City, 600 123 456"
-
-
-@pytest.fixture(scope="module")
-def desks():
-    return {
-        name: Desk(load_shop(DATA / name), load_rules(DATA / name), load_catalog(DATA / name))
-        for name in ("demo", "demo-pl")
-    }
 
 
 @pytest.mark.parametrize(
