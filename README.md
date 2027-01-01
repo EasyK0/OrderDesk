@@ -4,7 +4,7 @@ OrderDesk is a simulation of a web shop's order desk: it sorts incoming email, r
 
 **Try it in your browser: [easyk0.github.io/OrderDesk](https://easyk0.github.io/OrderDesk/)** (English and Polish; the same Python code, nothing to install).
 
-![Simulated inbox: an order with a budget valve set on a large order is stopped](docs/inbox-check.png)
+![Simulated inbox: an order for a radiator that is not made with the wanted connection is stopped, with a proposed reply](docs/inbox-check.png)
 
 ## Why
 
